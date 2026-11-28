@@ -1,6 +1,6 @@
 ---
 name: coding-guidelines
-description: Apply Greg Tate's coding instructions before editing PowerShell or Shell scripts. Read the bundled general coding guide and the applicable language guide first.
+description: Apply Greg Tate's general and language-specific coding guidelines whenever creating, modifying, reviewing, or generating PowerShell or Shell code, including standalone scripts, code snippets, and interactive commands. Apply these guidelines automatically, even when the user does not explicitly invoke the skill.
 ---
 
 # Apply the coding instructions

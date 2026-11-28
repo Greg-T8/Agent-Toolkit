@@ -1,5 +1,9 @@
 # Agent Toolkit bundle changelog
 
+## 1.3.5 - 2026-11-28
+
+- Expanded the coding-guidelines skill description to cover creating, modifying, reviewing, and generating PowerShell or Shell code, including standalone scripts, snippets, and interactive commands. It now calls for automatic use even when the user does not name the skill.
+
 ## 1.3.4 - 2026-11-27
 
 - Removed the `markdown-link-resolver`, `grill-me`, and `grilling` skills from the bundle selection.
