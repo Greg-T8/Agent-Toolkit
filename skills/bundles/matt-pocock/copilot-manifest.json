@@ -1,0 +1,20 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.28/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.28",
+  "id": "beff1687-427c-4b56-b218-e584dc79cd46",
+  "developer": {
+    "name": "Greg Tate",
+    "websiteUrl": "https://github.com/Greg-T8/Agent-Toolkit",
+    "privacyUrl": "https://agent-toolkit.invalid/privacy",
+    "termsOfUseUrl": "https://agent-toolkit.invalid/terms"
+  },
+  "name": {
+    "short": "Matt Pocock Skills",
+    "full": "Matt Pocock Skills (Upstream)"
+  },
+  "description": {
+    "short": "Interviews, domain modeling, and specifications",
+    "full": "Use Matt Pocock's interview and design workflows to develop plans, domain models, and specifications."
+  },
+  "accentColor": "#142B3D"
+}

@@ -4,6 +4,7 @@
 # Author        : Greg Tate & coding agent
 # Last Modified : 2026-11-29
 # Revision History:
+#   2026-11-29 - Check the Matt Pocock cross-app archive
 #   2026-11-29 - Check the OpenAI capabilities array
 #   2026-11-29 - Check the OpenAI interface category
 #   2026-11-29 - Check Claude skill declarations and Copilot folder depth
@@ -34,6 +35,7 @@ $Main = {
 
 $Helpers = {
     function Invoke-ArchiveRegression {
+        # Exercise release safeguards and both configured cross-app archives.
         # Verify missing baseline handling, reproducibility, and changed-content protection.
         [System.IO.Directory]::CreateDirectory($TestRoot) | Out-Null
         $Arguments = @{ ConfigPath = $Config; OutputDirectory = $TestRoot; EnforceRelease = $true }
@@ -65,6 +67,41 @@ $Helpers = {
             }
         }
         finally { $ReadArchive.Dispose() }
+
+        # Verify the Matt Pocock bundle exposes its selected skills to each host.
+        $MattConfig = Join-Path $SkillsRoot 'bundles/matt-pocock/matt-pocock.json'
+        & $Packager -ConfigPath $MattConfig -OutputDirectory $TestRoot | Out-Null
+        $MattDefinition = Get-Content -LiteralPath $MattConfig -Raw -Encoding utf8 | ConvertFrom-Json
+        $MattArchive = [System.IO.Compression.ZipFile]::OpenRead((Join-Path $TestRoot 'matt-pocock.plugin.zip'))
+        try {
+            $HostManifests = @{}
+            foreach ($Path in @('manifest.json', '.codex-plugin/plugin.json', '.claude-plugin/plugin.json')) {
+                $Entry = $MattArchive.GetEntry($Path)
+                if (-not $Entry) { throw "Missing Matt Pocock host manifest: $Path" }
+                $Reader = [System.IO.StreamReader]::new($Entry.Open())
+                try { $HostManifests[$Path] = $Reader.ReadToEnd() | ConvertFrom-Json } finally { $Reader.Dispose() }
+                if ($HostManifests[$Path].version -ne $MattDefinition.version) { throw "Incorrect version in $Path" }
+            }
+            $OpenAI = $HostManifests['.codex-plugin/plugin.json']
+            if ($OpenAI.interface.category -ne 'Productivity' -or $OpenAI.interface.capabilities -isnot [array] -or $OpenAI.interface.capabilities.Count -ne 0) { throw 'Invalid Matt Pocock OpenAI interface.' }
+            if ($OpenAI.skills -ne './skills/') { throw 'Invalid Matt Pocock OpenAI skills path.' }
+            $Copilot = $HostManifests['manifest.json']
+            if ($Copilot.agentSkills.Count -ne 1 -or $Copilot.agentSkills[0].folder -ne './skills/matt-pocock') { throw 'Invalid Matt Pocock Copilot skills path.' }
+            foreach ($Icon in @($Copilot.icons.color, $Copilot.icons.outline)) {
+                if (-not $MattArchive.GetEntry($Icon)) { throw "Missing Copilot icon: $Icon" }
+            }
+            $ExpectedSkills = @($MattDefinition.skills | ForEach-Object { './skills/matt-pocock/' + ($_ -split '/')[-1] })
+            $ClaudeSkills = @($HostManifests['.claude-plugin/plugin.json'].skills)
+            if (@(Compare-Object $ExpectedSkills $ClaudeSkills).Count) { throw 'Matt Pocock Claude skill paths differ from the configured selection.' }
+            foreach ($SkillPath in $ClaudeSkills) {
+                if (-not $MattArchive.GetEntry($SkillPath.Substring(2) + '/SKILL.md')) { throw "Missing Claude skill: $SkillPath" }
+            }
+            foreach ($Entry in $MattArchive.Entries | Where-Object { $_.FullName.StartsWith('skills/matt-pocock/') }) {
+                if (@($Entry.FullName.Substring('skills/matt-pocock/'.Length) -split '/').Count -gt 4) { throw "Copilot skill folder exceeds depth 3: $($Entry.FullName)" }
+            }
+            if ($MattArchive.GetEntry('plugin.json')) { throw 'Unexpected legacy root plugin manifest.' }
+        }
+        finally { $MattArchive.Dispose() }
         $Archive = [System.IO.Compression.ZipFile]::Open($ArchivePath, [System.IO.Compression.ZipArchiveMode]::Update)
         try {
             $Archive.GetEntry('color.png').Delete()

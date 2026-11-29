@@ -137,8 +137,8 @@ For each release:
    ./skills/New-SkillArchive.ps1 -ConfigPath ./skills/bundles/matt-pocock/matt-pocock.json
    ```
 
-5. Reopen `_bundles/matt-pocock.plugin.zip` and verify the root plugin manifest, bundle manifest, version, source commit and dirty status, selected files and hashes, license notices, and generated guidance and changelog. The shared packager's archive check is a structural check, not a ChatGPT import test.
-6. When ready to test in ChatGPT, import the archive and check discovery, adapter routing, whole-round interaction or the Markdown fallback, and both workflows loading their dependencies. Check `grill-with-docs` against an accessible project and its glossary and ADR formats. Record which behaviors worked and any unavailable tools. Only add other engineering workflows after reviewing their setup, repository, issue-tracker, and tool requirements.
+5. Reopen `_bundles/matt-pocock.plugin.zip` and verify the Copilot, OpenAI, and Claude manifests, icons, host skill paths, bundle manifest, version, source commit and dirty status, selected files and hashes, license notices, and generated guidance and changelog. Check Copilot folder depth and the OpenAI category and capabilities fields. The shared packager's archive check is a structural check, not an import test.
+6. Test the same archive in ChatGPT, Claude, and Copilot's plugin publishing flow. Check discovery, adapter routing, whole-round interaction or the Markdown fallback, and workflows loading their dependencies. Check `grill-with-docs` against an accessible project and its glossary and ADR formats. Record each host's results and unavailable tools. Only add other engineering workflows after reviewing their setup, repository, issue-tracker, and tool requirements.
 
 The selection and version guard in `New-AgentToolkitBundle.ps1` applies only to the Agent Toolkit build. Custom bundles use the manual comparison and release checks above; `New-SkillArchive.ps1` does not enforce a version increase when content changes.
 

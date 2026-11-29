@@ -1,5 +1,11 @@
 # Matt Pocock Skills bundle changelog
 
+## 0.3.7 - 2026-11-29
+
+- Package separate Copilot, OpenAI, and Claude manifests in one archive, with explicit Claude skill paths.
+- Reuse the Agent Toolkit Copilot icons and include bundle-specific Copilot metadata.
+- Preserve upstream license text with the packager's updated license filenames.
+
 ## 0.3.6 - 2026-11-29
 
 - Package extensionless licenses as text files for Copilot compatibility.
