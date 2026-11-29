@@ -1,5 +1,11 @@
 # Matt Pocock Skills bundle changelog
 
+## 0.3.9 - 2026-11-29
+
+- Package the parent and six selected skills as peers for individual discovery across supported hosts.
+- Preserve explicit-invocation intent in packaged instructions where Copilot does not accept Claude's enforcement field; host enforcement is not retained.
+- Use version 0.3.9 to distinguish this release from the separate Copilot peer test labeled 0.3.8.
+
 ## 0.3.7 - 2026-11-29
 
 - Package separate Copilot, OpenAI, and Claude manifests in one archive, with explicit Claude skill paths.

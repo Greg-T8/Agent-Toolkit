@@ -4,6 +4,7 @@
 # Author        : Greg Tate & coding agent
 # Last Modified : 2026-11-29
 # Revision History:
+#   2026-11-29 - Expose peer skills and normalize Copilot frontmatter
 #   2026-11-29 - Include the required OpenAI capabilities array
 #   2026-11-29 - Set an explicit OpenAI interface category
 #   2026-11-29 - Declare embedded skills for Claude discovery
@@ -99,6 +100,19 @@ $Main = {
     $Plan = New-BundlePlan -Definition $Definition
     if ($Definition.Contains('routingSkill') -and $Definition.routingSkill -cnotin @($Plan.Name)) {
         throw "Bundle routingSkill '$($Definition.routingSkill)' must name a selected skill."
+    }
+    # Check peer paths and Copilot compatibility during preview as well as packaging.
+    if ($Format -in @('Plugin', 'Copilot') -and $Definition.name -in @($Plan.Name)) {
+        throw 'The bundle name must differ from every selected skill name in a plugin.'
+    }
+    if ($Definition.Contains('copilotManifest') -and $Format -in @('Plugin', 'Copilot')) {
+        foreach ($Skill in $Plan) {
+            $SkillText = [System.IO.File]::ReadAllText((Join-Path $PSScriptRoot ($Skill.Path + '/SKILL.md')))
+            $null = ConvertTo-CopilotFrontmatter -Text $SkillText -SkillName $Skill.Name
+            if ($SkillText -match '(?m)^disable-model-invocation:\s*true\s*$') {
+                Write-Warning "Skill '$($Skill.Name)' uses disable-model-invocation; the cross-host package replaces host enforcement with an instruction."
+            }
+        }
     }
     New-SkillArchive -Definition $Definition -Plan $Plan
 }
@@ -432,7 +446,7 @@ $Helpers = {
 
     function New-BundleEntryPoint {
         # Generate a concise router that loads only guidance relevant to the user's request.
-        param([System.Collections.IDictionary]$Definition, [object[]]$Plan)
+        param([System.Collections.IDictionary]$Definition, [object[]]$Plan, [bool]$PeerSkills)
 
         # Serialize the description as a quoted YAML-compatible JSON string.
         $Description = ConvertTo-Json -InputObject $Definition.description -Compress
@@ -443,11 +457,12 @@ $Helpers = {
             'SKILL.md before applying it; load its supporting files only as needed.', '',
             '## Included guidance', ''
         )
+        $LinkPrefix = if ($PeerSkills) { '../' } else { '' }
         if ($Definition.Contains('routingSkill')) {
-            $Lines += "For requests covered by this bundle, first read and follow the [$($Definition.routingSkill) routing guidance]($($Definition.routingSkill)/SKILL.md).", ''
+            $Lines += "For requests covered by this bundle, first read and follow the [$($Definition.routingSkill) routing guidance]($LinkPrefix$($Definition.routingSkill)/SKILL.md).", ''
         }
         foreach ($Skill in $Plan) {
-            $Lines += "- [$($Skill.Name)]($($Skill.Name)/SKILL.md): $($Skill.Description)"
+            $Lines += "- [$($Skill.Name)]($LinkPrefix$($Skill.Name)/SKILL.md): $($Skill.Description)"
         }
         $Lines += @(
             '', '## Applying the guidance', '',
@@ -465,6 +480,40 @@ $Helpers = {
             $Lines += '', (Get-Content -LiteralPath $ChangelogPath -Raw -Encoding utf8).TrimEnd()
         }
         return ($Lines -join "`n") + "`n"
+    }
+
+    function ConvertTo-CopilotFrontmatter {
+        # Move supported extra scalar fields into metadata without changing source files.
+        param([string]$Text, [string]$SkillName)
+        $Match = [regex]::Match($Text, '\A---\r?\n(?<yaml>[\s\S]*?)\r?\n---(?=\r?\n|\z)')
+        if (-not $Match.Success) { throw "Skill '$SkillName' has invalid frontmatter." }
+        $Yaml = $Match.Groups['yaml'].Value
+        $Extra = [ordered]@{}
+        foreach ($Field in [regex]::Matches($Yaml, '(?m)^(?<key>[a-zA-Z_][a-zA-Z0-9_-]*):(?<value>[^\r\n]*)')) {
+            $Key = $Field.Groups['key'].Value
+            if ($Key -in @('name', 'description', 'license', 'metadata', 'compatibility')) { continue }
+            if ($Key -notin @('version', 'last_updated', 'tags', 'disable-model-invocation') -or $Extra.Contains($Key)) {
+                throw "Skill '$SkillName' has unsupported Copilot frontmatter field '$Key'."
+            }
+            $Value = $Field.Groups['value'].Value.Trim()
+            if (-not $Value -or $Value -match '^[>|]') { throw "Skill '$SkillName' has an unsupported value for '$Key'." }
+            if ($Value.StartsWith('"') -and $Value.EndsWith('"')) { $Value = ConvertFrom-Json -InputObject $Value }
+            elseif ($Value.StartsWith("'") -and $Value.EndsWith("'")) { $Value = $Value.Substring(1, $Value.Length - 2).Replace("''", "'") }
+            $Extra[$Key] = $Value
+        }
+        if (-not $Extra.Count) { return $Text }
+        if ($Yaml -match '(?m)^metadata:') { throw "Skill '$SkillName' has extra fields and existing metadata; normalize its frontmatter before packaging." }
+        foreach ($Key in $Extra.Keys) { $Yaml = [regex]::Replace($Yaml, "(?m)^$([regex]::Escape($Key)):[^\r\n]*(?:\r?\n|$)", '') }
+        $Yaml = $Yaml.TrimEnd("`r", "`n") + "`nmetadata:"
+        foreach ($Key in $Extra.Keys) { $Yaml += "`n  ${Key}: " + (ConvertTo-Json -InputObject $Extra[$Key] -Compress) }
+        $Result = $Text.Substring(0, $Match.Groups['yaml'].Index) + $Yaml + $Text.Substring($Match.Groups['yaml'].Index + $Match.Groups['yaml'].Length)
+        if ($Extra.Contains('disable-model-invocation')) {
+            if ($Extra['disable-model-invocation'] -cne 'true') { throw "Skill '$SkillName' has an unsupported disable-model-invocation value." }
+            $Closing = [regex]::new('(?m)^---\r?\n(?=\r?\n)')
+            if (-not $Closing.IsMatch($Result)) { throw "Skill '$SkillName' needs a blank line after its frontmatter." }
+            $Result = $Closing.Replace($Result, "---`n`nUse this skill only when the user explicitly requests it.`n", 1)
+        }
+        return $Result
     }
 
     function Add-ArchiveText {
@@ -650,13 +699,13 @@ $Helpers = {
                         }
                         Add-ArchiveText -Archive $Archive -Name '.codex-plugin/plugin.json' -Text (($OpenAIManifest | ConvertTo-Json -Depth 6) + "`n")
                         $Expected.Add('.codex-plugin/plugin.json') | Out-Null
-                        # Expose each embedded skill while retaining its sibling references.
+                        # Expose each peer skill while retaining its sibling references.
                         $ClaudeManifest = [ordered]@{
                             name        = $Definition.name
                             version     = $Definition.version
                             description = $Definition.description
                             author      = @{ name = 'Greg Tate' }
-                            skills      = @($Plan | ForEach-Object { "./skills/$($Definition.name)/$($_.Name)" })
+                            skills      = @($Plan | ForEach-Object { "./skills/$($_.Name)" })
                         }
                         Add-ArchiveText -Archive $Archive -Name '.claude-plugin/plugin.json' -Text (($ClaudeManifest | ConvertTo-Json -Depth 4) + "`n")
                         $Expected.Add('.claude-plugin/plugin.json') | Out-Null
@@ -671,7 +720,7 @@ $Helpers = {
                         $Copilot = Get-Content -LiteralPath (Join-Path $PSScriptRoot $Definition.copilotManifest) -Raw -Encoding utf8 |
                             ConvertFrom-Json -AsHashtable
                         $Copilot.version = $Definition.version
-                        $Copilot.agentSkills = @(@{ folder = "./skills/$($Definition.name)" })
+                        $Copilot.agentSkills = @(@{ folder = "./skills/$($Definition.name)" }) + @($Plan | ForEach-Object { @{ folder = "./skills/$($_.Name)" } })
                         $Copilot.icons = @{ color = 'color.png'; outline = 'outline.png' }
                         Add-ArchiveText -Archive $Archive -Name 'manifest.json' -Text (($Copilot | ConvertTo-Json -Depth 12) + "`n")
                         $Expected.Add('manifest.json') | Out-Null
@@ -684,11 +733,11 @@ $Helpers = {
                     }
                 }
                 Add-ArchiveText -Archive $Archive -Name ($Prefix + 'SKILL.md') -Text (
-                    New-BundleEntryPoint -Definition $Definition -Plan $Plan
+                    New-BundleEntryPoint -Definition $Definition -Plan $Plan -PeerSkills ($Format -in @('Plugin', 'Copilot'))
                 )
                 $Expected.Add($Prefix + 'SKILL.md') | Out-Null
 
-                # Retain source bytes and directory structure; hash exactly the bytes archived.
+                # Preserve skill files and hash the exact bytes archived, including normalized frontmatter.
                 foreach ($Skill in $Plan) {
                     foreach ($File in @($Skill.Files) + @($Skill.Licenses)) {
                         $PackagedPath = $File.RelativePath
@@ -696,11 +745,16 @@ $Helpers = {
                             [System.IO.Path]::GetExtension($PackagedPath) -eq '.mdc') {
                             $PackagedPath += '.source.txt'
                         }
-                        $EntryName = $Prefix + "$($Skill.Name)/$PackagedPath"
+                        $EntryName = if ($Format -in @('Plugin', 'Copilot')) { "skills/$($Skill.Name)/$PackagedPath" } else { $Prefix + "$($Skill.Name)/$PackagedPath" }
                         if (-not $Expected.Add($EntryName)) {
                             throw "Duplicate archive path '$EntryName'."
                         }
                         $Bytes = [System.IO.File]::ReadAllBytes($File.Source)
+                        if ($Definition.Contains('copilotManifest') -and $Format -in @('Plugin', 'Copilot') -and $File.RelativePath -eq 'SKILL.md') {
+                            $Text = [System.Text.Encoding]::UTF8.GetString($Bytes)
+                            $Converted = ConvertTo-CopilotFrontmatter -Text $Text -SkillName $Skill.Name
+                            if ($Converted -cne $Text) { $Bytes = [System.Text.UTF8Encoding]::new($false).GetBytes($Converted) }
+                        }
                         $Stream = $Archive.CreateEntry($EntryName).Open()
                         try {
                             $Stream.Write($Bytes, 0, $Bytes.Length)
@@ -715,7 +769,8 @@ $Helpers = {
                         finally {
                             $Hasher.Dispose()
                         }
-                        $Inventory.Add([ordered]@{ path = $EntryName.Substring($Prefix.Length); sha256 = $Hash })
+                        $InventoryPath = if ($Format -in @('Plugin', 'Copilot')) { '../' + $EntryName.Substring('skills/'.Length) } else { $EntryName.Substring($Prefix.Length) }
+                        $Inventory.Add([ordered]@{ path = $InventoryPath; sha256 = $Hash })
                     }
                 }
 

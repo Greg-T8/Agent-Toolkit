@@ -1,5 +1,10 @@
 # Agent Toolkit bundle changelog
 
+## 1.3.22 - 2026-11-29
+
+- Package the parent and selected skills as peers for individual discovery in ChatGPT, Copilot, and Claude.
+- Normalize unsupported Copilot frontmatter in packaged skills while preserving the source files and sibling references.
+
 ## 1.3.21 - 2026-11-29
 
 - Added the required OpenAI capabilities array to address the reported ChatGPT import error. Import remains to be verified.

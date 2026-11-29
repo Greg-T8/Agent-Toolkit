@@ -1,7 +1,7 @@
 {
   "name": "matt-pocock",
   "displayName": "Matt Pocock Skills (Upstream)",
-  "version": "0.3.7",
+  "version": "0.3.9",
   "copilotManifest": "bundles/matt-pocock/copilot-manifest.json",
   "copilotColorIcon": "bundles/agent-toolkit/color.png",
   "copilotOutlineIcon": "bundles/agent-toolkit/outline.png",
