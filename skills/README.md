@@ -40,7 +40,7 @@ To discover the implementation-planning skill in local Codex, expose its physica
 
 Upload `_bundles/agent-toolkit.plugin.zip` in ChatGPT's New Plugin dialog. After you verify the unified plugin, remove the three previous plugins to avoid duplicate guidance. Previous local archives remain under `_bundles/legacy/` as historical builds; they do not define the active configuration.
 
-The plugin archive contains `plugin.json` at its root and one composed skill under `skills/agent-toolkit/`. The composed skill routes requests to the selected guidance embedded in its skill folders. Those source skills are guidance resources within one skill; they are not separate skills with individual selectors.
+The Agent Toolkit archive contains a Copilot manifest at its root, OpenAI and Claude manifests in their respective plugin folders, and one composed skill under `skills/agent-toolkit/`. The composed skill routes requests to the selected guidance embedded in its skill folders. The Claude manifest also lists those folders for individual discovery; verify selection and invocation in Claude after import. Use Copilot's plugin publishing flow for this multi-skill archive: the separate skill upload flow requires exactly one `SKILL.md`. Test imports in each app after packaging; local checks do not establish app compatibility.
 
 To create the previous standalone `.skill` format, pass `-Format Skill` to [New-SkillArchive.ps1](./New-SkillArchive.ps1). That format supports `-Layout Folder`. Plugin format requires the root layout. Local archive validation does not test ChatGPT's importer, so verify acceptance in your account.
 

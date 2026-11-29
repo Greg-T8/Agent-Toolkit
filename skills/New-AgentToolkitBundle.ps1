@@ -2,8 +2,9 @@
 # Description   : Refresh coding guidance and package the Agent Toolkit bundle
 # Context       : Agent-Toolkit - portable ChatGPT skill distribution
 # Author        : Greg Tate & coding agent
-# Last Modified : 2026-11-27
+# Last Modified : 2026-11-29
 # Revision History:
+#   2026-11-29 - Enforce content-based release checks
 #   2026-11-27 - Locate the configuration in its bundle directory
 #   2026-11-27 - Check selection changes against version and changelog
 #   2026-11-25 - Consolidate all skills into the Agent Toolkit build
@@ -32,7 +33,8 @@
 
 [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
 param(
-    [string]$OutputDirectory = (Join-Path $PSScriptRoot '_bundles')
+    [string]$OutputDirectory = (Join-Path $PSScriptRoot '_bundles'),
+    [switch]$AllowMissingBaseline
 )
 
 # Resolve the consolidated bundle inputs relative to this script.
@@ -116,7 +118,7 @@ $Helpers = {
 
     function New-SkillBundle {
         # Package every selected skill using the consolidated manifest.
-        & $SkillArchiveScriptPath -ConfigPath $BundleConfigPath -OutputDirectory $OutputDirectory
+        & $SkillArchiveScriptPath -ConfigPath $BundleConfigPath -OutputDirectory $OutputDirectory -EnforceRelease -AllowMissingBaseline:$AllowMissingBaseline
     }
 }
 

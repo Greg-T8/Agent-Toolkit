@@ -18,7 +18,9 @@ Use this project skill to build the requested local plugin bundle. Run commands 
 - For a preview, run `./skills/New-AgentToolkitBundle.ps1 -WhatIf`. This does not synchronize references or write an archive.
 - For a build, run `./skills/New-AgentToolkitBundle.ps1`. It refreshes the embedded general, PowerShell, and Shell coding references, then packages the skills selected in `skills/bundles/agent-toolkit/agent-toolkit.json`.
 
-The default output is `skills/_bundles/agent-toolkit.plugin.zip`. Before replacing it, the wrapper compares the selection with its manifest and reports additions, removals, and path moves. For any selection change, it requires a newer version and a matching changelog section naming each added and removed skill. If the guard reports changes, update the version and changelog using its results, distinguish moves from additions and removals, and rerun the build. Review the notes for accuracy; the name check cannot assess their meaning. If the baseline is missing or unreadable, report the limitation and use Git history where available; do not claim the comparison is complete. A preview performs the same checks without writing files.
+The default output is `skills/_bundles/agent-toolkit.plugin.zip`. The wrapper reports selection additions, removals, and moves and checks their release notes. Before replacement, the packager compares the staged archive with the previous local archive, ignoring ZIP timestamps and the bundle manifest's generation time. Any content change requires a newer version and a matching changelog section. Review the notes for accuracy; automated checks cannot assess their meaning. If the baseline is missing or unreadable, review available Git history, report that the comparison is incomplete, and pass `-AllowMissingBaseline` to acknowledge the limitation. Preview checks the selection and inputs without writing files; it cannot compare a staged archive.
+
+The configuration's `description` supplies the composed skill and host descriptions, with a 1,024-character limit. `shortDescription` supplies the OpenAI interface short description and must be one line of at most 240 characters for package validation; public directory submission has stricter limits. The separate Copilot template supplies its own name and description fields. Preview parses and checks the template, but does not perform full host schema validation.
 
 ## Build the Matt Pocock bundle
 
@@ -32,9 +34,9 @@ Use this workflow when the user names Matt Pocock, the `matt-pocock` bundle, or 
 
 ## Check the result
 
-Read the command output and confirm the reported status is `Packaged`, the output path is the expected archive, and the archive exists. The packager reopens the ZIP and checks that its entries match the validated file plan. If the user asks for bundle-content validation or a release review, inspect the archive's root `plugin.json`, embedded `bundle-manifest.json`, selected skill inventory, and generated skill guidance against the configuration and changelog for the requested bundle.
+Read the command output and confirm the reported status is `Packaged`, the output path is the expected archive, and the archive exists. The packager reopens the ZIP and checks that its entries match the validated file plan. For an Agent Toolkit release review, inspect root `manifest.json`, `.codex-plugin/plugin.json`, `.claude-plugin/plugin.json`, their versions and referenced icons and skill folder, the embedded `bundle-manifest.json`, selected skill inventory, and generated guidance against the configuration and changelog. For Matt Pocock, check its root `plugin.json` as described above.
 
-Report the archive path, status, selected skill count, entry count, and any failures. Local archive checks do not establish acceptance by ChatGPT's importer.
+Report the archive path, status, selected skill count, entry count, and any failures. Local archive checks do not establish acceptance or rendering in ChatGPT, Copilot, or Claude.
 
 ## Scope
 

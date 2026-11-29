@@ -1,5 +1,34 @@
 # Agent Toolkit bundle changelog
 
+## 1.3.21 - 2026-11-29
+
+- Added the required OpenAI capabilities array to address the reported ChatGPT import error. Import remains to be verified.
+
+## 1.3.20 - 2026-11-29
+
+- Set the OpenAI interface category to Productivity to address an import error reported when the category was omitted. ChatGPT import remains to be verified.
+
+## 1.3.19 - 2026-11-29
+
+- Declared each embedded skill in the Claude plugin manifest for individual discovery while retaining the composed skill and its cross-app layout. Claude invocation and host imports require verification.
+
+## 1.3.18 - 2026-11-29
+
+- Added the required OpenAI interface description and developer metadata to the combined plugin.
+
+## 1.3.17 - 2026-11-29
+
+- Combined OpenAI, Copilot, and Claude manifests in one plugin archive for cross-app testing.
+
+## 1.3.16 - 2026-11-29
+
+- Added a separate Copilot archive layout to test whether its importer uses the Copilot manifest and icon.
+
+## 1.3.15 - 2026-11-29
+
+- Added a Copilot app manifest and color and outline icons for plugin display.
+- Used placeholder privacy and terms URLs pending published policies.
+
 ## 1.3.14 - 2026-11-29
 
 - Added `diagram-design` for semantic colors, accessible visual design, and Mermaid and Excalidraw guidance across standalone and documentation diagrams.

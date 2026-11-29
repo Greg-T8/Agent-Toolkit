@@ -1,0 +1,20 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.28/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.28",
+  "id": "afb5e3ec-4a4e-493f-8ca3-1cfd72e84ae9",
+  "developer": {
+    "name": "Greg Tate",
+    "websiteUrl": "https://github.com/Greg-T8/Agent-Toolkit",
+    "privacyUrl": "https://agent-toolkit.invalid/privacy",
+    "termsOfUseUrl": "https://agent-toolkit.invalid/terms"
+  },
+  "name": {
+    "short": "Agent Toolkit",
+    "full": "Agent Toolkit"
+  },
+  "description": {
+    "short": "Writing, design, planning, and coding guidance",
+    "full": "Writing, design, planning, handoff, and PowerShell and Shell coding guidance in one plugin."
+  },
+  "accentColor": "#142B3D"
+}
