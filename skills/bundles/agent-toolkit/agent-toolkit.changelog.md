@@ -1,5 +1,10 @@
 # Agent Toolkit bundle changelog
 
+## 1.3.14 - 2026-11-29
+
+- Added `diagram-design` for semantic colors, accessible visual design, and Mermaid and Excalidraw guidance across standalone and documentation diagrams.
+- Routed documentation diagrams through the personal design guidance while preserving established project palettes and community format skills.
+
 ## 1.3.13 - 2026-11-29
 
 - Package extensionless licenses and the Cursor rule as text files for Copilot compatibility.

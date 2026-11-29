@@ -15,7 +15,7 @@ callout treatment belong to the format skill in use, such as
 `google-workspace-design`.
 
 For substantive documentation, also assess whether a diagram would make a
-relationship, process, or concept easier to understand. The diagram skill
+relationship, process, or concept easier to understand. The diagram design skill
 handles its visual design; this skill governs its wording.
 
 ## Precedence
@@ -128,7 +128,10 @@ Choose the format using the reader's needs, destination, and user preference:
 - Use `excalidraw-diagram` for conceptual illustrations or architecture
   diagrams that benefit from a custom visual layout and editable source.
 
-When a diagram is appropriate, read and follow the selected skill. In the
+When a diagram is appropriate, read and follow the personal diagram design
+skill as well as the selected format skill. In the source tree, use
+[diagram-design](../../design/diagram-design/SKILL.md); in the bundle, use
+[diagram-design](../diagram-design/SKILL.md). In the
 source tree, use [mermaid-diagrams](../../../community/softaworks/agent-toolkit/skills/mermaid-diagrams/SKILL.md)
 or [excalidraw-diagram](../../../community/coleam00/excalidraw-diagram/SKILL.md).
 In the bundle, use [mermaid-diagrams](../mermaid-diagrams/SKILL.md), or find
