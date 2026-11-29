@@ -1,16 +1,18 @@
 {
   "name": "agent-toolkit",
   "displayName": "Agent Toolkit",
-  "version": "1.3.7",
+  "version": "1.3.10",
   "icon": "bundles/agent-toolkit/agent-toolkit.png",
-  "description": "Write, structure, review, and improve technical documents and clear professional prose, including emails and messages, in Greg Tate's house editorial style (Microsoft Writing Style Guide first, with Google developer documentation, plain-language, and Chicago principles); stress-test plans and designs through focused interviews; format native Google Docs and Google Sheets task trackers with Greg Tate's personal design; create or update Word implementation plans and linked Google Sheets task trackers; resolve document links; and apply Greg Tate's general and language-specific coding guidelines whenever creating, modifying, reviewing, or generating PowerShell or Shell code, including standalone scripts, code snippets, and interactive commands.",
+  "description": "Write, structure, review, and improve technical documents and clear professional prose, including emails and messages, in Greg Tate's house editorial style (Microsoft Writing Style Guide first, with Google developer documentation, plain-language, and Chicago principles); capture chat context in portable Markdown handoffs; stress-test plans and designs through focused interviews; format native Google Docs and Google Sheets task trackers with Greg Tate's personal design; create or update Word implementation plans and linked Google Sheets task trackers; resolve document links; and apply Greg Tate's general and language-specific coding guidelines whenever creating, modifying, reviewing, or generating PowerShell or Shell code, including standalone scripts, code snippets, and interactive commands.",
   "skills": [
     "personal/code/coding-guidelines",
-    "personal/productivity/implementation-planning",
     "personal/writing/editorial-style",
-    "community/wondelai/technical-documentation",
-    "community/practicalswan/avoid-ai-writing",
+    "personal/productivity/implementation-planning",
+    "personal/productivity/groundme",
     "personal/documents/google-workspace-design",
-    "community/obra/skills/writing-clearly-and-concisely"
+    "community/wondelai/technical-documentation",
+    "community/softaworks/agent-toolkit/skills/mermaid-diagrams",
+    "community/obra/skills/writing-clearly-and-concisely",
+    "community/practicalswan/avoid-ai-writing"
   ]
 }

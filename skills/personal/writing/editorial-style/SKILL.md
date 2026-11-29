@@ -3,7 +3,7 @@ name: editorial-style
 description: Apply Greg Tate's house editorial style to any professional writing, including documents, READMEs, plans, guides, specs, Google Docs, emails, and messages. One decision register resolves the Microsoft Writing Style Guide (primary), Google developer documentation style, plain-language guidance, and the Chicago Manual of Style, plus information decomposition and a checker for Markdown and text. Use when drafting, editing, reviewing, or tightening prose. It takes precedence over the other writing and documentation skills in this bundle.
 metadata:
   author: Greg Tate
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Apply the house editorial style
@@ -13,6 +13,10 @@ punctuation, numbers, sentence and paragraph structure, and the formatting of
 text elements. It never decides how a file looks. Fonts, colors, tables, and
 callout treatment belong to the format skill in use, such as
 `google-workspace-design`.
+
+For substantive documentation, also assess whether a diagram would make a
+relationship, process, or concept easier to understand. The diagram skill
+handles its visual design; this skill governs its wording.
 
 ## Precedence
 
@@ -65,6 +69,8 @@ name, or a project term with a defined meaning. Copy those exactly.
    Simplify the wording, never the meaning.
 4. **Apply the register.** Work through mechanics, terms and voice, structure,
    and instruction rules. Put every identifier in code formatting.
+   For substantial documentation, consider the diagram guidance below within
+   the user's requested scope.
 5. **Review clarity and AI-writing patterns.** Apply
    `writing-clearly-and-concisely` during drafting and review the draft for
    needless words, clear relationships, and parallel ideas. Then use
@@ -103,6 +109,40 @@ name, or a project term with a defined meaning. Copy those exactly.
    reading, and say that you did.
 7. **Report.** Say which checks ran and their results. Never describe a
    draft as conforming without a check.
+
+## Diagrams in documentation
+
+Add a diagram when it helps the intended reader understand something that
+prose, a short list, or a table would communicate less clearly. Respect the
+requested format and editing scope. A brief message or narrow copy edit usually
+needs no diagram. Ground every node and relationship in the source material,
+and identify proposed or unverified relationships as such.
+
+Choose the format using the reader's needs, destination, and user preference:
+
+- Use `mermaid-diagrams` for maintainable, text-based flows, sequences, and
+  architecture diagrams, especially in Markdown that supports Mermaid.
+- Use `excalidraw-diagram` for conceptual illustrations or architecture
+  diagrams that benefit from a custom visual layout and editable source.
+
+When a diagram is appropriate, read and follow the selected skill. In the
+source tree, use [mermaid-diagrams](../../../community/softaworks/agent-toolkit/skills/mermaid-diagrams/SKILL.md)
+or [excalidraw-diagram](../../../community/coleam00/excalidraw-diagram/SKILL.md).
+In the bundle, use [mermaid-diagrams](../mermaid-diagrams/SKILL.md), or find
+`excalidraw-diagram` among the current environment's available skills.
+
+If the selected skill or its required capabilities are unavailable, use the
+other when it fits the destination and task. Otherwise use an appropriate
+supported format or describe the proposed visual, and report the limitation.
+Don't claim to have used an unavailable skill or install a skill or its
+dependencies as a side effect of writing a document.
+
+Keep editable source with the document or its assets when the destination
+allows it. Introduce the diagram in the text and provide useful alternative
+text or an equivalent description, plus a caption when helpful. Validate the
+content against its sources and render and inspect the result in the target
+format when possible. Report any rendering or visual inspection that could not
+be completed. Don't imply that source validation proves the rendered result.
 
 ## Common failures
 

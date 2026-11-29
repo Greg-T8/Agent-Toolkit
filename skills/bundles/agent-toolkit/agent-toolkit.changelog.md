@@ -1,5 +1,18 @@
 # Agent Toolkit bundle changelog
 
+## 1.3.10 - 2026-11-29
+
+- Added diagram selection to the editorial workflow, with Mermaid and Excalidraw routing, accessible descriptions, source preservation, and validation guidance.
+- Added `mermaid-diagrams` from softaworks/agent-toolkit at commit `3027f20f3181758385a1bb8c022d4041dfb4de84`. Excalidraw routing uses a separately available skill; the upstream checkout has no license file for bundle inclusion.
+
+## 1.3.9 - 2026-11-29
+
+- Strengthened `groundme` to rename generated files when needed and verify the actual saved filename has the required date and topic prefix before delivery.
+
+## 1.3.8 - 2026-11-29
+
+- Added `groundme` to create concise, source-aware Markdown handoffs from chat conversations, with a continuation prompt and date-prefixed downloadable filename.
+
 ## 1.3.7 - 2026-11-29
 
 - Removed the practicalswan `documentation-authoring`, `documentation-patterns`, and `documentation-quality` skills. Their broad writing, structure, and quality guidance overlaps with the retained `editorial-style` and `technical-documentation` skills.
