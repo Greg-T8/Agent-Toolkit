@@ -1,5 +1,9 @@
 # Agent Toolkit bundle changelog
 
+## 1.3.6 - 2026-11-29
+
+- Updated the editorial-style workflow to use clarity review during drafting, review for AI-writing patterns, and run the house checker after revisions.
+
 ## 1.3.5 - 2026-11-28
 
 - Expanded the coding-guidelines skill description to cover creating, modifying, reviewing, and generating PowerShell or Shell code, including standalone scripts, snippets, and interactive commands. It now calls for automatic use even when the user does not name the skill.
