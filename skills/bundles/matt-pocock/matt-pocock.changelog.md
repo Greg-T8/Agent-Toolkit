@@ -1,5 +1,13 @@
 # Matt Pocock Skills bundle changelog
 
+## 0.3.6 - 2026-11-29
+
+- Package extensionless licenses as text files for Copilot compatibility.
+
+## 0.3.5 - 2026-11-29
+
+- Reduced embedded folder depth for Copilot import and updated the adapter's layout guidance.
+
 ## 0.3.4 - 2026-11-27
 
 - Default `to-spec` delivery to a native Google Doc when the project's established document format supports it, while honoring explicit publication conditions.

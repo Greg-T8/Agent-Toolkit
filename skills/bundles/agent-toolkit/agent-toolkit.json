@@ -1,9 +1,9 @@
 {
   "name": "agent-toolkit",
   "displayName": "Agent Toolkit",
-  "version": "1.3.10",
+  "version": "1.3.13",
   "icon": "bundles/agent-toolkit/agent-toolkit.png",
-  "description": "Write, structure, review, and improve technical documents and clear professional prose, including emails and messages, in Greg Tate's house editorial style (Microsoft Writing Style Guide first, with Google developer documentation, plain-language, and Chicago principles); capture chat context in portable Markdown handoffs; stress-test plans and designs through focused interviews; format native Google Docs and Google Sheets task trackers with Greg Tate's personal design; create or update Word implementation plans and linked Google Sheets task trackers; resolve document links; and apply Greg Tate's general and language-specific coding guidelines whenever creating, modifying, reviewing, or generating PowerShell or Shell code, including standalone scripts, code snippets, and interactive commands.",
+  "description": "Write and review technical documents, emails, and messages in Greg Tate's editorial style; create Markdown handoffs; interview and stress-test plans; design Google Docs and Sheets; create Word implementation plans and linked trackers; resolve document links; and apply Greg's coding guidelines when creating, modifying, reviewing, or generating PowerShell or Shell scripts, snippets, and interactive commands.",
   "skills": [
     "personal/code/coding-guidelines",
     "personal/writing/editorial-style",

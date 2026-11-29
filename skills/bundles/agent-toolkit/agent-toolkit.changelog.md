@@ -1,5 +1,17 @@
 # Agent Toolkit bundle changelog
 
+## 1.3.13 - 2026-11-29
+
+- Package extensionless licenses and the Cursor rule as text files for Copilot compatibility.
+
+## 1.3.12 - 2026-11-29
+
+- Reduced embedded folder depth for Copilot import and shortened the plugin description for Claude.
+
+## 1.3.11 - 2026-11-29
+
+- Made diagram assessment an explicit editorial workflow step, with a brief report when no diagram is added.
+
 ## 1.3.10 - 2026-11-29
 
 - Added diagram selection to the editorial workflow, with Mermaid and Excalidraw routing, accessible descriptions, source preservation, and validation guidance.

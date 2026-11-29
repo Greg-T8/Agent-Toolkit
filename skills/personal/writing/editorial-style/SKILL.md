@@ -3,7 +3,7 @@ name: editorial-style
 description: Apply Greg Tate's house editorial style to any professional writing, including documents, READMEs, plans, guides, specs, Google Docs, emails, and messages. One decision register resolves the Microsoft Writing Style Guide (primary), Google developer documentation style, plain-language guidance, and the Chicago Manual of Style, plus information decomposition and a checker for Markdown and text. Use when drafting, editing, reviewing, or tightening prose. It takes precedence over the other writing and documentation skills in this bundle.
 metadata:
   author: Greg Tate
-  version: "1.2.0"
+  version: "1.2.1"
 ---
 
 # Apply the house editorial style
@@ -69,8 +69,11 @@ name, or a project term with a defined meaning. Copy those exactly.
    Simplify the wording, never the meaning.
 4. **Apply the register.** Work through mechanics, terms and voice, structure,
    and instruction rules. Put every identifier in code formatting.
-   For substantial documentation, consider the diagram guidance below within
-   the user's requested scope.
+   For substantive documentation, explicitly assess diagram opportunities
+   using the guidance below within the user's requested scope. Identify the
+   relationship or process a diagram would clarify. If one would help, create
+   it; if none would help or the scope excludes it, briefly state that decision
+   in the report.
 5. **Review clarity and AI-writing patterns.** Apply
    `writing-clearly-and-concisely` during drafting and review the draft for
    needless words, clear relationships, and parallel ideas. Then use

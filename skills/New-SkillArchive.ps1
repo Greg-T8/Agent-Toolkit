@@ -2,8 +2,10 @@
 # Description   : Create ChatGPT plugin or skill archives from selected skills
 # Context       : Agent-Toolkit - configurable, portable skill distribution
 # Author        : Greg Tate & coding agent
-# Last Modified : 2026-11-27
+# Last Modified : 2026-11-29
 # Revision History:
+#   2026-11-29 - Package license and Cursor rule files with supported extensions
+#   2026-11-29 - Limit embedded folder depth for plugin import
 #   2026-11-27 - Locate bundle definitions and icons in bundle directories
 #   2026-11-27 - Support an optional bundle routing skill
 #   2026-11-25 - Rename packager to New-SkillArchive.ps1
@@ -22,7 +24,7 @@
 
 .DESCRIPTION
     Reads a JSON bundle definition, validates selected skill directories, and
-    embeds their complete contents under references/skills. Generates a root
+    embeds their complete contents in sibling skill folders. Generates a root
     SKILL.md that routes requests to the embedded guidance. Preserves license
     files and records source Git revisions and file hashes in bundle-manifest.json.
     Creates a plugin ZIP under skills/_bundles by default. Use -Format Skill
@@ -314,6 +316,17 @@ $Helpers = {
                 -not ($Files.RelativePath -match '(^|/)(LICENSE|LICENCE|COPYING)([.-].*)?$')) {
                 throw "No license file found for '$Selection'. Review its licensing before packaging."
             }
+
+            # Reject paths deeper than the importer permits before creating an archive.
+            foreach ($File in @($Files) + @($LicenseFiles)) {
+                if (@($File.RelativePath -split '/').Count -gt 3) {
+                    throw "Skill '$($Metadata.Name)' contains '$($File.RelativePath)', which exceeds the maximum folder depth of 3 in the composed skill."
+                }
+                if ([string]::IsNullOrEmpty([System.IO.Path]::GetExtension($File.RelativePath)) -and
+                    [System.IO.Path]::GetFileName($File.RelativePath) -notmatch '^(\d+-)?(LICENSE|LICENCE|COPYING|NOTICE)$') {
+                    throw "Skill '$($Metadata.Name)' contains extensionless file '$($File.RelativePath)'; review its compatibility before packaging."
+                }
+            }
             [pscustomobject]@{
                 Name        = $Metadata.Name
                 Description = $Metadata.Description
@@ -339,10 +352,10 @@ $Helpers = {
             '## Included guidance', ''
         )
         if ($Definition.Contains('routingSkill')) {
-            $Lines += "For requests covered by this bundle, first read and follow the [$($Definition.routingSkill) routing guidance](references/skills/$($Definition.routingSkill)/SKILL.md).", ''
+            $Lines += "For requests covered by this bundle, first read and follow the [$($Definition.routingSkill) routing guidance]($($Definition.routingSkill)/SKILL.md).", ''
         }
         foreach ($Skill in $Plan) {
-            $Lines += "- [$($Skill.Name)](references/skills/$($Skill.Name)/SKILL.md): $($Skill.Description)"
+            $Lines += "- [$($Skill.Name)]($($Skill.Name)/SKILL.md): $($Skill.Description)"
         }
         $Lines += @(
             '', '## Applying the guidance', '',
@@ -464,7 +477,12 @@ $Helpers = {
                 # Retain source bytes and directory structure; hash exactly the bytes archived.
                 foreach ($Skill in $Plan) {
                     foreach ($File in @($Skill.Files) + @($Skill.Licenses)) {
-                        $EntryName = $Prefix + "references/skills/$($Skill.Name)/$($File.RelativePath)"
+                        $PackagedPath = $File.RelativePath
+                        if ([string]::IsNullOrEmpty([System.IO.Path]::GetExtension($PackagedPath)) -or
+                            [System.IO.Path]::GetExtension($PackagedPath) -eq '.mdc') {
+                            $PackagedPath += '.source.txt'
+                        }
+                        $EntryName = $Prefix + "$($Skill.Name)/$PackagedPath"
                         if (-not $Expected.Add($EntryName)) {
                             throw "Duplicate archive path '$EntryName'."
                         }

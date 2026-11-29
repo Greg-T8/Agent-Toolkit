@@ -12,7 +12,7 @@ Use this guidance for requests to use `grill-me`, `grill-with-docs`, or `to-spec
 - For `grill-me`, read and apply `grilling`.
 - For `grill-with-docs`, read and apply both `grilling` and `domain-modeling`, including the latter's glossary and ADR formats when needed.
 - For an explicit `to-spec` request, read and apply [to-spec](../to-spec/SKILL.md). Synthesize the conversation without an interview; its test-seam confirmation still applies.
-- In the composed bundle, the upstream skills are sibling directories under `references/skills/`: read [grilling](../grilling/SKILL.md) and [domain-modeling](../domain-modeling/SKILL.md) directly rather than assuming they are independently invocable. Their relative supporting links resolve from their own directories.
+- In the composed bundle, the upstream skills are sibling directories: read [grilling](../grilling/SKILL.md) and [domain-modeling](../domain-modeling/SKILL.md) directly rather than assuming they are independently invocable. Their relative supporting links resolve from their own directories.
 - On another host, use installed upstream skills or accessible upstream files. If required guidance is unavailable, say what is missing and ask for access; do not invent its contents or claim it was applied.
 
 ## Present each round
