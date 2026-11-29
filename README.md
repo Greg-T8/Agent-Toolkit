@@ -17,9 +17,28 @@ The [skill packaging guide](./skills/README.md) explains prerequisites, build an
 
 Community skills are maintained as local checkouts under `skills/community/` and are excluded from this repository's Git tracking. The packager does not fetch them. Generated archives are written to `skills/_bundles/`, which is also excluded from Git. Local archive validation does not verify ChatGPT import or runtime behavior.
 
-The bundle configuration selects personal and locally checked-out community skills. The packager reads the selection and creates a local archive. GitHub displays the exported PNG; the [Excalidraw source](./assets/agent-toolkit-packaging.excalidraw) is included for editing.
+The Agent Toolkit bundle configuration selects personal and locally checked-out community skills. The unified build refreshes embedded coding-guideline references, then packages the selected skills into a local plugin archive. The Mermaid diagram keeps this workflow editable in the README.
 
-![Personal skills, community skill checkouts, and bundle configuration feed the packager, which creates a local plugin archive.](./assets/agent-toolkit-packaging.png)
+```mermaid
+%% Show how selected skill sources move through the unified build into a local archive.
+%% Use neutral connectors and readable text on the light README canvas.
+%%{init: {"theme": "base", "themeVariables": {"background": "#FFFFFF", "primaryColor": "#EEF1F4", "primaryTextColor": "#24303F", "primaryBorderColor": "#5F6B7A", "lineColor": "#5F6B7A", "edgeLabelBackground": "#FFFFFF", "fontFamily": "Segoe UI, Roboto, Arial, sans-serif", "fontSize": "18px"}}}%%
+flowchart LR
+    Personal[Personal skills] -->|selected in| Config[Bundle configuration]
+    Community[Community skill checkouts] -->|selected in| Config
+    Config -->|drives| Build[Unified Agent Toolkit build]
+    Build -->|refreshes| Guidance[Coding-guideline references]
+    Guidance -->|then| Package[Package selected skills]
+    Package -->|creates| Archive[Local plugin archive]
+
+    classDef neutral fill:#EEF1F4,stroke:#5F6B7A,color:#24303F,stroke-width:1.5px
+    classDef process fill:#EAF2FD,stroke:#1D5FBF,color:#24303F,stroke-width:1.5px
+    classDef output fill:#EDF6F5,stroke:#0B7A75,color:#24303F,stroke-width:1.5px
+
+    class Personal,Community,Config,Guidance neutral
+    class Build,Package process
+    class Archive output
+```
 
 ## Use the workspace
 
