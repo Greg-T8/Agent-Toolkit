@@ -3,7 +3,7 @@ name: editorial-style
 description: Apply Greg Tate's house editorial style to any professional writing, including documents, READMEs, plans, guides, specs, Google Docs, emails, and messages. One decision register resolves the Microsoft Writing Style Guide (primary), Google developer documentation style, plain-language guidance, and the Chicago Manual of Style, plus information decomposition and a checker for Markdown and text. Use when drafting, editing, reviewing, or tightening prose. It takes precedence over the other writing and documentation skills in this bundle.
 metadata:
   author: Greg Tate
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Apply the house editorial style
@@ -67,7 +67,29 @@ name, or a project term with a defined meaning. Copy those exactly.
    Simplify the wording, never the meaning.
 4. **Apply the register.** Work through mechanics, terms and voice, structure,
    and instruction rules. Put every identifier in code formatting.
-5. **Check.** Run the checker on every Markdown or text draft before you
+5. **Review clarity and AI-writing patterns.** Apply
+   `writing-clearly-and-concisely` during drafting and review the draft for
+   needless words, clear relationships, and parallel ideas. Then use
+   `avoid-ai-writing` to review for applicable formulaic phrasing and other
+   patterns. Choose the context appropriate to the piece. Scale both reviews
+   to the work. A brief message can use a quick integrated pass. A substantial
+   document can use distinct passes.
+
+   Follow the user's requested editing scope,
+   preserve meaning, technical terms, qualifiers, and voice, and apply this
+   skill's precedence to both reviews. Treat pattern matches as candidates for
+   judgment, not automatic changes. Use detect mode when the user requests an
+   audit without edits.
+
+   In the bundle, read [writing-clearly-and-concisely](../writing-clearly-and-concisely/SKILL.md)
+   and [`avoid-ai-writing`](../avoid-ai-writing/SKILL.md). In the source tree, use
+   [writing-clearly-and-concisely](../../../community/obra/skills/writing-clearly-and-concisely/SKILL.md)
+   and [`avoid-ai-writing`](../../../community/practicalswan/avoid-ai-writing/SKILL.md).
+   Read supporting references as each skill requires. If either skill is
+   unavailable, apply the relevant review using this register and report the
+   limitation rather than claiming that skill ran.
+6. **Check.** After all revisions, verify that the meaning is intact and run
+   the checker on every Markdown or text draft before you
    deliver it or paste it into another tool:
 
    ```bash
@@ -81,7 +103,7 @@ name, or a project term with a defined meaning. Copy those exactly.
    `google-workspace-design` skill's `audit_doc.py` runs the same checks on
    the saved read. When neither can run, check the register section 2 rules by
    reading, and say that you did.
-6. **Report.** Say which checks ran and their results. Never describe a
+7. **Report.** Say which checks ran and their results. Never describe a
    draft as conforming without a check.
 
 ## Common failures
