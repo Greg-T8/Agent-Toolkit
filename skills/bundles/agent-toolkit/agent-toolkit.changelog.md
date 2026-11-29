@@ -1,5 +1,9 @@
 # Agent Toolkit bundle changelog
 
+## 1.3.7 - 2026-11-29
+
+- Removed the practicalswan `documentation-authoring`, `documentation-patterns`, and `documentation-quality` skills. Their broad writing, structure, and quality guidance overlaps with the retained `editorial-style` and `technical-documentation` skills.
+
 ## 1.3.6 - 2026-11-29
 
 - Updated the editorial-style workflow to use clarity review during drafting, review for AI-writing patterns, and run the house checker after revisions.

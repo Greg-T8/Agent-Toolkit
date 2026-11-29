@@ -33,8 +33,6 @@ Apply authorities in this order. When two conflict, the higher one wins.
    `technical-documentation` ranks Google above Microsoft, and this skill
    ranks Microsoft first. The overlapping skills are:
    - `technical-documentation`
-   - `documentation-authoring`, `documentation-patterns`, and
-     `documentation-quality`
    - `avoid-ai-writing` and `writing-clearly-and-concisely`
 
 Nothing overrides an official product or feature name, a UI label, code or
