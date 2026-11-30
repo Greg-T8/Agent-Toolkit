@@ -42,4 +42,4 @@ flowchart LR
 
 ## Use the workspace
 
-The [Visual Studio Code workspace](./Agent-Toolkit.code-workspace) opens this repository alongside other local agent configuration folders and the Deliverable Accelerator. Its relative paths reflect Greg's Windows environment, so adjust them for another machine. The workspace file is excluded from Git.
+The [Visual Studio Code workspace](./Agent-Toolkit.code-workspace) opens this repository alongside other local agent configuration folders and the Deliverable Accelerator. Its relative paths reflect my Windows environment, so adjust them for another machine. The workspace file is excluded from Git.
