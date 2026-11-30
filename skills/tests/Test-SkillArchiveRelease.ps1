@@ -2,8 +2,9 @@
 # Description   : Exercise cross-app archive preflight and release safeguards
 # Context       : Agent-Toolkit - local plugin packaging regression checks
 # Author        : Greg Tate & coding agent
-# Last Modified : 2026-11-29
+# Last Modified : 2026-11-30
 # Revision History:
+#   2026-11-30 - Check peer discovery and root provenance for both bundles
 #   2026-11-29 - Check the Matt Pocock cross-app archive
 #   2026-11-29 - Check the OpenAI capabilities array
 #   2026-11-29 - Check the OpenAI interface category
@@ -56,14 +57,20 @@ $Helpers = {
             $Reader = [System.IO.StreamReader]::new($ReadArchive.GetEntry('.claude-plugin/plugin.json').Open())
             try { $Claude = $Reader.ReadToEnd() | ConvertFrom-Json } finally { $Reader.Dispose() }
             $Definition = Get-Content -LiteralPath $Config -Raw -Encoding utf8 | ConvertFrom-Json
-            $ExpectedSkills = @($Definition.skills | ForEach-Object { './skills/agent-toolkit/' + ($_ -split '/')[-1] })
-            if (@(Compare-Object $ExpectedSkills $Claude.skills).Count) { throw 'Claude skill paths differ from the configured selection.' }
-            foreach ($SkillPath in $Claude.skills) {
+            $ExpectedSkills = @($Definition.skills | ForEach-Object { './skills/' + ($_ -split '/')[-1] })
+            if ($Claude.PSObject.Properties.Name -contains 'skills') { throw 'Claude manifest must use default skill discovery.' }
+            $Reader = [System.IO.StreamReader]::new($ReadArchive.GetEntry('manifest.json').Open())
+            try { $Copilot = $Reader.ReadToEnd() | ConvertFrom-Json } finally { $Reader.Dispose() }
+            if (@(Compare-Object $ExpectedSkills @($Copilot.agentSkills.folder)).Count) { throw 'Copilot skill paths differ from the configured selection.' }
+            if (-not $ReadArchive.GetEntry('bundle-manifest.json') -or $ReadArchive.GetEntry('skills/agent-toolkit/SKILL.md')) { throw 'Invalid Agent Toolkit provenance or parent skill.' }
+            foreach ($SkillPath in $ExpectedSkills) {
                 if (-not $ReadArchive.GetEntry($SkillPath.Substring(2) + '/SKILL.md')) { throw "Missing Claude skill: $SkillPath" }
             }
-            $Prefix = 'skills/agent-toolkit/'
-            foreach ($Entry in $ReadArchive.Entries | Where-Object { $_.FullName.StartsWith($Prefix) }) {
-                if (@($Entry.FullName.Substring($Prefix.Length) -split '/').Count -gt 4) { throw "Copilot skill folder exceeds depth 3: $($Entry.FullName)" }
+            foreach ($SkillPath in $ExpectedSkills) {
+                $Prefix = $SkillPath.Substring(2) + '/'
+                foreach ($Entry in $ReadArchive.Entries | Where-Object { $_.FullName.StartsWith($Prefix) }) {
+                    if (@($Entry.FullName.Substring($Prefix.Length) -split '/').Count -gt 3) { throw "Copilot skill folder exceeds depth 3: $($Entry.FullName)" }
+                }
             }
         }
         finally { $ReadArchive.Dispose() }
@@ -86,18 +93,21 @@ $Helpers = {
             if ($OpenAI.interface.category -ne 'Productivity' -or $OpenAI.interface.capabilities -isnot [array] -or $OpenAI.interface.capabilities.Count -ne 0) { throw 'Invalid Matt Pocock OpenAI interface.' }
             if ($OpenAI.skills -ne './skills/') { throw 'Invalid Matt Pocock OpenAI skills path.' }
             $Copilot = $HostManifests['manifest.json']
-            if ($Copilot.agentSkills.Count -ne 1 -or $Copilot.agentSkills[0].folder -ne './skills/matt-pocock') { throw 'Invalid Matt Pocock Copilot skills path.' }
+            $ExpectedSkills = @($MattDefinition.skills | ForEach-Object { './skills/' + ($_ -split '/')[-1] })
+            if (@(Compare-Object $ExpectedSkills @($Copilot.agentSkills.folder)).Count) { throw 'Invalid Matt Pocock Copilot skills paths.' }
             foreach ($Icon in @($Copilot.icons.color, $Copilot.icons.outline)) {
                 if (-not $MattArchive.GetEntry($Icon)) { throw "Missing Copilot icon: $Icon" }
             }
-            $ExpectedSkills = @($MattDefinition.skills | ForEach-Object { './skills/matt-pocock/' + ($_ -split '/')[-1] })
-            $ClaudeSkills = @($HostManifests['.claude-plugin/plugin.json'].skills)
-            if (@(Compare-Object $ExpectedSkills $ClaudeSkills).Count) { throw 'Matt Pocock Claude skill paths differ from the configured selection.' }
-            foreach ($SkillPath in $ClaudeSkills) {
+            if ($HostManifests['.claude-plugin/plugin.json'].PSObject.Properties.Name -contains 'skills') { throw 'Matt Pocock Claude manifest must use default skill discovery.' }
+            if (-not $MattArchive.GetEntry('bundle-manifest.json') -or $MattArchive.GetEntry('skills/matt-pocock/SKILL.md')) { throw 'Invalid Matt Pocock provenance or parent skill.' }
+            foreach ($SkillPath in $ExpectedSkills) {
                 if (-not $MattArchive.GetEntry($SkillPath.Substring(2) + '/SKILL.md')) { throw "Missing Claude skill: $SkillPath" }
             }
-            foreach ($Entry in $MattArchive.Entries | Where-Object { $_.FullName.StartsWith('skills/matt-pocock/') }) {
-                if (@($Entry.FullName.Substring('skills/matt-pocock/'.Length) -split '/').Count -gt 4) { throw "Copilot skill folder exceeds depth 3: $($Entry.FullName)" }
+            foreach ($SkillPath in $ExpectedSkills) {
+                $Prefix = $SkillPath.Substring(2) + '/'
+                foreach ($Entry in $MattArchive.Entries | Where-Object { $_.FullName.StartsWith($Prefix) }) {
+                    if (@($Entry.FullName.Substring($Prefix.Length) -split '/').Count -gt 3) { throw "Copilot skill folder exceeds depth 3: $($Entry.FullName)" }
+                }
             }
             if ($MattArchive.GetEntry('plugin.json')) { throw 'Unexpected legacy root plugin manifest.' }
         }

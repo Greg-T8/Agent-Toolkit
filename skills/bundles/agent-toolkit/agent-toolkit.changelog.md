@@ -1,5 +1,10 @@
 # Agent Toolkit bundle changelog
 
+## 1.3.23 - 2026-11-30
+
+- Remove the generated parent skill and use Claude's default skill discovery.
+- Store bundle provenance at the archive root and list only selected skills for Copilot.
+
 ## 1.3.22 - 2026-11-29
 
 - Package the parent and selected skills as peers for individual discovery in ChatGPT, Copilot, and Claude.

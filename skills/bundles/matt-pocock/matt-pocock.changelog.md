@@ -1,5 +1,10 @@
 # Matt Pocock Skills bundle changelog
 
+## 0.3.10 - 2026-11-30
+
+- Remove the generated parent skill and use Claude's default skill discovery.
+- Store bundle provenance at the archive root and list only selected skills for Copilot.
+
 ## 0.3.9 - 2026-11-29
 
 - Package the parent and six selected skills as peers for individual discovery across supported hosts.

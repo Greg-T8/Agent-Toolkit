@@ -2,8 +2,9 @@
 # Description   : Create ChatGPT plugin or skill archives from selected skills
 # Context       : Agent-Toolkit - configurable, portable skill distribution
 # Author        : Greg Tate & coding agent
-# Last Modified : 2026-11-29
+# Last Modified : 2026-11-30
 # Revision History:
+#   2026-11-30 - Remove cross-host parent skills and use root provenance
 #   2026-11-29 - Expose peer skills and normalize Copilot frontmatter
 #   2026-11-29 - Include the required OpenAI capabilities array
 #   2026-11-29 - Set an explicit OpenAI interface category
@@ -34,8 +35,8 @@
 
 .DESCRIPTION
     Reads a JSON bundle definition, validates selected skill directories, and
-    embeds their complete contents in sibling skill folders. Generates a root
-    SKILL.md that routes requests to the embedded guidance. Preserves license
+    embeds their complete contents in skill folders. Standalone archives include
+    a generated SKILL.md that routes requests to the guidance. Preserves license
     files and records source Git revisions and file hashes in bundle-manifest.json.
     Creates a plugin ZIP under skills/_bundles by default. Use -Format Skill
     for the previous standalone .skill archive.
@@ -554,6 +555,7 @@ $Helpers = {
         try {
             $Baseline = [System.IO.Compression.ZipFile]::OpenRead($BaselinePath)
             $PreviousEntry = $Baseline.GetEntry("skills/$($Definition.name)/bundle-manifest.json")
+            if ($null -eq $PreviousEntry) { $PreviousEntry = $Baseline.GetEntry('bundle-manifest.json') }
             if ($null -eq $PreviousEntry) { throw 'Bundle manifest is missing.' }
             $Reader = [System.IO.StreamReader]::new($PreviousEntry.Open())
             try { $Previous = $Reader.ReadToEnd() | ConvertFrom-Json -AsHashtable } finally { $Reader.Dispose() }
@@ -571,9 +573,9 @@ $Helpers = {
                             $Buffer = [System.IO.MemoryStream]::new()
                             try { $Stream.CopyTo($Buffer); $Bytes = $Buffer.ToArray() } finally { $Buffer.Dispose() }
                         } finally { $Stream.Dispose() }
-                        if ($Entry.FullName -in @('manifest.json', 'plugin.json', '.codex-plugin/plugin.json', '.claude-plugin/plugin.json', "skills/$($Definition.name)/bundle-manifest.json")) {
+                        if ($Entry.FullName -in @('manifest.json', 'plugin.json', '.codex-plugin/plugin.json', '.claude-plugin/plugin.json', 'bundle-manifest.json', "skills/$($Definition.name)/bundle-manifest.json")) {
                             $Content = [System.Text.Encoding]::UTF8.GetString($Bytes) | ConvertFrom-Json -AsHashtable
-                            if ($Entry.FullName -eq "skills/$($Definition.name)/bundle-manifest.json") { $Content.generatedUtc = '' }
+                            if ($Entry.FullName -in @('bundle-manifest.json', "skills/$($Definition.name)/bundle-manifest.json")) { $Content.generatedUtc = '' }
                             $Canonical = ConvertTo-CanonicalValue -Value $Content
                             $Bytes = [System.Text.Encoding]::UTF8.GetBytes((ConvertTo-Json -InputObject $Canonical -Depth 100 -Compress))
                         }
@@ -641,6 +643,7 @@ $Helpers = {
         }
         $Inventory = [System.Collections.Generic.List[object]]::new()
         $Expected = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+        $PeerPlugin = $Definition.Contains('copilotManifest') -and $Format -in @('Plugin', 'Copilot')
         try {
             $Archive = [System.IO.Compression.ZipFile]::Open($TemporaryPath, 'Create')
             try {
@@ -699,13 +702,12 @@ $Helpers = {
                         }
                         Add-ArchiveText -Archive $Archive -Name '.codex-plugin/plugin.json' -Text (($OpenAIManifest | ConvertTo-Json -Depth 6) + "`n")
                         $Expected.Add('.codex-plugin/plugin.json') | Out-Null
-                        # Expose each peer skill while retaining its sibling references.
+                        # Let Claude discover the peer skills in its default directory.
                         $ClaudeManifest = [ordered]@{
                             name        = $Definition.name
                             version     = $Definition.version
                             description = $Definition.description
                             author      = @{ name = 'Greg Tate' }
-                            skills      = @($Plan | ForEach-Object { "./skills/$($_.Name)" })
                         }
                         Add-ArchiveText -Archive $Archive -Name '.claude-plugin/plugin.json' -Text (($ClaudeManifest | ConvertTo-Json -Depth 4) + "`n")
                         $Expected.Add('.claude-plugin/plugin.json') | Out-Null
@@ -720,7 +722,7 @@ $Helpers = {
                         $Copilot = Get-Content -LiteralPath (Join-Path $PSScriptRoot $Definition.copilotManifest) -Raw -Encoding utf8 |
                             ConvertFrom-Json -AsHashtable
                         $Copilot.version = $Definition.version
-                        $Copilot.agentSkills = @(@{ folder = "./skills/$($Definition.name)" }) + @($Plan | ForEach-Object { @{ folder = "./skills/$($_.Name)" } })
+                        $Copilot.agentSkills = @($Plan | ForEach-Object { @{ folder = "./skills/$($_.Name)" } })
                         $Copilot.icons = @{ color = 'color.png'; outline = 'outline.png' }
                         Add-ArchiveText -Archive $Archive -Name 'manifest.json' -Text (($Copilot | ConvertTo-Json -Depth 12) + "`n")
                         $Expected.Add('manifest.json') | Out-Null
@@ -732,10 +734,13 @@ $Helpers = {
                         }
                     }
                 }
-                Add-ArchiveText -Archive $Archive -Name ($Prefix + 'SKILL.md') -Text (
-                    New-BundleEntryPoint -Definition $Definition -Plan $Plan -PeerSkills ($Format -in @('Plugin', 'Copilot'))
-                )
-                $Expected.Add($Prefix + 'SKILL.md') | Out-Null
+                # Retain the composed entry point for standalone and legacy archives.
+                if (-not $PeerPlugin) {
+                    Add-ArchiveText -Archive $Archive -Name ($Prefix + 'SKILL.md') -Text (
+                        New-BundleEntryPoint -Definition $Definition -Plan $Plan -PeerSkills ($Format -in @('Plugin', 'Copilot'))
+                    )
+                    $Expected.Add($Prefix + 'SKILL.md') | Out-Null
+                }
 
                 # Preserve skill files and hash the exact bytes archived, including normalized frontmatter.
                 foreach ($Skill in $Plan) {
@@ -769,7 +774,7 @@ $Helpers = {
                         finally {
                             $Hasher.Dispose()
                         }
-                        $InventoryPath = if ($Format -in @('Plugin', 'Copilot')) { '../' + $EntryName.Substring('skills/'.Length) } else { $EntryName.Substring($Prefix.Length) }
+                        $InventoryPath = if ($PeerPlugin) { $EntryName } elseif ($Format -in @('Plugin', 'Copilot')) { '../' + $EntryName.Substring('skills/'.Length) } else { $EntryName.Substring($Prefix.Length) }
                         $Inventory.Add([ordered]@{ path = $InventoryPath; sha256 = $Hash })
                     }
                 }
@@ -782,10 +787,11 @@ $Helpers = {
                     skills       = @($Plan | Select-Object Name, Path, Provenance)
                     files        = $Inventory.ToArray()
                 }
-                Add-ArchiveText -Archive $Archive -Name ($Prefix + 'bundle-manifest.json') -Text (
+                $ManifestPath = if ($PeerPlugin) { 'bundle-manifest.json' } else { $Prefix + 'bundle-manifest.json' }
+                Add-ArchiveText -Archive $Archive -Name $ManifestPath -Text (
                     ($Manifest | ConvertTo-Json -Depth 12) + "`n"
                 )
-                $Expected.Add($Prefix + 'bundle-manifest.json') | Out-Null
+                $Expected.Add($ManifestPath) | Out-Null
             }
             finally {
                 $Archive.Dispose()

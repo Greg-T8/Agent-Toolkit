@@ -2,8 +2,9 @@
 # Description   : Refresh coding guidance and package the Agent Toolkit bundle
 # Context       : Agent-Toolkit - portable ChatGPT skill distribution
 # Author        : Greg Tate & coding agent
-# Last Modified : 2026-11-29
+# Last Modified : 2026-11-30
 # Revision History:
+#   2026-11-30 - Read root provenance and retain legacy baseline support
 #   2026-11-29 - Enforce content-based release checks
 #   2026-11-27 - Locate the configuration in its bundle directory
 #   2026-11-27 - Check selection changes against version and changelog
@@ -67,6 +68,7 @@ $Helpers = {
             $Archive = [System.IO.Compression.ZipFile]::OpenRead((Resolve-Path -LiteralPath $ArchivePath).Path)
             try {
                 $Entry = $Archive.GetEntry("skills/$($Definition.name)/bundle-manifest.json")
+                if ($null -eq $Entry) { $Entry = $Archive.GetEntry('bundle-manifest.json') }
                 if ($null -eq $Entry) { throw 'Bundle manifest is missing.' }
                 $Reader = [System.IO.StreamReader]::new($Entry.Open())
                 try { $Previous = $Reader.ReadToEnd() | ConvertFrom-Json } finally { $Reader.Dispose() }

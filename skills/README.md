@@ -40,7 +40,7 @@ To discover the implementation-planning skill in local Codex, expose its physica
 
 Upload `_bundles/agent-toolkit.plugin.zip` in ChatGPT's New Plugin dialog. After you verify the unified plugin, remove the three previous plugins to avoid duplicate guidance. Previous local archives remain under `_bundles/legacy/` as historical builds; they do not define the active configuration.
 
-The Agent Toolkit archive contains a Copilot manifest at its root, OpenAI and Claude manifests in their respective plugin folders, and one composed skill under `skills/agent-toolkit/`. The composed skill routes requests to the selected guidance embedded in its skill folders. The Claude manifest also lists those folders for individual discovery; verify selection and invocation in Claude after import. Use Copilot's plugin publishing flow for this multi-skill archive: the separate skill upload flow requires exactly one `SKILL.md`. Test imports in each app after packaging; local checks do not establish app compatibility.
+The Agent Toolkit archive contains a Copilot manifest at its root, OpenAI and Claude manifests in their respective plugin folders, and selected peer skills under `skills/`. Claude discovers skills in its default directory. Use Copilot's plugin publishing flow for this multi-skill archive: the separate skill upload flow requires exactly one `SKILL.md`. Test discovery and invocation in each app after packaging; local checks do not establish app compatibility.
 
 To create the previous standalone `.skill` format, pass `-Format Skill` to [New-SkillArchive.ps1](./New-SkillArchive.ps1). That format supports `-Layout Folder`. Plugin format requires the root layout. Local archive validation does not test ChatGPT's importer, so verify acceptance in your account.
 
@@ -58,7 +58,7 @@ The build reports the output path, status, selected skill count, archive entry c
 
 ## Choose skills
 
-Edit [agent-toolkit.json](./bundles/agent-toolkit/agent-toolkit.json) to maintain the bundle selection. A configuration requires `name`, `version`, `description`, and `skills`; unknown keys are rejected. The optional `routingSkill` names a selected skill that the generated entry point instructs the host to read first. The optional `icon` names a PNG in a bundle directory under `skills/bundles/`, relative to `skills/`. Plugin builds use it as the plugin logo and composer icon. Standalone skill archives do not use it. The optional `composerIcon` follows the same path rules and overrides the composer icon without changing the plugin logo.
+Edit [agent-toolkit.json](./bundles/agent-toolkit/agent-toolkit.json) to maintain the bundle selection. A configuration requires `name`, `version`, `description`, and `skills`; unknown keys are rejected. The optional `routingSkill` names a selected skill that the generated standalone entry point instructs the host to read first. The optional `icon` names a PNG in a bundle directory under `skills/bundles/`, relative to `skills/`. Plugin builds use it as the plugin logo and composer icon. Standalone skill archives do not use it. The optional `composerIcon` follows the same path rules and overrides the composer icon without changing the plugin logo.
 
 For example, this configuration selects two personal skills:
 
@@ -120,7 +120,7 @@ To build a different selection or choose another output directory and layout, ru
 
 The [Matt Pocock configuration](./bundles/matt-pocock/matt-pocock.json) packages a small selection from the [upstream repository](https://github.com/mattpocock/skills). Its [changelog](./bundles/matt-pocock/matt-pocock.changelog.md) records the bundle's releases. This is Greg's independent packaging, not an upstream publication. It does not change the Agent Toolkit bundle.
 
-The archive contains one composed skill, not independently selectable upstream skills. Its entry point routes requests through the personal [matt-pocock-adapter](./personal/productivity/matt-pocock-adapter/SKILL.md). The adapter loads `grilling` for `grill-me`, both `grilling` and `domain-modeling` for `grill-with-docs`, and `to-spec` for specification requests. The upstream files and formats remain unchanged. Documentation workflows need access to the relevant project and files. Interactive questionnaires depend on host capabilities. Test routing and behavior in the destination.
+The archive contains six peer skills, including the personal [`matt-pocock-adapter`](./personal/productivity/matt-pocock-adapter/SKILL.md). The adapter loads `grilling` for `grill-me`, both `grilling` and `domain-modeling` for `grill-with-docs`, and `to-spec` for specification requests. Documentation workflows need access to the relevant project and files. Interactive questionnaires depend on host capabilities. Test skill discovery, routing, and behavior in the destination.
 
 For each release:
 
@@ -137,7 +137,7 @@ For each release:
    ./skills/New-SkillArchive.ps1 -ConfigPath ./skills/bundles/matt-pocock/matt-pocock.json
    ```
 
-5. Reopen `_bundles/matt-pocock.plugin.zip` and verify the Copilot, OpenAI, and Claude manifests, icons, host skill paths, bundle manifest, version, source commit and dirty status, selected files and hashes, license notices, and generated guidance and changelog. Check Copilot folder depth and the OpenAI category and capabilities fields. The shared packager's archive check is a structural check, not an import test.
+5. Reopen `_bundles/matt-pocock.plugin.zip` and verify the Copilot, OpenAI, and Claude manifests, icons, host skill paths, root bundle manifest, version, source commit and dirty status, selected files and hashes, and license notices. Check Copilot folder depth and the OpenAI category and capabilities fields. The shared packager's archive check is a structural check, not an import test.
 6. Test the same archive in ChatGPT, Claude, and Copilot's plugin publishing flow. Check discovery, adapter routing, whole-round interaction or the Markdown fallback, and workflows loading their dependencies. Check `grill-with-docs` against an accessible project and its glossary and ADR formats. Record each host's results and unavailable tools. Only add other engineering workflows after reviewing their setup, repository, issue-tracker, and tool requirements.
 
 The selection and version guard in `New-AgentToolkitBundle.ps1` applies only to the Agent Toolkit build. Custom bundles use the manual comparison and release checks above; `New-SkillArchive.ps1` does not enforce a version increase when content changes.
