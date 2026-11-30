@@ -4,6 +4,7 @@
 # Author        : Greg Tate & coding agent
 # Last Modified : 2026-11-30
 # Revision History:
+#   2026-11-30 - Allow explicit missing-license exceptions for selected skills
 #   2026-11-30 - Remove cross-host parent skills and use root provenance
 #   2026-11-29 - Expose peer skills and normalize Copilot frontmatter
 #   2026-11-29 - Include the required OpenAI capabilities array
@@ -133,7 +134,7 @@ $Helpers = {
             throw 'Bundle configuration must be a JSON object.'
         }
         foreach ($Key in $Definition.Keys) {
-            if ($Key -notin @('name', 'displayName', 'description', 'shortDescription', 'version', 'skills', 'icon', 'composerIcon', 'routingSkill', 'copilotManifest', 'copilotColorIcon', 'copilotOutlineIcon')) {
+            if ($Key -notin @('name', 'displayName', 'description', 'shortDescription', 'version', 'skills', 'licenseExceptions', 'icon', 'composerIcon', 'routingSkill', 'copilotManifest', 'copilotColorIcon', 'copilotOutlineIcon')) {
                 throw "Unknown bundle configuration field '$Key'."
             }
         }
@@ -162,6 +163,17 @@ $Helpers = {
         }
         if ($Definition.skills -isnot [array] -or $Definition.skills.Count -eq 0) {
             throw 'Bundle skills must be a nonempty JSON array of directory paths.'
+        }
+        if ($Definition.Contains('licenseExceptions')) {
+            if ($Definition.licenseExceptions -isnot [array]) {
+                throw 'Bundle licenseExceptions must be an array of selected community skill paths.'
+            }
+            foreach ($Exception in $Definition.licenseExceptions) {
+                if ($Exception -isnot [string] -or $Exception -cnotmatch '^community/' -or
+                    $Exception -cnotin $Definition.skills) {
+                    throw 'Each license exception must exactly match a selected community skill path.'
+                }
+            }
         }
         if ($Definition.Contains('routingSkill') -and
             ($Definition.routingSkill -isnot [string] -or $Definition.routingSkill -cnotmatch '^[a-z0-9]+(-[a-z0-9]+)*$' -or
@@ -421,7 +433,10 @@ $Helpers = {
             }
             if ($Selection -match '^community[/\\]' -and $LicenseFiles.Count -eq 0 -and
                 -not ($Files.RelativePath -match '(^|/)(LICENSE|LICENCE|COPYING)([.-].*)?$')) {
-                throw "No license file found for '$Selection'. Review its licensing before packaging."
+                if (-not $Definition.Contains('licenseExceptions') -or $Selection -cnotin $Definition.licenseExceptions) {
+                    throw "No license file found for '$Selection'. Review its licensing before packaging."
+                }
+                Write-Warning "No license file found for '$Selection'; the configured exception permits packaging but does not grant redistribution rights."
             }
 
             # Reject paths deeper than the importer permits before creating an archive.
@@ -435,12 +450,13 @@ $Helpers = {
                 }
             }
             [pscustomobject]@{
-                Name        = $Metadata.Name
-                Description = $Metadata.Description
-                Path        = $Selection.Replace('\', '/')
-                Files       = $Files
-                Licenses    = $LicenseFiles
-                Provenance  = $Provenance
+                Name             = $Metadata.Name
+                Description      = $Metadata.Description
+                Path             = $Selection.Replace('\', '/')
+                Files            = $Files
+                Licenses         = $LicenseFiles
+                Provenance       = $Provenance
+                LicenseException = ($Definition.Contains('licenseExceptions') -and $Selection -cin $Definition.licenseExceptions)
             }
         }
     }
@@ -784,7 +800,7 @@ $Helpers = {
                     name         = $Definition.name
                     version      = $Definition.version
                     generatedUtc = [datetime]::UtcNow.ToString('o')
-                    skills       = @($Plan | Select-Object Name, Path, Provenance)
+                    skills       = @($Plan | Select-Object Name, Path, Provenance, LicenseException)
                     files        = $Inventory.ToArray()
                 }
                 $ManifestPath = if ($PeerPlugin) { 'bundle-manifest.json' } else { $Prefix + 'bundle-manifest.json' }

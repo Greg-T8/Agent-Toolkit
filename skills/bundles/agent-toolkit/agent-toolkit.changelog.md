@@ -1,5 +1,10 @@
 # Agent Toolkit bundle changelog
 
+## 1.3.24 - 2026-11-30
+
+- Add `excalidraw-diagram` for creating and visually validating Excalidraw diagrams.
+- Record an exception for the skill's missing recognized license file.
+
 ## 1.3.23 - 2026-11-30
 
 - Remove the generated parent skill and use Claude's default skill discovery.

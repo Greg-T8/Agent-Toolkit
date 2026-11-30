@@ -1,13 +1,16 @@
 {
   "name": "agent-toolkit",
   "displayName": "Agent Toolkit",
-  "version": "1.3.23",
+  "version": "1.3.24",
   "icon": "bundles/agent-toolkit/agent-toolkit.png",
   "copilotManifest": "bundles/agent-toolkit/copilot-manifest.json",
   "copilotColorIcon": "bundles/agent-toolkit/color.png",
   "copilotOutlineIcon": "bundles/agent-toolkit/outline.png",
-  "shortDescription": "Writing, design, planning, and coding guidance",
-  "description": "Write and review documents and messages in Greg Tate's editorial style; design diagrams, Google Docs, and Sheets; create plans and linked trackers; capture handoffs; interview on designs; and apply Greg's PowerShell and Shell coding guidelines.",
+  "shortDescription": "Writing, diagram, planning, and coding guidance",
+  "description": "Write and review documents and messages in Greg Tate's editorial style; design Excalidraw and Mermaid diagrams, Google Docs, and Sheets; create plans and linked trackers; capture handoffs; interview on designs; and apply Greg's PowerShell and Shell coding guidelines.",
+  "licenseExceptions": [
+    "community/coleam00/excalidraw-diagram"
+  ],
   "skills": [
     "personal/code/coding-guidelines",
     "personal/writing/editorial-style",
@@ -18,6 +21,7 @@
     "community/wondelai/technical-documentation",
     "community/softaworks/agent-toolkit/skills/mermaid-diagrams",
     "community/obra/skills/writing-clearly-and-concisely",
-    "community/practicalswan/avoid-ai-writing"
+    "community/practicalswan/avoid-ai-writing",
+    "community/coleam00/excalidraw-diagram"
   ]
 }
