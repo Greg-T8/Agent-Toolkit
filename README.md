@@ -1,6 +1,6 @@
 # Agent Toolkit
 
-Agent Toolkit is Greg Tate's collection of instructions, skills, and tools for coding agents and other AI assistants. Use this repository to find task guidance, maintain personal skills, or package selected skills for ChatGPT.
+Agent Toolkit is my collection of instructions, skills, and tools for coding agents and other AI assistants. Use this repository to find task guidance, maintain personal skills, or package selected skills for ChatGPT.
 
 ## Find guidance
 
