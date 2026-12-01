@@ -408,7 +408,7 @@ Position alone doesn't show relationships. If A relates to B, there must be an a
 
 ## Text Rules
 
-**CRITICAL**: The JSON `text` property contains ONLY readable words.
+The JSON `text` property contains only the text displayed in the diagram.
 
 ```json
 {
@@ -418,7 +418,28 @@ Position alone doesn't show relationships. If A relates to B, there must be an a
 }
 ```
 
-Settings: `fontSize: 16`, `fontFamily: 3`, `textAlign: "center"`, `verticalAlign: "middle"`
+Use Nunito (`fontFamily: 6`) for titles, labels, descriptions, and annotations.
+Use Cascadia (`fontFamily: 3`) for literal code, commands, and configuration
+values. Use separate text elements when prose and code need different fonts.
+
+Use these sizes as starting points, then adjust for the diagram and its final
+display size:
+
+| Text role | Font size |
+| --- | --- |
+| Diagram title | 28–32 |
+| Section heading | 22–24 |
+| Shape label | 16–18 |
+| Description | 14–16 |
+| Arrow label or annotation | 12–14 |
+| Code or command | 14–16 |
+| Configuration value | 12–14 |
+
+Measure text using the selected font. Adjust text bounds, wrapping, and
+container dimensions after changing the font or content. Check legibility and
+clipping in the rendered output; increase small text when the destination
+requires it. For shape labels, start with `textAlign: "center"` and
+`verticalAlign: "middle"`.
 
 ---
 
@@ -537,8 +558,8 @@ The rendering template loads Excalidraw from `esm.sh` and requires network acces
 15. **Hierarchy**: Important elements are larger/more isolated
 
 ### Technical
-16. **Text clean**: `text` contains only readable words
-17. **Font**: `fontFamily: 3`
+16. **Text clean**: `text` contains only the text displayed in the diagram
+17. **Font**: Nunito for ordinary text; Cascadia for code and configuration values
 18. **Roughness**: `roughness: 0` for clean/modern (unless hand-drawn style requested)
 19. **Opacity**: `opacity: 100` for all elements (no transparency)
 20. **Container ratio**: <30% of text elements should be inside containers

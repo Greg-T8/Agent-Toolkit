@@ -2,6 +2,11 @@
 
 Copy-paste JSON templates for each Excalidraw element type. The `strokeColor` and `backgroundColor` values are placeholders — always pull actual colors from `color-palette.md` based on the element's semantic purpose.
 
+Text templates use Nunito (`fontFamily: 6`). Use Cascadia (`fontFamily: 3`)
+for code, commands, and configuration values. Follow the typography guidance
+in [Text Rules](../SKILL.md#text-rules), and adjust text and container bounds
+for the selected font and content.
+
 ## Free-Floating Text (no container)
 ```json
 {
@@ -12,7 +17,7 @@ Copy-paste JSON templates for each Excalidraw element type. The `strokeColor` an
   "text": "Section Title",
   "originalText": "Section Title",
   "fontSize": 20,
-  "fontFamily": 3,
+  "fontFamily": 6,
   "textAlign": "left",
   "verticalAlign": "top",
   "strokeColor": "<title color from palette>",
@@ -125,7 +130,7 @@ Copy-paste JSON templates for each Excalidraw element type. The `strokeColor` an
   "text": "Process",
   "originalText": "Process",
   "fontSize": 16,
-  "fontFamily": 3,
+  "fontFamily": 6,
   "textAlign": "center",
   "verticalAlign": "middle",
   "strokeColor": "<text color — match parent shape's stroke or use 'on light/dark fills' from palette>",

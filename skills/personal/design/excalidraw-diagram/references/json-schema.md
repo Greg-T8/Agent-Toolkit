@@ -37,11 +37,13 @@ All elements share these:
 |----------|-------------|
 | `text` | The display text |
 | `originalText` | Same as text |
-| `fontSize` | Size in pixels (16-20 recommended) |
-| `fontFamily` | 3 for monospace (use this) |
+| `fontSize` | Size in pixels; choose by text role and output size |
+| `fontFamily` | 6 for Nunito; 3 for Cascadia when displaying code or configuration values |
 | `textAlign` | "left", "center", "right" |
 | `verticalAlign` | "top", "middle", "bottom" |
 | `containerId` | ID of parent shape |
+
+See [Text Rules](../SKILL.md#text-rules) for typography and sizing guidance.
 
 ## Arrow-Specific Properties
 
