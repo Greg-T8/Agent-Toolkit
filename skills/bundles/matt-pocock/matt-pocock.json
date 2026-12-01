@@ -1,12 +1,12 @@
 {
   "name": "matt-pocock",
   "displayName": "Matt Pocock Skills (Upstream)",
-  "version": "0.3.11",
+  "version": "0.3.14",
   "copilotManifest": "bundles/matt-pocock/copilot-manifest.json",
   "copilotColorIcon": "bundles/agent-toolkit/color.png",
   "copilotOutlineIcon": "bundles/agent-toolkit/outline.png",
-  "shortDescription": "Interviews, domain modeling, and specifications",
-  "description": "Stress-test plans and designs through Matt Pocock's interviews and synthesize conversations into specifications, with optional domain modeling, glossaries, and architecture decision records.",
+  "shortDescription": "Project setup, interviews, triage, and specifications",
+  "description": "Configure project workflows, triage issues, stress-test plans and designs, and synthesize conversations into specifications with optional domain modeling.",
   "routingSkill": "matt-pocock-adapter",
   "skills": [
     "personal/productivity/matt-pocock-adapter",
@@ -14,6 +14,8 @@
     "community/mattpocock/skills/engineering/grill-with-docs",
     "community/mattpocock/skills/productivity/grilling",
     "community/mattpocock/skills/engineering/domain-modeling",
-    "community/mattpocock/skills/engineering/to-spec"
+    "community/mattpocock/skills/engineering/to-spec",
+    "community/mattpocock/skills/engineering/setup-matt-pocock-skills",
+    "community/mattpocock/skills/engineering/triage"
   ]
 }

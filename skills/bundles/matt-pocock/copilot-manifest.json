@@ -13,8 +13,8 @@
     "full": "Matt Pocock Skills (Upstream)"
   },
   "description": {
-    "short": "Interviews, domain modeling, and specifications",
-    "full": "Use Matt Pocock's interview and design workflows to develop plans, domain models, and specifications."
+    "short": "Project setup, interviews, triage, and specifications",
+    "full": "Configure project workflows, triage issues, and use Matt Pocock's interview and design skills to develop plans, domain models, and specifications."
   },
   "accentColor": "#142B3D"
 }

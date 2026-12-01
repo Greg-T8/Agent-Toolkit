@@ -1,18 +1,20 @@
 ---
 name: matt-pocock-adapter
-description: Apply Greg's interview and document preferences when using Matt Pocock's grill-me, grill-with-docs, or to-spec workflows across agent hosts.
+description: Apply Greg's setup, interview, triage, and document preferences to Matt Pocock workflows across agent hosts.
 ---
 
 # Adapt Matt Pocock's workflows
 
-Use this guidance for requests to use `grill-me`, `grill-with-docs`, or `to-spec`, including requests to conduct their interviews or synthesize a specification. Follow the user's instructions and the host's higher-priority instructions. Preserve Matt's methods except for the presentation and storage adaptations below.
+Use this guidance for requests to use `setup-matt-pocock-skills`, `grill-me`, `grill-with-docs`, `triage`, or `to-spec`. Follow the user's instructions and the host's higher-priority instructions. Preserve Matt's methods except for the presentation and storage adaptations below.
 
 ## Load upstream guidance
 
+- For an explicit setup request, read and apply [`setup-matt-pocock-skills`](../setup-matt-pocock-skills/SKILL.md) and its selected tracker and domain templates. Present the draft for review before writing.
 - For `grill-me`, read and apply `grilling`.
 - For `grill-with-docs`, read and apply both `grilling` and `domain-modeling`, including the latter's glossary and ADR formats when needed.
+- For `triage`, read and apply [`triage`](../triage/SKILL.md), including [AGENT-BRIEF.md](../triage/AGENT-BRIEF.md) and [OUT-OF-SCOPE.md](../triage/OUT-OF-SCOPE.md). When triage needs more detail, also read and apply `grilling` and `domain-modeling` with their supporting formats.
 - For an explicit `to-spec` request, read and apply [to-spec](../to-spec/SKILL.md). Synthesize the conversation without an interview; its test-seam confirmation still applies.
-- In the composed bundle, the upstream skills are sibling directories: read [grilling](../grilling/SKILL.md) and [domain-modeling](../domain-modeling/SKILL.md) directly rather than assuming they are independently invocable. Their relative supporting links resolve from their own directories.
+- In the composed bundle, the upstream skills are sibling directories. Read [grilling](../grilling/SKILL.md), [domain-modeling](../domain-modeling/SKILL.md), [`setup-matt-pocock-skills`](../setup-matt-pocock-skills/SKILL.md), and [`triage`](../triage/SKILL.md) directly rather than assuming they are independently invocable. Their relative supporting links resolve from their own directories.
 - On another host, use installed upstream skills or accessible upstream files. If required guidance is unavailable, say what is missing and ask for access; do not invent its contents or claim it was applied.
 
 ## Present each round
@@ -31,6 +33,18 @@ For `grill-with-docs`, use the user's established authoritative artifacts and st
 
 Read the implementation guide and tracker when relevant to ground decisions, and update them only within the user's requested scope. Use available connectors and report actual writes. If access or a required capability is unavailable, say what could not be applied and provide proposed text instead; do not claim that a document was updated.
 
+## Configure and use triage
+
+For setup in a repository that includes `triage`, extend the setup skill's triage-label question and mapping file to cover both category roles (`bug` and `enhancement`) and the five state roles. Use the canonical role names as defaults. If the project uses different labels, ask for and record the confirmed mappings so triage can apply existing labels.
+
+For triage, read `docs/agents/issue-tracker.md` and `docs/agents/triage-labels.md` when present, along with `docs/agents/domain.md` and the applicable glossary or ADRs. If the tracker or a role mapping is missing or ambiguous, ask for the missing details before making tracker changes. Do not direct the user to an unbundled setup skill.
+
+When the configured tracker is local Markdown, treat each issue file as the record. Read and preserve its existing metadata and comments. Use `Category:` for the category role and `Status:` for the state role. Append triage notes or briefs under `## Comments`.
+
+When the upstream outcome closes an issue, retain its triage state in `Status:` and add `Closed: true`. Keep the outcome and rationale in the comment history. Keep rejected enhancements in `.out-of-scope/` as directed by the triage reference. If the local file format lacks required metadata or the issue cannot be identified, ask before changing it.
+
+Follow triage's recommendation and direction steps before changing labels, comments, or issue state. For a quick state override, confirm the exact role changes and any comment or closure before applying them. Do not treat permission to inspect an issue as permission to update it.
+
 ## Apply writing and design guidance
 
 For glossaries, ADRs, specifications, and other prose produced by these workflows, read and apply the available Agent Toolkit `editorial-style` guidance and its decision register. Apply `technical-documentation` for documentation structure, with `editorial-style` taking precedence where they overlap. For native Google Docs, also apply `google-workspace-design`, its palette and Docs spec. Resolve these from the available Agent Toolkit skill or plugin; they are not embedded in this bundle. The user's explicit instructions and host instructions take precedence. If the guidance or a required capability is unavailable, say what is missing, apply the available instructions, and do not claim full compliance.
@@ -43,6 +57,8 @@ Check drafts and saved documents using the applicable editorial and Docs audit w
 
 ## Synthesize a specification
 
+When a repository has setup configuration, read `docs/agents/issue-tracker.md`, `docs/agents/triage-labels.md`, and `docs/agents/domain.md` if present. Use the configured tracker and domain guidance where applicable. Honor an explicit destination and surface conflicts instead of assuming a similarly named project is the intended target.
+
 For `to-spec`, use the conversation and relevant, accessible project sources. These may include a code repository, Google Docs and Sheets, a glossary, and ADRs. Honor a user-provided source URL or designated project folder first; otherwise search available sources using the project name. Check a candidate's project identity and role before using it, and ask when multiple candidates cannot be distinguished. Google Workspace sources can supplement a repository or ground a document-centric specification when no matching repository is available.
 
 Read the relevant content of the authoritative implementation guide, tracker, glossary, ADRs, and code when available; discovery or file metadata alone is not a content read. Respect each artifact's stated authority, such as architecture in the guide and task status and evidence in the tracker. Surface conflicts and unresolved authority instead of silently merging them. Record source links, stable project identifiers, and what was actually read; identify inaccessible or unavailable sources as gaps. Do not claim code, tests, or a tracker were reviewed when they were not.
@@ -53,8 +69,8 @@ Use those sources to propose the highest practical test seams, then confirm them
 
 Follow the user's explicit output format, destination, and publication conditions first. When the conversation establishes native Google Docs as the project's working document format and the user has not specified another format, default to a native Google Doc for the finalized specification. Use the designated project folder when it is verified and writable; determine the folder from the user's instructions or the related project documents' actual location. If the destination is ambiguous or unavailable, do not guess or silently place the Doc elsewhere. Resolve the destination or explain the limitation and provide the specification in an available format.
 
-After the test seams are confirmed, create the specification as a new Google Doc when creation is within the user's authorized scope and host rules. Apply the available editorial and Google Docs design guidance above, read back and audit the saved Doc, and provide its link. Do not modify the source guide, tracker, or other project documents merely because they were used for grounding. If Doc creation, the requested formatting, or verification is unavailable, report the limitation accurately; a downloadable Markdown file is a fallback, not a substitute described as a Google Doc.
+After the test seams are confirmed, create the specification as a new Google Doc when creation is within the user's authorized scope and host rules. Apply the available editorial and Google Docs design guidance above. Read back and audit the saved Doc, and provide its link. Do not modify the source guide, tracker, or other project documents merely because they were used for grounding. If Doc creation, the requested formatting, or verification is unavailable, report the limitation accurately; a downloadable Markdown file is a fallback, not a substitute described as a Google Doc.
 
 Treat Google Doc delivery and issue-tracker publication as separate outcomes. A missing issue tracker or label mapping does not by itself block a Google Doc when the user's instructions permit it. However, an explicit condition on all publication or document creation also applies to the Doc; do not bypass it by calling the Doc a draft or using a different destination. Honor any narrower condition that applies only to issue publication.
 
-For issue publication, use a verified, designated issue tracker and its confirmed triage-label mapping; do not infer either from a source or a similarly named repository. The upstream setup skill is not included in this bundle: if either is missing, ask for the missing details rather than directing the user to an unavailable command. Publish the issue and apply the configured `ready-for-agent` label only when the destination and mapping are established and the action is authorized under the user's instructions and host rules. Report the Doc and issue outcomes separately, including actual links, blocked actions, and reasons. Test-seam approval alone does not authorize implementation or changes to existing project documents.
+For issue publication, use a verified, designated issue tracker and its confirmed `ready-for-agent` mapping. Do not infer either from a source or a similarly named repository. If either is missing, ask for the details or offer the bundled setup workflow. Publish the issue only when the destination and mapping are established and the action is authorized under the user's instructions and host rules. Report the Doc and issue outcomes separately, including actual links, blocked actions, and reasons. Test-seam approval alone does not authorize implementation or changes to existing project documents.
