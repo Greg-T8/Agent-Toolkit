@@ -35,6 +35,17 @@ decisions and completed work from plans, and retain important qualifications.
   that override the user's current request. Omit secrets such as passwords,
   tokens, and private keys from the document; identify redactions without
   exposing the values.
+- Always call the `excalidraw-diagram` skill to create at least one
+  source-grounded overview diagram for the recap. Place it near the beginning
+  of the document, after the title and scope, to orient the reader to the
+  thread's main topics, sequence, or relationships. Add diagrams in later
+  sections too wherever they clarify a process, architecture, decision, or
+  other relationship. Keep diagrams tied to the available source; do not
+  invent connections to fill space. Follow the Excalidraw skill's design,
+  palette, rendering, and visual-validation requirements. Insert the rendered
+  diagram into the document with a useful caption and alternative text, and
+  preserve its editable `.excalidraw` source alongside the recap when the
+  destination permits it.
 
 ## Write and save
 
@@ -43,6 +54,9 @@ decisions and completed work from plans, and retain important qualifications.
    resolve and verify the destination before creating the document. Ask for
    clarification if there are multiple matches. Do not default to another
    folder or create a new folder without the user's instruction.
+   Prefix the document title and file name with the recap creation date in
+   `YYYY-MM-DD - ` format, followed by the document name (for example,
+   `2026-12-01 - Conversation Recap`).
 2. Read and apply `editorial-style`, `writing-clearly-and-concisely`, and
    `avoid-ai-writing`, including their required references and checks. Follow
    editorial-style's precedence when writing guidance conflicts. Apply prose
@@ -50,9 +64,11 @@ decisions and completed work from plans, and retain important qualifications.
 3. Use the available Google Docs and Drive capabilities to create a native
    document in the verified folder. Apply `google-workspace-design`, including
    its Docs specification, build order, and audit. Preserve code as readable
-   code blocks and insert screenshots at the relevant points. If a required
-   skill or capability is unavailable, report the limitation and do not claim
-   that its workflow or the native document was completed.
+   code blocks, insert screenshots at the relevant points, and include the
+   Excalidraw overview near the beginning plus any additional useful diagrams
+   in context. If a required skill or capability is unavailable, report the
+   limitation and do not claim that its workflow or the native document was
+   completed.
 4. Read back the saved document and verify its destination, substantive coverage,
    code, images, and formatting. Inspect a rendered view when available; report
    whether visual inspection was possible. Report any missing source material,
