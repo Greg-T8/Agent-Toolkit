@@ -1,5 +1,9 @@
 # Agent Toolkit bundle changelog
 
+## 1.3.28 - 2026-12-01
+
+- Update `recap` to require a source-grounded Excalidraw overview near the start of each document, additional useful diagrams, and a date-prefixed document title and file name.
+
 ## 1.3.27 - 2026-12-01
 
 - Add the `recap` skill for creating detailed, source-grounded conversation recaps as native Google Docs.
