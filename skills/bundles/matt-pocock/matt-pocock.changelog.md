@@ -1,5 +1,19 @@
 # Matt Pocock Skills bundle changelog
 
+## 0.3.14 - 2026-12-01
+
+- Add `triage` and its agent brief and out-of-scope references to the bundle.
+- Extend the adapter to configure category labels, read project triage settings, and handle local Markdown issues.
+
+## 0.3.13 - 2026-12-01
+
+- Clarify the setup review instruction and specification delivery guidance.
+
+## 0.3.12 - 2026-12-01
+
+- Add `setup-matt-pocock-skills` and its tracker and domain templates to configure engineering workflows in a project repository.
+- Route setup requests through the adapter and use existing project configuration when preparing specifications.
+
 ## 0.3.11 - 2026-12-01
 
 - Refresh the selected upstream skills from `mattpocock/skills` at commit `fe3b143d813e0d9f0b22531e4e4c5f239745d643`. The included `domain-modeling` skill now removes optional ADR Status metadata and defines how to replace an ADR when a decision changes.
