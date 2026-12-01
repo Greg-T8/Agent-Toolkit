@@ -88,11 +88,10 @@ name, or a project term with a defined meaning. Copy those exactly.
    judgment, not automatic changes. Use detect mode when the user requests an
    audit without edits.
 
-   In the bundle, read [writing-clearly-and-concisely](../writing-clearly-and-concisely/SKILL.md)
-   and [`avoid-ai-writing`](../avoid-ai-writing/SKILL.md). In the source tree, use
-   [writing-clearly-and-concisely](../../../community/obra/skills/writing-clearly-and-concisely/SKILL.md)
-   and [`avoid-ai-writing`](../../../community/practicalswan/avoid-ai-writing/SKILL.md).
-   Read supporting references as each skill requires. If either skill is
+   In the packaged bundle, these skills are siblings under `skills/`. Read
+   [writing-clearly-and-concisely](../writing-clearly-and-concisely/SKILL.md)
+   and [`avoid-ai-writing`](../avoid-ai-writing/SKILL.md). Read supporting
+   references as each skill requires. If either skill is
    unavailable, apply the relevant review using this register and report the
    limitation rather than claiming that skill ran.
 6. **Check.** After all revisions, verify that the meaning is intact and run
@@ -129,13 +128,10 @@ Choose the format using the reader's needs, destination, and user preference:
   diagrams that benefit from a custom visual layout and editable source.
 
 When a diagram is appropriate, read and follow the personal diagram design
-skill as well as the selected format skill. In the source tree, use
-[diagram-design](../../design/diagram-design/SKILL.md); in the bundle, use
-[diagram-design](../diagram-design/SKILL.md). In the
-source tree, use [mermaid-diagrams](../../../community/softaworks/agent-toolkit/skills/mermaid-diagrams/SKILL.md)
-or [excalidraw-diagram](../../../community/coleam00/excalidraw-diagram/SKILL.md).
-In the bundle, use [mermaid-diagrams](../mermaid-diagrams/SKILL.md), or find
-`excalidraw-diagram` among the current environment's available skills.
+skill as well as the selected format skill. In the packaged bundle, the skills
+are siblings under `skills/`. Use [diagram-design](../diagram-design/SKILL.md)
+and either [mermaid-diagrams](../mermaid-diagrams/SKILL.md) or
+[excalidraw-diagram](../excalidraw-diagram/SKILL.md).
 
 If the selected skill or its required capabilities are unavailable, use the
 other when it fits the destination and task. Otherwise use an appropriate
