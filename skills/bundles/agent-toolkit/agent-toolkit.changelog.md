@@ -1,5 +1,9 @@
 # Agent Toolkit bundle changelog
 
+## 1.3.27 - 2026-12-01
+
+- Add the `recap` skill for creating detailed, source-grounded conversation recaps as native Google Docs.
+
 ## 1.3.26 - 2026-12-01
 
 - Set Nunito as the default Excalidraw text font, retain Cascadia for code and configuration values, and update the typography guidance, templates, and schema reference.
