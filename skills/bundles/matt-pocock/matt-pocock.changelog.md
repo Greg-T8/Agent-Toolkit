@@ -1,5 +1,9 @@
 # Matt Pocock Skills bundle changelog
 
+## 0.3.11 - 2026-12-01
+
+- Refresh the selected upstream skills from `mattpocock/skills` at commit `fe3b143d813e0d9f0b22531e4e4c5f239745d643`. The included `domain-modeling` skill now removes optional ADR Status metadata and defines how to replace an ADR when a decision changes.
+
 ## 0.3.10 - 2026-11-30
 
 - Remove the generated parent skill and use Claude's default skill discovery.
