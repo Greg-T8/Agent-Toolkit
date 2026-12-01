@@ -1,5 +1,9 @@
 # Agent Toolkit bundle changelog
 
+## 1.3.26 - 2026-12-01
+
+- Set Nunito as the default Excalidraw text font, retain Cascadia for code and configuration values, and update the typography guidance, templates, and schema reference.
+
 ## 1.3.25 - 2026-12-01
 
 - Replace the community `excalidraw-diagram` selection with the personal Copilot-compatible copy.
