@@ -1,5 +1,10 @@
 # Agent Toolkit bundle changelog
 
+## 1.3.25 - 2026-12-01
+
+- Replace the community `excalidraw-diagram` selection with the personal Copilot-compatible copy.
+- Remove the obsolete license exception for the community skill.
+
 ## 1.3.24 - 2026-11-30
 
 - Add `excalidraw-diagram` for creating and visually validating Excalidraw diagrams.
