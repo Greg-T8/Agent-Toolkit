@@ -1,5 +1,10 @@
 # Agent Toolkit bundle changelog
 
+## 1.3.29 - 2026-12-02
+
+- Add `dumpme` to convert attached ChatGPT exports into faithful Word transcripts using the Google Workspace document design adapted for Word.
+- Include guidance for preserving conversation order, code, images, links, and user-question cards, with source-fidelity and Word layout checks.
+
 ## 1.3.28 - 2026-12-01
 
 - Update `recap` to require a source-grounded Excalidraw overview near the start of each document, additional useful diagrams, and a date-prefixed document title and file name.
