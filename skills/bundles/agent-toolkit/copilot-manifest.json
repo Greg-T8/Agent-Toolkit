@@ -14,7 +14,7 @@
   },
   "description": {
     "short": "Writing, diagram, planning, and coding guidance",
-    "full": "Writing, Excalidraw and Mermaid diagrams, planning, handoff, and PowerShell and Shell coding guidance in one plugin."
+    "full": "Writing, Excalidraw and Mermaid diagrams, planning, handoff, ChatGPT export-to-Word conversion, and PowerShell and Shell coding guidance in one plugin."
   },
   "accentColor": "#142B3D"
 }
