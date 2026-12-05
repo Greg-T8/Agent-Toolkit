@@ -2,8 +2,9 @@
 # Description   : Refresh coding guidance and package the Agent Toolkit bundle
 # Context       : Agent-Toolkit - portable ChatGPT skill distribution
 # Author        : Greg Tate & coding agent
-# Last Modified : 2026-11-30
+# Last Modified : 2026-12-05
 # Revision History:
+#   2026-12-05 - Find versioned archives when checking the bundle baseline
 #   2026-11-30 - Read root provenance and retain legacy baseline support
 #   2026-11-29 - Enforce content-based release checks
 #   2026-11-27 - Locate the configuration in its bundle directory
@@ -57,7 +58,15 @@ $Helpers = {
     function Confirm-BundleSelection {
         # Require release notes before replacing an archive with a changed selection.
         $Definition = Get-Content -LiteralPath $BundleConfigPath -Raw -Encoding utf8 | ConvertFrom-Json
-        $ArchivePath = Join-Path $OutputDirectory "$($Definition.name).plugin.zip"
+        $VersionPattern = '^' + [regex]::Escape($Definition.name) + '-(?<Version>\d+\.\d+\.\d+)\.plugin\.zip$'
+        $ArchivePath = Join-Path $OutputDirectory "$($Definition.name)-$($Definition.version).plugin.zip"
+        if (-not (Test-Path -LiteralPath $ArchivePath -PathType Leaf)) {
+            $Archives = @(Get-ChildItem -LiteralPath $OutputDirectory -File -ErrorAction SilentlyContinue | Where-Object {
+                $_.Name -match $VersionPattern
+            } | Sort-Object { [version]([regex]::Match($_.Name, $VersionPattern).Groups['Version'].Value) } -Descending)
+            if ($Archives.Count) { $ArchivePath = $Archives[0].FullName }
+            else { $ArchivePath = Join-Path $OutputDirectory "$($Definition.name).plugin.zip" }
+        }
         if (-not (Test-Path -LiteralPath $ArchivePath -PathType Leaf)) {
             Write-Warning "Selection baseline unavailable: archive not found at $ArchivePath."
             return
