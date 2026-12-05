@@ -1,5 +1,27 @@
 # Agent Toolkit bundle changelog
 
+## 1.3.34 - 2026-12-05
+
+- Remove the `implementation-planning` skill and revise bundle documentation to describe the remaining skills.
+
+## 1.3.33 - 2026-12-05
+
+- Remove the `groundme` handoff skill and update bundle descriptions to match the remaining skills.
+
+## 1.3.32 - 2026-12-05
+
+- Remove the `dumpme` skill now that the browser extension handles ChatGPT export conversion.
+- Move the shared Word design mapping into `recap` and remove its obsolete transcript-specific guidance.
+
+## 1.3.31 - 2026-12-05
+
+- Strengthen recap evidence inventory, Excalidraw provenance, and final document quality checks.
+
+## 1.3.30 - 2026-12-04
+
+- Make a downloadable Word document the default output for `recap`, while keeping native Google Docs available on request.
+- Strengthen screenshot embedding and recap-versus-handoff routing, and share the Word design mapping between recaps and transcripts.
+
 ## 1.3.29 - 2026-12-02
 
 - Add `dumpme` to convert attached ChatGPT exports into faithful Word transcripts using the Google Workspace document design adapted for Word.

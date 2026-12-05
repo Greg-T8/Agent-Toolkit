@@ -13,8 +13,8 @@
     "full": "Agent Toolkit"
   },
   "description": {
-    "short": "Writing, diagram, planning, and coding guidance",
-    "full": "Writing, Excalidraw and Mermaid diagrams, planning, handoff, ChatGPT export-to-Word conversion, and PowerShell and Shell coding guidance in one plugin."
+    "short": "Writing, diagram, document, and coding guidance",
+    "full": "Writing, conversation recaps, Excalidraw and Mermaid diagrams, Google Docs and Sheets, and PowerShell and Shell coding guidance in one plugin."
   },
   "accentColor": "#142B3D"
 }

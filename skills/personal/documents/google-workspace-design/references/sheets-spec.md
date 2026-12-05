@@ -1,17 +1,17 @@
 # Google Sheets spec
 
 Version 1.0.0, November 25, 2026. This spec is the canonical definition of the
-personal Google Sheets design, written first for the implementation-planning
-task tracker. Colors, status colors, and fonts come from
+personal Google Sheets design, illustrated with a project task tracker.
+Colors, status colors, and fonts come from
 [the palette](palette.md). The master tracker,
 [Personal Tracker Template (master)](https://docs.google.com/spreadsheets/d/1wqDjwWAfDV8x-0xfHKqttQSARyZORg2QpGeIzEgxdRw/edit)
 (ID `1wqDjwWAfDV8x-0xfHKqttQSARyZORg2QpGeIzEgxdRw`), in the [Agent Toolkit Templates](https://drive.google.com/drive/folders/1gm07fxx16bvRZuDfAH5idGONyFDXbZiw) Drive
 folder, renders every component
 with a small sample project. Values in this spec win over the master if the two differ.
 
-Content, tabs, and columns belong to the skill that produces the workbook (for
-trackers, implementation-planning's artifact contract). This spec only decides
-how they look. Keep its column order and names when they exist.
+Content, tabs, and columns belong to the skill or user request that defines the
+workbook. This spec only decides how they look. Keep its column order and names
+when they exist.
 
 ## 1. Principles
 
