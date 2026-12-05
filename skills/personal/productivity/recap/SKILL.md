@@ -1,13 +1,13 @@
 ---
 name: recap
-description: Create a detailed conversation recap with embedded screenshots, diagrams, and code from the current chat or an attached export. Use when the user asks to recap a conversation, thread, or session. Default to a downloadable Word document (.docx). Create a native Google Doc when requested.
+description: Create a brief, standard, or comprehensive recap with embedded screenshots, diagrams, and code from the current chat or an attached export. Use when the user asks to recap a conversation, thread, or session. Default to a downloadable Word document (.docx). Create a native Google Doc when requested.
 metadata:
   author: Greg Tate
 ---
 
 # Recap a conversation
 
-Create a detailed account of the requested part of the conversation, or the
+Create a standalone account of the requested part of the conversation, or the
 entire available thread if the user gives no boundary. Cover the topics,
 chronology, decisions and rationale, corrections, work, results, open questions,
 and next steps where present. Distinguish proposals from accepted decisions and
@@ -27,6 +27,33 @@ plans from completed work.
   selected format is unavailable, explain which capability is missing and
   offer a supported alternative without silently switching formats. Markdown
   can be a draft, not the final deliverable unless the user asks for it.
+
+## Choose the level of detail
+
+Choose the level after inspecting the in-scope source.
+
+| Level | Typical length | Coverage |
+| --- | --- | --- |
+| Brief | 1–2 pages | Quick reference: lead with the outcome, key evidence, decisions, and next actions. |
+| Standard | 3–6 pages | Day-to-day reference: explain the main findings, how they were reached, and what remains open. |
+| Comprehensive | 6–15+ pages | Complex technical work: document the evidence, alternatives, trade-offs, and decision history in enough detail to continue the work. |
+
+Honor an explicit level. Otherwise use Standard and switch to Comprehensive
+when the in-scope conversation contains substantial technical evidence or
+multiple architectural alternatives. Treat the page ranges as planning
+estimates, not caps or minimums. Vary the depth of the prose, not the source
+scope or evidence requirements. Use a referenced appendix for bulky
+screenshots or code when that keeps the main recap readable.
+
+Accept ordinary requests such as “give me a brief troubleshooting recap.”
+Treat the following as chat shorthand, not CLI commands. Accept the same
+modifiers after `recap-me` when the request reaches this skill.
+
+| Example | Effect |
+| --- | --- |
+| `recap --brief` or `recap --comprehensive` | Select the level of detail. |
+| `recap --type troubleshooting` or `recap --type architecture` | Guide the structure without changing the level of detail. |
+| `recap --include-all-screenshots` | Make every in-scope screenshot explicit without broadening the source scope. |
 
 ## Gather the source
 
@@ -69,10 +96,11 @@ plans from completed work.
 - Always call the `excalidraw-diagram` skill to create at least one
   source-grounded overview diagram for the recap. Place it near the beginning
   of the document, after the title and scope, to orient the reader to the
-  thread's main topics, sequence, or relationships. Add diagrams in later
-  sections too wherever they clarify a process, architecture, decision, or
-  other relationship. Keep diagrams tied to the available source; do not
-  invent connections to fill space. Follow the Excalidraw skill's design,
+  thread's main topics, sequence, or relationships. Choose the visual based on
+  what the reader needs to understand: relationships for architecture,
+  branches for decisions, or sequence for a process. Add diagrams in later
+  sections when they clarify a relationship. Keep diagrams tied to the
+  available source; do not invent connections. Follow the Excalidraw skill's design,
   palette, rendering, and visual-validation requirements. Insert the rendered
   diagram into the document with a useful caption and alternative text, and
   preserve its editable `.excalidraw` source alongside the recap when the
@@ -80,6 +108,28 @@ plans from completed work.
   If Excalidraw cannot be used, continue the other work and report the unmet
   requirement. Do not describe a substitute as Excalidraw; use a clearly
   labeled alternative only if the user requests or accepts it.
+
+## Organize the recap
+
+- For substantial recaps, add a short “At a glance” section after the title
+  and scope. State the problem, key finding, current direction, and decision
+  status where known. Keep the Excalidraw overview near this opening.
+- Choose sections that fit the source. A troubleshooting recap may organize
+  around symptoms, diagnostics, resolution, and verification. An architecture
+  or decision recap may organize around constraints, alternatives, and
+  trade-offs. Combine these approaches when useful. Add a glossary or appendix
+  only when it helps the reader.
+- Trace material claims to a source link, conversation turn, figure, or
+  document section. Distinguish vendor documentation from user-supplied
+  evidence. State whether a finding was checked directly against available
+  evidence, reported in the thread, inferred, or left unverified. When sources
+  disagree, explain what can be reconciled and what remains unresolved.
+- When a discovery or correction changes the direction, show the original
+  assumption, the evidence or correction, and how the conclusion changed.
+  When several decisions need tracking, use a short table with the decision,
+  status, decision maker or approver when known, and rationale or evidence.
+  Keep assistant recommendations, user decisions, and customer approvals
+  distinct. Add decision IDs only when cross-references need them.
 
 ## Write and format
 
@@ -120,7 +170,9 @@ fit the page without clipping.
 
 - Read back the saved document. Compare its coverage, code, and embedded
   screenshots against the source and image inventory, including every
-  explicitly requested screenshot. Check each image's content and placement,
+  explicitly requested screenshot. Verify that material claims trace to
+  evidence and that the recap preserves uncertainties, decision status, and
+  who decided or approved what. Check each image's content and placement,
   the opening diagram's scene-to-render provenance and readability, and the
   accuracy of captions, figure references, and source links. Fix missing or
   misplaced items where possible. Use a figure reference or section bookmark

@@ -1,5 +1,9 @@
 # Agent Toolkit bundle changelog
 
+## 1.3.43 - 2026-12-05
+
+- Add brief, standard, and comprehensive recap levels, flexible recap organization, and stronger evidence and decision traceability guidance.
+
 ## 1.3.42 - 2026-12-05
 
 - Add ordered local font fallback for Excalidraw previews, report selected substitutions, and retain explicit font overrides.
