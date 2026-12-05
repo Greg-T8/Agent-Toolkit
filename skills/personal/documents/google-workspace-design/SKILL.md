@@ -1,6 +1,6 @@
 ---
 name: google-workspace-design
-description: Apply Greg Tate's personal visual design to native Google Docs and Google Sheets, including the shared palette, fonts, document components (title block, callouts, code blocks, tables, status chips), and the task-tracker layout (Overview, banded data tabs, status colors). Use when creating, formatting, or restyling a native Google Doc or Sheet, including files produced by the documentation and implementation-planning skills.
+description: Apply Greg Tate's personal visual design to native Google Docs and Google Sheets, including the shared palette, fonts, document components (title block, callouts, code blocks, tables, status chips), and the task-tracker layout (Overview, banded data tabs, status colors). Use when creating, formatting, or restyling a native Google Doc or Sheet, including project trackers.
 metadata:
   author: Greg Tate
   version: "1.5.0"
@@ -33,7 +33,7 @@ When a master file and a spec disagree, follow the spec and report the mismatch.
 ## Workflow
 
 1. **Settle the content first.** Draft with the skill that owns the content
-   (documentation skills for Docs, implementation-planning for trackers), and
+   (the skill that owns the document or the user's tracker requirements), and
    write the text to the editorial-style skill's decision register. Run its
    `editorial_check.py` on the Markdown draft and fix every enforced issue
    before building. Then map each part to a component in the matching spec. Choose a component because the
