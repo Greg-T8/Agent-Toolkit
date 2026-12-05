@@ -310,7 +310,7 @@ Visual whitespace or barrier between sections. Use for: phase changes, context r
 Use lines (type: `line`, not arrows) as primary structural elements instead of boxes:
 - **Timelines**: Vertical or horizontal line with small dots (10-20px ellipses) at intervals, free-floating labels beside each dot
 - **Tree structures**: Vertical trunk line + horizontal branch lines, with free-floating text labels (no boxes needed)
-- **Dividers**: Thin dashed lines to separate sections
+- **Dividers**: Thin solid lines to separate sections
 - **Flow spines**: A central line that elements relate to, rather than connecting boxes
 
 ```
@@ -366,7 +366,8 @@ For clean, professional diagrams:
 
 ### Roughness
 - `roughness: 0` — Clean, crisp edges. Use for modern/technical diagrams.
-- `roughness: 1` — Hand-drawn, organic feel. Use for brainstorming/informal diagrams.
+- The bundled Pillow preview requires `roughness: 0`. Use another verified
+  exporter when a hand-drawn style is required.
 
 **Default to 0** for most professional use cases.
 
@@ -469,52 +470,43 @@ See `references/element-templates.md` for copy-paste JSON templates for each ele
 
 You cannot judge a diagram from JSON alone. After generating or editing the Excalidraw JSON, you MUST render it to PNG, view the image, and fix what you see — in a loop until it's right. This is a core part of the workflow, not a final check.
 
-### How to Render
+### Render an offline preview
+
+Run `references/render_excalidraw.py` with Python 3.11 or later and Pillow.
+The script reads the local scene and writes a PNG beside it. Use `--output`
+to choose another path, `--scale` to set the pixel scale, and `--width` to
+limit the output width. Install `references/requirements.txt` only when the
+active Python environment lacks Pillow and installation is permitted.
 
 ```bash
-python render_excalidraw.py <path-to-file.excalidraw>
+# Render a preview of the editable scene.
+python references/render_excalidraw.py diagram.excalidraw
 ```
 
-Run this from this skill's `references/` directory using Python 3.11 or later. This outputs a PNG next to the `.excalidraw` file. Then view the PNG using an available image-viewing tool.
+The preview draws the scene directly with Pillow. It does not require a
+browser, JavaScript, network access, or a Quisitive templates pack. It is an
+approximation, not an Excalidraw export: text metrics, corner radii, arrowheads,
+and other details can differ from the editor. Inspect the PNG. When exact editor
+fidelity matters, also inspect or export the scene in Excalidraw.
 
-### Resolve renderer resources in hosted environments
+The supported subset is unrotated rectangles, ellipses, diamonds, straight
+segment lines and arrows, and text using Nunito or Cascadia. Use solid fills
+and strokes, `roughness: 0`, and `opacity: 100`. Only open arrowheads are
+supported. Curves, dashed strokes, transparency, images, and other unsupported
+features cause an error. Use a verified Excalidraw exporter when the requested
+diagram requires unsupported features; do not silently change its meaning.
 
-The skill's resources may be readable through the host without being present in
-the Python execution filesystem. Before concluding that rendering is unavailable:
+The renderer searches locally for Nunito and Cascadia Code and reports the
+font files used. If either needed font is absent, supply `--body-font` or
+`--code-font` with an explicit local font file. A substitute changes layout,
+so identify it and inspect the result. Preserve the editable scene if rendering
+fails, and report the actual missing resource or unsupported feature.
 
-1. Locate `references/render_excalidraw.py`, `references/render_template.html`,
-   and `references/requirements.txt` relative to this skill. If they are not
-   directly accessible to the execution environment, use the host's available
-   skill-resource reader or an accessible installed bundle to retrieve them.
-2. When necessary, stage the retrieved files together in a writable directory,
-   preserving their names and contents. The script locates the template next
-   to itself. Inspect the retrieved script before running it. Do not assume
-   that a bundle contains files the host cannot actually retrieve.
-3. Check the active Python environment for Playwright and its Chromium browser.
-   Use the setup below if a dependency is missing and installation is permitted.
-   The renderer tries Playwright-managed Chromium, then `chromium` or
-   `chromium-browser` on PATH. Use `--chromium-path <executable>` for a known
-   system browser elsewhere. An incompatible system browser can still fail.
-   The script reads the template without browser file navigation. The template
-   loads the unpinned Excalidraw exporter from `esm.sh`, which requires network
-   access, including its transitive modules and fonts. If initialization fails,
-   inspect the renderer's failed requests and JavaScript errors and test the
-   exact import URL from the same execution environment, not a separate search
-   or browser service. A successful HTTP request alone does not prove that
-   Chromium can load the module and dependencies. Do not treat an untested
-   dependency as a failure.
-4. Attempt a render of the actual scene and inspect the resulting PNG. If a
-   step fails, report the specific failed or inaccessible resource, dependency,
-   or execution step and distinguish it from checks that were not run. Preserve
-   the editable scene when possible; do not claim a render or visual inspection
-   succeeded without evidence.
-
-The supplied renderer has no offline exporter. If network access is blocked,
-use an available, verified local Excalidraw export workflow if one exists;
-otherwise preserve the editable scene and report that PNG rendering and visual
-validation are blocked. Do not substitute a different diagram and call it an
-Excalidraw render. A self-contained exporter would require its dependencies and
-fonts to be present in the execution filesystem and tested without network.
+In hosted environments, retrieve the renderer and requirements through the
+host's skill-resource reader if they are not directly available to Python.
+Stage them in an accessible writable location when necessary, inspect the script,
+and run it against the actual scene. Do not claim a render or visual inspection
+succeeded without evidence.
 
 ### The Loop
 
@@ -560,18 +552,6 @@ The loop is done when:
 - Spacing is consistent and the composition is balanced
 - You'd be comfortable showing it to someone without caveats
 
-### First-Time Setup
-If the render script hasn't been set up yet, run these commands from this skill's `references/` directory using Python 3.11 or later:
-```bash
-python -m pip install -r requirements.txt
-python -m playwright install chromium
-```
-
-The template loads the unpinned Excalidraw exporter from `esm.sh` and requires
-network access. Its unpinned `sanitize-url` override avoids a CDN dependency
-path that returned 404 during testing. If package installation, browser
-installation, or network access is unavailable, report the specific limitation;
-do not claim the diagram was visually validated.
 
 ---
 
@@ -603,7 +583,7 @@ do not claim the diagram was visually validated.
 ### Technical
 16. **Text clean**: `text` contains only the text displayed in the diagram
 17. **Font**: Nunito for ordinary text; Cascadia for code and configuration values
-18. **Roughness**: `roughness: 0` for clean/modern (unless hand-drawn style requested)
+18. **Roughness**: `roughness: 0` when using the Pillow preview
 19. **Opacity**: `opacity: 100` for all elements (no transparency)
 20. **Container ratio**: <30% of text elements should be inside containers
 

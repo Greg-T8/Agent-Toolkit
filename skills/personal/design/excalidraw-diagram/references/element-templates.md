@@ -184,4 +184,5 @@ for the selected font and content.
 }
 ```
 
-For curves: use 3+ points in `points` array.
+Use multiple points for straight-segment paths. The Pillow preview does not
+support curved or elbow connectors.
