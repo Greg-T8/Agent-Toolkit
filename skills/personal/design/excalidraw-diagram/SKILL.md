@@ -492,15 +492,29 @@ the Python execution filesystem. Before concluding that rendering is unavailable
    that a bundle contains files the host cannot actually retrieve.
 3. Check the active Python environment for Playwright and its Chromium browser.
    Use the setup below if a dependency is missing and installation is permitted.
+   The renderer tries Playwright-managed Chromium, then `chromium` or
+   `chromium-browser` on PATH. Use `--chromium-path <executable>` for a known
+   system browser elsewhere. An incompatible system browser can still fail.
    The script reads the template without browser file navigation. The template
    loads the unpinned Excalidraw exporter from `esm.sh`, which requires network
-   access. Check that dependency if module loading fails. Do not treat an
-   untested dependency as a failure.
+   access, including its transitive modules and fonts. If initialization fails,
+   inspect the renderer's failed requests and JavaScript errors and test the
+   exact import URL from the same execution environment, not a separate search
+   or browser service. A successful HTTP request alone does not prove that
+   Chromium can load the module and dependencies. Do not treat an untested
+   dependency as a failure.
 4. Attempt a render of the actual scene and inspect the resulting PNG. If a
    step fails, report the specific failed or inaccessible resource, dependency,
    or execution step and distinguish it from checks that were not run. Preserve
    the editable scene when possible; do not claim a render or visual inspection
    succeeded without evidence.
+
+The supplied renderer has no offline exporter. If network access is blocked,
+use an available, verified local Excalidraw export workflow if one exists;
+otherwise preserve the editable scene and report that PNG rendering and visual
+validation are blocked. Do not substitute a different diagram and call it an
+Excalidraw render. A self-contained exporter would require its dependencies and
+fonts to be present in the execution filesystem and tested without network.
 
 ### The Loop
 

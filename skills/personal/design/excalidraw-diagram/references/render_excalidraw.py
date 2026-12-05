@@ -4,6 +4,7 @@
 # Author        : Greg Tate & coding agent
 # Last Modified : 2026-12-05
 # Revision History:
+#   2026-12-05 - Support system Chromium and diagnose module loading failures
 #   2026-12-05 - Restore the unpinned online Excalidraw exporter
 #   2026-12-05 - Serve bundled exporter and fonts without network access
 #   2026-12-05 - Load template content without file URL navigation
@@ -24,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import sys
 from pathlib import Path
 
@@ -84,10 +86,12 @@ def render(
     output_path: Path | None = None,
     scale: int = 2,
     max_width: int = 1920,
+    chromium_path: str | None = None,
 ) -> Path:
     """Render an .excalidraw file to PNG. Returns the output PNG path."""
     # Import playwright here so validation errors show before import errors
     try:
+        from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
         from playwright.sync_api import sync_playwright
     except ImportError:
         print("ERROR: playwright not installed.", file=sys.stderr)
@@ -139,25 +143,53 @@ def render(
 
     # Launch Chromium to load the online Excalidraw exporter.
     with sync_playwright() as p:
-        try:
-            browser = p.chromium.launch(headless=True)
-        except Exception as e:
-            if "Executable doesn't exist" in str(e) or "browserType.launch" in str(e):
-                print("ERROR: Chromium not installed for Playwright.", file=sys.stderr)
-                print("Run: python -m playwright install chromium", file=sys.stderr)
-                sys.exit(1)
-            raise
+        # Prefer an explicit executable, then managed Chromium, then system Chromium.
+        candidates = [chromium_path] if chromium_path else [
+            None, shutil.which("chromium"), shutil.which("chromium-browser")
+        ]
+        launch_errors = []
+        browser = None
+        for candidate in candidates:
+            if candidate is None and launch_errors:
+                continue
+            try:
+                options = {"headless": True}
+                if candidate:
+                    options["executable_path"] = candidate
+                browser = p.chromium.launch(**options)
+                break
+            except Exception as error:
+                launch_errors.append(f"{candidate or 'Playwright-managed'}: {error}")
+        if browser is None:
+            print("ERROR: Chromium launch failed:", file=sys.stderr)
+            print("\n".join(launch_errors), file=sys.stderr)
+            print("Install Chromium or use --chromium-path.", file=sys.stderr)
+            sys.exit(1)
 
         page = browser.new_page(
             viewport={"width": vp_width, "height": vp_height},
             device_scale_factor=scale,
         )
 
+        # Capture browser errors to distinguish module failures from launch failures.
+        diagnostics = []
+        page.on("pageerror", lambda error: diagnostics.append(f"JavaScript: {error}"))
+        page.on("requestfailed", lambda request: diagnostics.append(
+            f"Request failed: {request.url}: {request.failure}"
+        ))
+
         # Load the template without requiring browser access to the local file.
         page.set_content(template_content, wait_until="domcontentloaded")
 
         # Wait for the online Excalidraw module to become available.
-        page.wait_for_function("window.__moduleReady === true", timeout=30000)
+        try:
+            page.wait_for_function("window.__moduleReady === true", timeout=30000)
+        except PlaywrightTimeoutError:
+            print("ERROR: Excalidraw module initialization timed out.", file=sys.stderr)
+            for diagnostic in diagnostics:
+                print(diagnostic, file=sys.stderr)
+            browser.close()
+            sys.exit(1)
 
         # Inject the diagram data and render
         json_str = json.dumps(data)
@@ -190,13 +222,14 @@ def main() -> None:
     parser.add_argument("--output", "-o", type=Path, default=None, help="Output PNG path (default: same name with .png)")
     parser.add_argument("--scale", "-s", type=int, default=2, help="Device scale factor (default: 2)")
     parser.add_argument("--width", "-w", type=int, default=1920, help="Max viewport width (default: 1920)")
+    parser.add_argument("--chromium-path", help="Path to a Chromium executable")
     args = parser.parse_args()
 
     if not args.input.exists():
         print(f"ERROR: File not found: {args.input}", file=sys.stderr)
         sys.exit(1)
 
-    png_path = render(args.input, args.output, args.scale, args.width)
+    png_path = render(args.input, args.output, args.scale, args.width, args.chromium_path)
     print(str(png_path))
 
 

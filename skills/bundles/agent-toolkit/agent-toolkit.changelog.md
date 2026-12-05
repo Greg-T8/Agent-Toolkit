@@ -1,5 +1,9 @@
 # Agent Toolkit bundle changelog
 
+## 1.3.39 - 2026-12-05
+
+- Add Chromium fallback selection and actionable browser diagnostics to the Excalidraw renderer, and clarify hosted rendering limits and validation steps.
+
 ## 1.3.38 - 2026-12-05
 
 - Restore online Excalidraw rendering with an unpinned exporter and a CDN dependency override, while retaining hosted-resource guidance and avoiding browser file navigation.
