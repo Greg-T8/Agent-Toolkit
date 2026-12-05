@@ -1,5 +1,9 @@
 # Agent Toolkit bundle changelog
 
+## 1.3.42 - 2026-12-05
+
+- Add ordered local font fallback for Excalidraw previews, report selected substitutions, and retain explicit font overrides.
+
 ## 1.3.41 - 2026-12-05
 
 - Align Excalidraw scene font roles with the Agent Toolkit palette, document built-in substitutes, and note Pillow preview font differences.

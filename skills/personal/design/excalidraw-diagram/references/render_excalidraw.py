@@ -4,6 +4,7 @@
 # Author        : Greg Tate & coding agent
 # Last Modified : 2026-12-05
 # Revision History:
+#   2026-12-05 - Discover and report ordered local font fallbacks
 #   2026-12-05 - Replace browser export with offline Pillow rendering
 #   2026-12-05 - Support system Chromium and diagnose module loading failures
 #   2026-12-05 - Restore the unpinned online Excalidraw exporter
@@ -37,8 +38,8 @@ def main() -> None:
     parser.add_argument("--output", "-o", type=Path)
     parser.add_argument("--scale", "-s", type=float, default=2)
     parser.add_argument("--width", "-w", type=int, default=1920)
-    parser.add_argument("--body-font", type=Path, help="Nunito font file")
-    parser.add_argument("--code-font", type=Path, help="Cascadia font file")
+    parser.add_argument("--body-font", type=Path, help="Override body font file")
+    parser.add_argument("--code-font", type=Path, help="Override code font file")
     args = parser.parse_args()
     try:
         render(args)
@@ -58,8 +59,18 @@ def find_font(family: str, explicit: Path | None) -> Path:
 
     # Search common font locations and fontconfig without requiring network access.
     candidates = {
-        "Nunito": ("Nunito-Regular.ttf", "Nunito.ttf"),
-        "Cascadia Code": ("CascadiaCode.ttf", "CascadiaCode-Regular.ttf"),
+        "Nunito": (
+            ("Nunito", ("Nunito-Regular.ttf", "Nunito.ttf")),
+            ("Lato", ("Lato-Regular.ttf",)),
+            ("DejaVu Sans", ("DejaVuSans.ttf",)),
+            ("Arial", ("arial.ttf",)),
+        ),
+        "Cascadia Code": (
+            ("Cascadia Code", ("CascadiaCode.ttf", "CascadiaCode-Regular.ttf")),
+            ("DejaVu Sans Mono", ("DejaVuSansMono.ttf",)),
+            ("Liberation Mono", ("LiberationMono-Regular.ttf",)),
+            ("Consolas", ("consola.ttf",)),
+        ),
     }[family]
     roots = [Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts"]
     roots += [Path.home() / ".fonts", Path.home() / ".local/share/fonts"]
@@ -67,20 +78,33 @@ def find_font(family: str, explicit: Path | None) -> Path:
     roots += [Path("/Library/Fonts"), Path.home() / "Library/Fonts"]
     if os.environ.get("LOCALAPPDATA"):
         roots.append(Path(os.environ["LOCALAPPDATA"]) / "Microsoft/Windows/Fonts")
-    for root in roots:
-        if root.is_dir():
-            for name in candidates:
-                for path in root.rglob(name):
-                    return path
-    if shutil.which("fc-match"):
-        result = subprocess.run(
-            ["fc-match", "-f", "%{family}|%{file}", family],
-            capture_output=True, text=True, check=False,
-        )
-        found, _, path = result.stdout.partition("|")
-        if family.lower() in found.lower() and Path(path).is_file():
-            return Path(path)
-    raise ValueError(f"{family} font not found; provide its path explicitly")
+    # Try each family in priority order, rejecting fontconfig's implicit matches.
+    for candidate_family, names in candidates:
+        found_path = None
+        for root in roots:
+            if root.is_dir():
+                for name in names:
+                    matches = sorted(root.rglob(name))
+                    if matches:
+                        found_path = matches[0]
+                        break
+            if found_path:
+                break
+        if not found_path and shutil.which("fc-match"):
+            result = subprocess.run(
+                ["fc-match", "-f", "%{family}|%{file}", candidate_family],
+                capture_output=True, text=True, check=False,
+            )
+            found, _, path = result.stdout.partition("|")
+            aliases = [alias.strip().casefold() for alias in found.split(",")]
+            if candidate_family.casefold() in aliases and Path(path).is_file():
+                found_path = Path(path)
+        if found_path:
+            if candidate_family != family:
+                print(f"Font fallback: {family} -> {candidate_family}: {found_path}",
+                      file=sys.stderr)
+            return found_path
+    raise ValueError(f"No font found for {family}; provide its path explicitly")
 
 
 def validate(elements: list) -> None:

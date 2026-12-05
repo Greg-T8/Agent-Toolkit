@@ -508,10 +508,12 @@ supported. Curves, dashed strokes, transparency, images, and other unsupported
 features cause an error. Use a verified Excalidraw exporter when the requested
 diagram requires unsupported features; do not silently change its meaning.
 
-The renderer searches locally for Nunito and Cascadia Code and reports the
-font files used. If either needed font is absent, supply `--body-font` or
-`--code-font` with an explicit local font file. A substitute changes layout,
-so identify it and inspect the result. Preserve the editable scene if rendering
+The renderer prefers Nunito and Cascadia Code. If unavailable, it searches for
+Lato, DejaVu Sans, or Arial for prose and DejaVu Sans Mono, Liberation Mono,
+or Consolas for code, in that order. It reports the selected font files and
+identifies fallbacks. Supply `--body-font` or `--code-font` to override the
+selection. If no suitable font is available, provide an explicit local font
+file. A substitute changes layout, so inspect the result. Preserve the editable scene if rendering
 fails, and report the actual missing resource or unsupported feature.
 
 In hosted environments, retrieve the renderer and requirements through the
