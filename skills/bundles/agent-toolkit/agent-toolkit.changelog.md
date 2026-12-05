@@ -1,5 +1,21 @@
 # Agent Toolkit bundle changelog
 
+## 1.3.38 - 2026-12-05
+
+- Restore online Excalidraw rendering with an unpinned exporter and a CDN dependency override, while retaining hosted-resource guidance and avoiding browser file navigation.
+
+## 1.3.37 - 2026-12-05
+
+- Bundle the Excalidraw exporter and fonts for offline rendering, and update the renderer guidance and resource checks to use them.
+
+## 1.3.36 - 2026-12-05
+
+- Improve hosted Excalidraw rendering guidance and make the renderer load the supplied template directly, using pinned Excalidraw 0.18.0 resources.
+
+## 1.3.35 - 2026-12-05
+
+- Improve hosted-environment Excalidraw rendering guidance by explaining how to retrieve skill resources, validate dependencies, and report evidence-bounded results.
+
 ## 1.3.34 - 2026-12-05
 
 - Remove the `implementation-planning` skill and revise bundle documentation to describe the remaining skills.

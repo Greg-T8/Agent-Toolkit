@@ -13,7 +13,8 @@
   <div id="root"></div>
 
   <script type="module">
-    import { exportToSvg } from "https://esm.sh/@excalidraw/excalidraw?bundle";
+    // Keep Excalidraw unpinned while avoiding a broken CDN dependency path.
+    import { exportToSvg } from "https://esm.sh/@excalidraw/excalidraw?bundle&deps=@braintree/sanitize-url@latest";
 
     window.renderDiagram = async function(jsonData) {
       try {

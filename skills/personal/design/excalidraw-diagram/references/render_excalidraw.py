@@ -2,8 +2,11 @@
 # Description   : Render Excalidraw JSON to PNG with Playwright and Chromium
 # Context       : Personal Excalidraw diagram skill, adapted from coleam00
 # Author        : Greg Tate & coding agent
-# Last Modified : 2026-12-01
+# Last Modified : 2026-12-05
 # Revision History:
+#   2026-12-05 - Restore the unpinned online Excalidraw exporter
+#   2026-12-05 - Serve bundled exporter and fonts without network access
+#   2026-12-05 - Load template content without file URL navigation
 #   2026-12-01 - Adapt setup instructions for requirements.txt
 # ---------------------------------------------------------------------------
 """Render Excalidraw JSON to PNG using Playwright + headless Chromium.
@@ -131,8 +134,10 @@ def render(
         print(f"ERROR: Template not found at {template_path}", file=sys.stderr)
         sys.exit(1)
 
-    template_url = template_path.as_uri()
+    # Read the template locally so Chromium does not need to navigate to a file URL.
+    template_content = template_path.read_text(encoding="utf-8")
 
+    # Launch Chromium to load the online Excalidraw exporter.
     with sync_playwright() as p:
         try:
             browser = p.chromium.launch(headless=True)
@@ -148,10 +153,10 @@ def render(
             device_scale_factor=scale,
         )
 
-        # Load the template
-        page.goto(template_url)
+        # Load the template without requiring browser access to the local file.
+        page.set_content(template_content, wait_until="domcontentloaded")
 
-        # Wait for the ES module to load (imports from esm.sh)
+        # Wait for the online Excalidraw module to become available.
         page.wait_for_function("window.__moduleReady === true", timeout=30000)
 
         # Inject the diagram data and render
@@ -166,7 +171,6 @@ def render(
 
         # Wait for render completion signal
         page.wait_for_function("window.__renderComplete === true", timeout=15000)
-
         # Screenshot the SVG element
         svg_el = page.query_selector("#root svg")
         if svg_el is None:

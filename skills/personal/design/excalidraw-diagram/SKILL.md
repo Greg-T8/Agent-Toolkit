@@ -477,6 +477,31 @@ python render_excalidraw.py <path-to-file.excalidraw>
 
 Run this from this skill's `references/` directory using Python 3.11 or later. This outputs a PNG next to the `.excalidraw` file. Then view the PNG using an available image-viewing tool.
 
+### Resolve renderer resources in hosted environments
+
+The skill's resources may be readable through the host without being present in
+the Python execution filesystem. Before concluding that rendering is unavailable:
+
+1. Locate `references/render_excalidraw.py`, `references/render_template.html`,
+   and `references/requirements.txt` relative to this skill. If they are not
+   directly accessible to the execution environment, use the host's available
+   skill-resource reader or an accessible installed bundle to retrieve them.
+2. When necessary, stage the retrieved files together in a writable directory,
+   preserving their names and contents. The script locates the template next
+   to itself. Inspect the retrieved script before running it. Do not assume
+   that a bundle contains files the host cannot actually retrieve.
+3. Check the active Python environment for Playwright and its Chromium browser.
+   Use the setup below if a dependency is missing and installation is permitted.
+   The script reads the template without browser file navigation. The template
+   loads the unpinned Excalidraw exporter from `esm.sh`, which requires network
+   access. Check that dependency if module loading fails. Do not treat an
+   untested dependency as a failure.
+4. Attempt a render of the actual scene and inspect the resulting PNG. If a
+   step fails, report the specific failed or inaccessible resource, dependency,
+   or execution step and distinguish it from checks that were not run. Preserve
+   the editable scene when possible; do not claim a render or visual inspection
+   succeeded without evidence.
+
 ### The Loop
 
 After generating the initial JSON, run this cycle:
@@ -528,7 +553,11 @@ python -m pip install -r requirements.txt
 python -m playwright install chromium
 ```
 
-The rendering template loads Excalidraw from `esm.sh` and requires network access. If package installation, browser installation, or network access is unavailable, report that rendering could not be verified; do not claim the diagram was visually validated.
+The template loads the unpinned Excalidraw exporter from `esm.sh` and requires
+network access. Its unpinned `sanitize-url` override avoids a CDN dependency
+path that returned 404 during testing. If package installation, browser
+installation, or network access is unavailable, report the specific limitation;
+do not claim the diagram was visually validated.
 
 ---
 
