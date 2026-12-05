@@ -1,5 +1,9 @@
 # Agent Toolkit bundle changelog
 
+## 1.3.41 - 2026-12-05
+
+- Align Excalidraw scene font roles with the Agent Toolkit palette, document built-in substitutes, and note Pillow preview font differences.
+
 ## 1.3.40 - 2026-12-05
 
 - Restore the Excalidraw render template from the supplied read-only snapshot so the renderer can load its required HTML resource.
