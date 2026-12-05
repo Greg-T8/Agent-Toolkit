@@ -2,8 +2,9 @@
 # Description   : Create ChatGPT plugin or skill archives from selected skills
 # Context       : Agent-Toolkit - configurable, portable skill distribution
 # Author        : Greg Tate & coding agent
-# Last Modified : 2026-11-30
+# Last Modified : 2026-12-05
 # Revision History:
+#   2026-12-05 - Include bundle version in generated archive filenames
 #   2026-11-30 - Allow explicit missing-license exceptions for selected skills
 #   2026-11-30 - Remove cross-host parent skills and use root provenance
 #   2026-11-29 - Expose peer skills and normalize Copilot frontmatter
@@ -622,8 +623,26 @@ $Helpers = {
         }
     }
 
+    function Get-BundleBaselinePath {
+        # Compare against the highest-version archive, preferring the current target when it exists.
+        param([string]$Name, [string]$Extension, [string]$TargetPath)
+
+        if (Test-Path -LiteralPath $TargetPath -PathType Leaf) { return $TargetPath }
+
+        $VersionPattern = '^' + [regex]::Escape($Name) + '-(?<Version>\d+\.\d+\.\d+)' + [regex]::Escape($Extension) + '$'
+        $Archives = @(Get-ChildItem -LiteralPath $OutputDirectory -File -ErrorAction SilentlyContinue | Where-Object {
+            $_.Name -match $VersionPattern
+        } | Sort-Object { [version]([regex]::Match($_.Name, $VersionPattern).Groups['Version'].Value) } -Descending)
+        if ($Archives.Count) { return $Archives[0].FullName }
+
+        # Continue supporting bundles built before versioned archive names were introduced.
+        $LegacyPath = Join-Path $OutputDirectory ($Name + $Extension)
+        if (Test-Path -LiteralPath $LegacyPath -PathType Leaf) { return $LegacyPath }
+        return $null
+    }
+
     function New-SkillArchive {
-        # Construct and verify a temporary ZIP before replacing the named bundle.
+        # Construct and verify a temporary ZIP before writing the versioned bundle.
         param([System.Collections.IDictionary]$Definition, [object[]]$Plan)
 
         # Keep generated output away from sources, including when a custom destination is used.
@@ -642,7 +661,7 @@ $Helpers = {
             throw 'Copilot format requires the Copilot manifest and icon configuration.'
         }
         $Extension = switch ($Format) { 'Plugin' { '.plugin.zip' } 'Copilot' { '-copilot.plugin.zip' } default { '.skill' } }
-        $BundlePath = Join-Path $OutputDirectory ($Definition.name + $Extension)
+        $BundlePath = Join-Path $OutputDirectory ($Definition.name + '-' + $Definition.version + $Extension)
         if (-not $PSCmdlet.ShouldProcess($BundlePath, "Package $(@($Plan).Count) selected skills")) {
             return [pscustomobject]@{ Bundle = $BundlePath; Status = 'Skipped'; SkillCount = @($Plan).Count }
         }
@@ -825,7 +844,19 @@ $Helpers = {
                 $Archive.Dispose()
             }
             # Protect the Agent Toolkit release before replacing the prior archive.
-            if ($EnforceRelease) { Confirm-ArchiveRelease -CandidatePath $TemporaryPath -BaselinePath $BundlePath -Definition $Definition }
+            # Compare against its current or highest available local version.
+            if ($EnforceRelease) {
+                $BaselinePath = Get-BundleBaselinePath -Name $Definition.name -Extension $Extension -TargetPath $BundlePath
+                if ($BaselinePath) {
+                    Confirm-ArchiveRelease -CandidatePath $TemporaryPath -BaselinePath $BaselinePath -Definition $Definition
+                }
+                elseif (-not $AllowMissingBaseline) {
+                    throw 'Release baseline unavailable. Review the release and use -AllowMissingBaseline to acknowledge.'
+                }
+                else {
+                    Write-Warning 'Release comparison incomplete; no prior archive was found and the missing baseline was acknowledged.'
+                }
+            }
             [System.IO.File]::Move($TemporaryPath, $BundlePath, $true)
             [pscustomobject]@{
                 Bundle     = $BundlePath

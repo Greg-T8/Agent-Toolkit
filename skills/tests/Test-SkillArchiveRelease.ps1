@@ -2,8 +2,9 @@
 # Description   : Exercise cross-app archive preflight and release safeguards
 # Context       : Agent-Toolkit - local plugin packaging regression checks
 # Author        : Greg Tate & coding agent
-# Last Modified : 2026-11-30
+# Last Modified : 2026-12-05
 # Revision History:
+#   2026-12-05 - Expect versioned plugin archive filenames
 #   2026-11-30 - Check peer discovery and root provenance for both bundles
 #   2026-11-29 - Check the Matt Pocock cross-app archive
 #   2026-11-29 - Check the OpenAI capabilities array
@@ -39,12 +40,14 @@ $Helpers = {
         # Exercise release safeguards and both configured cross-app archives.
         # Verify missing baseline handling, reproducibility, and changed-content protection.
         [System.IO.Directory]::CreateDirectory($TestRoot) | Out-Null
+        # Read the configured version to locate the generated archive.
+        $Definition = Get-Content -LiteralPath $Config -Raw -Encoding utf8 | ConvertFrom-Json
         $Arguments = @{ ConfigPath = $Config; OutputDirectory = $TestRoot; EnforceRelease = $true }
         try { & $Packager @Arguments; throw 'Expected a missing baseline error.' }
         catch { if ($_.Exception.Message -notmatch 'baseline unavailable') { throw } }
         & $Packager @Arguments -AllowMissingBaseline | Out-Null
         & $Packager @Arguments | Out-Null
-        $ArchivePath = Join-Path $TestRoot 'agent-toolkit.plugin.zip'
+        $ArchivePath = Join-Path $TestRoot ("agent-toolkit-$($Definition.version).plugin.zip")
 
         # Check host paths against the actual packaged skill files and depth limit.
         $ReadArchive = [System.IO.Compression.ZipFile]::OpenRead($ArchivePath)
@@ -56,7 +59,6 @@ $Helpers = {
             if ($OpenAI.interface.capabilities -isnot [array] -or $OpenAI.interface.capabilities.Count -ne 0) { throw 'OpenAI capabilities must be an empty array.' }
             $Reader = [System.IO.StreamReader]::new($ReadArchive.GetEntry('.claude-plugin/plugin.json').Open())
             try { $Claude = $Reader.ReadToEnd() | ConvertFrom-Json } finally { $Reader.Dispose() }
-            $Definition = Get-Content -LiteralPath $Config -Raw -Encoding utf8 | ConvertFrom-Json
             $ExpectedSkills = @($Definition.skills | ForEach-Object { './skills/' + ($_ -split '/')[-1] })
             if ($Claude.PSObject.Properties.Name -contains 'skills') { throw 'Claude manifest must use default skill discovery.' }
             $Reader = [System.IO.StreamReader]::new($ReadArchive.GetEntry('manifest.json').Open())
@@ -79,7 +81,8 @@ $Helpers = {
         $MattConfig = Join-Path $SkillsRoot 'bundles/matt-pocock/matt-pocock.json'
         & $Packager -ConfigPath $MattConfig -OutputDirectory $TestRoot | Out-Null
         $MattDefinition = Get-Content -LiteralPath $MattConfig -Raw -Encoding utf8 | ConvertFrom-Json
-        $MattArchive = [System.IO.Compression.ZipFile]::OpenRead((Join-Path $TestRoot 'matt-pocock.plugin.zip'))
+        $MattArchivePath = Join-Path $TestRoot ("matt-pocock-$($MattDefinition.version).plugin.zip")
+        $MattArchive = [System.IO.Compression.ZipFile]::OpenRead($MattArchivePath)
         try {
             $HostManifests = @{}
             foreach ($Path in @('manifest.json', '.codex-plugin/plugin.json', '.claude-plugin/plugin.json')) {

@@ -22,7 +22,7 @@ To refresh the coding guidance and create the plugin archive, run:
 ./skills/New-AgentToolkitBundle.ps1
 ```
 
-The build writes `_bundles/agent-toolkit.plugin.zip`. The `_bundles/` directory is excluded from Git. For another bundle or output format, use [New-SkillArchive.ps1](./New-SkillArchive.ps1) directly.
+The build writes `_bundles/agent-toolkit-<version>.plugin.zip`. The `_bundles/` directory is excluded from Git. For another bundle or output format, use [New-SkillArchive.ps1](./New-SkillArchive.ps1) directly.
 
 ## Agent Toolkit bundle
 
@@ -34,7 +34,7 @@ The Google Workspace design skill applies only to native Google Docs and Sheets.
 
 ## Build and import the plugin
 
-Upload `_bundles/agent-toolkit.plugin.zip` in ChatGPT's New Plugin dialog. After you verify the unified plugin, remove the three previous plugins to avoid duplicate guidance. Previous local archives remain under `_bundles/legacy/` as historical builds; they do not define the active configuration.
+Upload the current versioned archive, such as `_bundles/agent-toolkit-1.3.34.plugin.zip`, in ChatGPT's New Plugin dialog. After you verify the unified plugin, remove the three previous plugins to avoid duplicate guidance. Previous local archives remain under `_bundles/legacy/` as historical builds; they do not define the active configuration.
 
 The Agent Toolkit archive contains a Copilot manifest at its root, OpenAI and Claude manifests in their respective plugin folders, and selected peer skills under `skills/`. Claude discovers skills in its default directory. Use Copilot's plugin publishing flow for this multi-skill archive: the separate skill upload flow requires exactly one `SKILL.md`. Test discovery and invocation in each app after packaging; local checks do not establish app compatibility.
 
@@ -50,7 +50,7 @@ The unified build first refreshes the general, PowerShell, and Shell instruction
 
 The build compares the current skill selection with the existing local archive before replacing it. If skills were added, removed, or moved, it requires a newer version and a changelog section for that version naming each added and removed skill. Update the version and changelog before rebuilding; review the notes for accuracy because the name check does not interpret their meaning. If the previous archive is missing or unreadable, the build warns that no comparison is available. The archive reflects the last local build, which may differ from an uploaded version.
 
-The build reports the output path, status, selected skill count, archive entry count, and file size. Rebuilding replaces the archive with the same bundle name and leaves other bundles in the output directory. Removing a skill from a configuration removes it from that bundle on the next successful build.
+The build reports the output path, status, selected skill count, archive entry count, and file size. Each version gets a distinct archive filename, so earlier local builds remain in the output directory. Rebuilding the same version replaces that version's archive. Removing a skill from a configuration removes it from that bundle on the next successful build.
 
 ## Choose skills
 
@@ -133,7 +133,7 @@ For each release:
    ./skills/New-SkillArchive.ps1 -ConfigPath ./skills/bundles/matt-pocock/matt-pocock.json
    ```
 
-5. Reopen `_bundles/matt-pocock.plugin.zip` and verify the Copilot, OpenAI, and Claude manifests, icons, host skill paths, root bundle manifest, version, source commit and dirty status, selected files and hashes, and license notices. Check Copilot folder depth and the OpenAI category and capabilities fields. The shared packager's archive check is a structural check, not an import test.
+5. Reopen `_bundles/matt-pocock-<version>.plugin.zip` and verify the Copilot, OpenAI, and Claude manifests, icons, host skill paths, root bundle manifest, version, source commit and dirty status, selected files and hashes, and license notices. Check Copilot folder depth and the OpenAI category and capabilities fields. The shared packager's archive check is a structural check, not an import test.
 6. Test the same archive in ChatGPT, Claude, and Copilot's plugin publishing flow. Check discovery, adapter routing, whole-round interaction or the Markdown fallback, and workflows loading their dependencies. Check `grill-with-docs` against an accessible project and its glossary and ADR formats. Record each host's results and unavailable tools. Only add other engineering workflows after reviewing their setup, repository, issue-tracker, and tool requirements.
 
 The selection and version guard in `New-AgentToolkitBundle.ps1` applies only to the Agent Toolkit build. Custom bundles use the manual comparison and release checks above; `New-SkillArchive.ps1` does not enforce a version increase when content changes.
