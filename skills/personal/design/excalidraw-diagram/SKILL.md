@@ -419,9 +419,21 @@ The JSON `text` property contains only the text displayed in the diagram.
 }
 ```
 
-Use Nunito (`fontFamily: 6`) for titles, labels, descriptions, and annotations.
-Use Cascadia (`fontFamily: 3`) for literal code, commands, and configuration
-values. Use separate text elements when prose and code need different fonts.
+### Scene typography
+
+Follow the Agent Toolkit typography roles: Poppins for titles and section
+headings, Source Sans 3 for other prose, and JetBrains Mono for code and IDs.
+Excalidraw's `fontFamily` choices do not include those exact families. Use
+Nunito (`fontFamily: 6`) as the closest built-in option for Poppins and Source
+Sans 3 roles, and Cascadia (`fontFamily: 3`) for JetBrains Mono roles. These are
+role-aligned substitutes, not identical fonts; do not describe them as the
+toolkit fonts. Use separate text elements when prose and code need different
+fonts. Preserve these role distinctions when editing an existing scene.
+
+The Pillow preview renderer may use locally found font files that differ from
+Excalidraw's editor fonts. Its measurements and line wrapping can therefore
+differ. Record any substitute font used by the renderer and inspect the PNG
+for clipping and layout changes.
 
 Use these sizes as starting points, then adjust for the diagram and its final
 display size:
@@ -582,7 +594,7 @@ The loop is done when:
 
 ### Technical
 16. **Text clean**: `text` contains only the text displayed in the diagram
-17. **Font**: Nunito for ordinary text; Cascadia for code and configuration values
+17. **Font**: Nunito for toolkit title and prose roles; Cascadia for toolkit code and ID roles
 18. **Roughness**: `roughness: 0` when using the Pillow preview
 19. **Opacity**: `opacity: 100` for all elements (no transparency)
 20. **Container ratio**: <30% of text elements should be inside containers

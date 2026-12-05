@@ -1,5 +1,9 @@
 # Agent Toolkit bundle changelog
 
+## 1.3.40 - 2026-12-05
+
+- Restore the Excalidraw render template from the supplied read-only snapshot so the renderer can load its required HTML resource.
+
 ## 1.3.39 - 2026-12-05
 
 - Add Chromium fallback selection and actionable browser diagnostics to the Excalidraw renderer, and clarify hosted rendering limits and validation steps.
