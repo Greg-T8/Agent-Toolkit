@@ -1,15 +1,15 @@
 # Excalidraw SVG Roadmap
 
-Keep Excalidraw SVG 1.3.0 as the accepted inline image baseline. The next
-implementation gate is the hosted embedded-image Word recap. Crop and flip
-design and fixture preparation are complete, but renderer implementation
-must wait for that test to pass.
+Keep Excalidraw SVG 1.3.0 as the accepted inline image and Word functional
+baseline. Frame accessibility is the focus of 1.3.1. The hosted Word gate
+has passed, but crop and flip implementation is separate from this release.
 
 | Phase | Capability | Status and next decision |
 | --- | --- | --- |
 | 1 | Background alpha, frames, and vector Word recap | Hosted accepted in 1.2.0. Preserve both the separate alpha/frame suites and the Word recap behavior. |
-| 2 | Inline PNG and JPEG | Hosted rendering accepted in 1.3.0. Run [the separate Word gate](./implementation-tracker.md#embedded-image-word-gate). |
-| 3 | Native source crop and signed flips | [Design, criteria, and fixtures ready](./image-crop-and-flip.md). Start implementation only after `SVG-A6` passes. |
+| 2 | Inline PNG and JPEG | Hosted rendering and [Word integration](./acceptance-record.md#hosted-embedded-image-word-recap) accepted functionally in 1.3.0. |
+| 2a | Accessible SVG frame styling | Implemented in 1.3.1. Run the [hosted contrast matrix](./hosted-frame-contrast-prompt.md) and [Word recap](./hosted-word-recap-prompt.md). |
+| 3 | Native source crop and signed flips | [Design, criteria, and fixtures ready](./image-crop-and-flip.md). The Word gate passed. This phase is deferred from 1.3.1. |
 | Separate | Optional publication-safe output | Evaluate as an explicit, noneditable derivative. Do not delay or change the default editable export contract. |
 | 4 | Rounded elbow joins | Preserve stored routes, endpoints, and tangent directions. Test short segments, consecutive turns, dashes, rotation, and bounds against Full. |
 | 5 | Additional arrowheads | Inventory native scene values. Verify open, filled, and cardinality shapes on both ends and on curves. |

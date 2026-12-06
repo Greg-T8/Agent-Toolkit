@@ -1,5 +1,15 @@
 # Agent Toolkit bundle changelog
 
+## 1.3.58 - 2026-12-06
+
+- Add SVG-only frame profiles and border and label controls in Excalidraw SVG
+  1.3.1. Word recaps prefer the accessible profile. Standalone exports keep
+  the native-like default.
+- Report contrast against known opaque canvas colors. Check the final
+  background and adjacent artwork separately.
+- Retain frame clipping, selected-frame bounds, and original editable scene
+  metadata. Cropping and flipping are unchanged.
+
 ## 1.3.57 - 2026-12-06
 
 - Render inline PNG and JPEG image elements in Excalidraw SVG 1.3.0,
@@ -8,8 +18,9 @@
   original image bytes in SVG and full editable scene metadata in opt-in PNGs.
 - Clip raster interpolation to the stored image rectangle in both backends.
 - Hosted embedded-image rendering passed: 48 renders, 64 expected rejections,
-  384 pixel measurements, and 18 byte-exact metadata round trips. The separate
-  embedded-image Word recap remains pending. See the
+  384 pixel measurements, and 18 byte-exact metadata round trips.
+- Hosted embedded-image Word integration passed with a nonblocking frame
+  contrast defect. See the
   [hosted acceptance record](../../../docs/excalidraw-svg/acceptance-record.md).
 
 ## 1.3.56 - 2026-12-06

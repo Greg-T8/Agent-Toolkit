@@ -1,9 +1,10 @@
 # Excalidraw SVG Hosted Acceptance Record
 
-Agent Toolkit 1.3.57 / Excalidraw SVG 1.3.0 passed the hosted embedded-image
-rendering suite on December 6, 2026. This accepts the tested non-native SVG
-and PNG rendering path. It does not accept embedded-image Word recap
-integration, image cropping, or image flipping.
+Agent Toolkit 1.3.57 / Excalidraw SVG 1.3.0 is the known-good functional
+baseline for hosted inline PNG and JPEG rendering and embedded-image Word
+recaps. Both suites passed functionally on December 6, 2026. The Word
+recap recorded a nonblocking frame contrast defect. Neither suite accepts
+image cropping or flipping.
 
 ## Release and evidence
 
@@ -71,6 +72,39 @@ Artifact verification did not rerun the hosted matrix, Word recap, or an
 interactive editor import. See the [supported feature inventory](./supported-features.md)
 for the release scope.
 
+## Hosted embedded-image Word recap
+
+The [permanent Word recap ZIP](../../skills/tests/fixtures/excalidraw-svg-word-recap-1.3.0.zip)
+preserves the DOCX, the consolidated `VERIFICATION-REPORT.md`, both editable
+scenes, standalone SVG and PNG files, all four original assets, the release
+compiler and manifest, and supporting logs and measurements. The archived
+SHA-256 is `6766b2b7526cfc0f6b8309cffcf559ade20b7c484eeaf52fb956575a4c3134bc`.
+
+| Measure | Result |
+| --- | --- |
+| Functional gate | Passed. Eight pages visually inspected in the hosted run. |
+| Render executions | Two successful Chromium invocations. The previously verified compiler was rechecked against a fresh manifest and reused with zero extra staging attempts. |
+| Diagrams | Two opaque white 3× PNGs. Sizes: 2,123 × 1,034 px and 2,247 × 1,298 px. Effective resolution: 326.6 and 345.7 ppi at 6.5 in. |
+| Editable and standalone evidence | Three actual frames, nine image elements, four original PNG and JPEG assets, and nine corresponding inline SVG payloads. The architecture figure was a whole-scene export. The separate renderer suite covers selected-frame exports. |
+| Word embedding | Both image parts are exact copies of the PNGs, with inline relationships, captions, and alternative text. |
+| Criteria | 24 passed, 1 failed, and 3 unverified. Separate from the 72 rendering-suite criteria. |
+
+The workspace review checked both ZIP and DOCX integrity, both scene
+digests, the compiler's exact 55,573-byte release hash, and the original
+asset bytes in all nine SVG image references. It also verified both
+inline Word image relationships, PNG byte identity, and complete opacity.
+The workspace review did not repeat the hosted visual inspection.
+
+**Nonblocking defect:** On white, the original `#bbbbbb` frame boundary
+measures 1.92:1 and the `#999999` frame label measures 2.85:1. These fall
+below the 3:1 boundary and 4.5:1 label targets.
+
+The three unverified Word criteria are the installed automated editorial
+check, exact design fonts, and interactive native Excalidraw editor
+import. The hosted run used a manual editorial review and disclosed local
+font substitutes. Preserve these historical verdicts when rerunning the
+new profile.
+
 ## Open checks
 
 The hosted report lists five unverified criteria:
@@ -85,8 +119,8 @@ The hosted report lists five unverified criteria:
 5. Exhaustive replay of all prior vector cases, including every elbow and
    arrowhead case. The hosted suite ran targeted regressions.
 
-Embedded-image Word recap integration is a separate gate, `SVG-A6`, not a
-sixth unverified criterion in the rendering report. See the
+Embedded-image Word recap integration is a separate, now-passed gate,
+`SVG-A6`, not a sixth unverified criterion in the rendering report. See the
 [implementation tracker](./implementation-tracker.md#embedded-image-word-gate).
 
 ## Earlier accepted baseline

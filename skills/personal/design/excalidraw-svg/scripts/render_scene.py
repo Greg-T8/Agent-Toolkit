@@ -4,6 +4,7 @@
 # Author        : Greg Tate & coding agent
 # Last Modified : 2026-12-06
 # Revision History:
+#   2026-12-06 - Add export-only frame contrast profiles and styling controls
 #   2026-12-06 - Render and validate inline PNG and JPEG image assets
 #   2026-12-06 - Render and export clipped Excalidraw frames
 #   2026-12-06 - Preserve translucent colors across SVG and CairoSVG
@@ -30,6 +31,8 @@ import shutil
 import struct
 import subprocess
 import sys
+from typing import NamedTuple
+import unicodedata
 import xml.etree.ElementTree as xml
 import zlib
 #endregion
@@ -77,6 +80,25 @@ COLOR = re.compile(
     r"^(?:#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|"
     r"[0-9a-fA-F]{8})|[a-zA-Z]+)$"
 )
+FRAME_COLOR = re.compile(r"#[0-9a-fA-F]{6}")
+
+
+class FrameStyle(NamedTuple):
+    """Store shared paint and measurement settings for frame chrome."""
+
+    border_color: str
+    border_width: float = 2
+    label_color: str = "#999999"
+    label_size: float = 14
+    label_weight: int = 400
+    label_family: str = "sans-serif"
+
+
+# Keep the original SVG appearance as the standalone CLI default.
+FRAME_STYLES = {
+    "native": FrameStyle("#bbbbbb"),
+    "accessible": FrameStyle("#64748b", label_color="#475569"),
+}
 xml.register_namespace("", SVG)
 xml.register_namespace("xlink", XLINK)
 #endregion
@@ -102,6 +124,16 @@ def main() -> None:
     parser.add_argument("--background", help="Override the scene background color")
     parser.add_argument("--embed-scene", action="store_true")
     parser.add_argument("--frame", help="Export only the specified frame")
+    parser.add_argument(
+        "--frame-profile", choices=tuple(FRAME_STYLES), default="native",
+        help="Whole-scene frame appearance (default: native)",
+    )
+    parser.add_argument("--frame-border-color", help="Opaque #RRGGBB frame border")
+    parser.add_argument("--frame-border-width", type=float, help="1 to 24 scene units")
+    parser.add_argument("--frame-label-color", help="Opaque #RRGGBB frame label")
+    parser.add_argument("--frame-label-size", type=float, help="8 to 96 scene units")
+    parser.add_argument("--frame-label-weight", type=int, choices=(400, 700))
+    parser.add_argument("--frame-label-family", choices=("sans-serif", "monospace"))
     args = parser.parse_args()
     try:
         run(args)
@@ -122,6 +154,7 @@ def run(args: argparse.Namespace) -> None:
         raise ValueError("--scale must be a positive finite number")
     if not math.isfinite(args.padding) or args.padding < 0:
         raise ValueError("--padding must be a nonnegative finite number")
+    style = resolve_frame_style(args)
     # Never overwrite the editable source or conflate SVG and PNG destinations.
     destinations = [path.resolve() for path in (args.svg, args.png) if path]
     if args.scene.resolve() in destinations or len(set(destinations)) != len(destinations):
@@ -137,10 +170,12 @@ def run(args: argparse.Namespace) -> None:
     fonts = get_font_choices(data)
     markup, width, height = compile_scene(
         data, args.padding, args.transparent, fonts, args.background, args.frame,
-        assets=assets,
+        assets=assets, frame_style=style,
     )
     print("Renderer: Excalidraw SVG (non-native approximation)")
     print("Limitations: smooth shapes and approximate curves, corners, and text metrics")
+    if args.frame is None:
+        report_frame_contrast(data, style, args.frame_profile, background)
     for file_id, (_, _, size, digest) in assets.items():
         print(f"Image asset {short_repr(file_id)}: {size[0]} x {size[1]}, SHA-256 {digest}")
     metadata = scene_chunk(source) if args.embed_scene else b""
@@ -456,10 +491,72 @@ def resolve_background(data: dict, transparent: bool, override: str | None) -> s
     return background
 
 
+def resolve_frame_style(args: argparse.Namespace) -> FrameStyle:
+    """Apply explicit paint overrides and reject invalid values before rendering."""
+    overrides = {
+        field: getattr(args, "frame_" + field)
+        for field in FrameStyle._fields if getattr(args, "frame_" + field) is not None
+    }
+    for field in ("border_color", "label_color"):
+        if field in overrides and not FRAME_COLOR.fullmatch(overrides[field]):
+            raise ValueError(f"--frame-{field.replace('_', '-')} requires opaque #RRGGBB")
+    for field, minimum, maximum in (("border_width", 1, 24), ("label_size", 8, 96)):
+        if field in overrides and not minimum <= overrides[field] <= maximum:
+            flag = field.replace("_", "-")
+            raise ValueError(f"--frame-{flag} must be finite and between {minimum} and {maximum}")
+    return FRAME_STYLES[args.frame_profile]._replace(**overrides)
+
+
+def relative_luminance(color: str) -> float:
+    """Convert an opaque hexadecimal sRGB color to relative luminance."""
+    rgb = color[1:]
+    if len(rgb) == 3:
+        rgb = "".join(channel * 2 for channel in rgb)
+    srgb = [int(rgb[index:index + 2], 16) / 255 for index in (0, 2, 4)]
+    linear = [
+        channel / 12.92 if channel <= 0.04045 else ((channel + 0.055) / 1.055) ** 2.4
+        for channel in srgb
+    ]
+    return sum(channel * weight for channel, weight in zip(linear, (0.2126, 0.7152, 0.0722)))
+
+
+def report_frame_contrast(
+    data: dict, style: FrameStyle, profile: str, background: str | None,
+) -> None:
+    """Report canvas-only ratios when the rendered canvas is known and opaque."""
+    frames = [
+        element for element in data["elements"]
+        if element["type"] == "frame" and not element.get("isDeleted")
+    ]
+    if not frames:
+        return
+    settings = data.get("appState", {}).get("frameRendering") or {}
+    checks = []
+    if settings.get("outline", True):
+        checks.append(("border", style.border_color, 3))
+    if settings.get("name", True) and any(frame.get("name") for frame in frames):
+        checks.append(("label", style.label_color, 4.5))
+    if not checks:
+        return
+
+    # Compare only against the canvas, not arbitrary neighboring artwork.
+    color, alpha = split_hex_alpha(background)
+    if not color or not color.startswith("#") or alpha not in (None, 1):
+        print(f"Frame profile {profile}: contrast unverified; check the final background")
+        return
+    canvas = relative_luminance(color)
+    for role, foreground, target in checks:
+        dark, light = sorted((relative_luminance(foreground), canvas))
+        ratio = (light + 0.05) / (dark + 0.05)
+        status = "meets target" if ratio >= target else "below target"
+        print(f"Frame profile {profile}: {role} canvas contrast {ratio:.2f}:1 "
+              f"({status} {target:g}:1); check adjacent artwork")
+
+
 def compile_scene(
     data: dict, padding: float, transparent: bool, fonts: dict | None = None,
     background_override: str | None = None, frame_id: str | None = None,
-    *, assets: dict | None = None,
+    *, assets: dict | None = None, frame_style: FrameStyle = FRAME_STYLES["native"],
 ) -> tuple[bytes, float, float]:
     """Create SVG markup with conservative bounds and no external resources."""
     if not isinstance(data, dict) or data.get("type") != "excalidraw":
@@ -500,6 +597,8 @@ def compile_scene(
         if selected and element.get("frameId") != frame_id:
             continue
         bounds = element_bounds(element, fonts)
+        if element["type"] == "frame":
+            bounds = styled_frame_bounds(element, frame_settings, frame_style, bounds)
         if element.get("frameId"):
             parent = frames[element["frameId"]]
             bounds = (max(bounds[0], parent["x"]), max(bounds[1], parent["y"]),
@@ -551,7 +650,7 @@ def compile_scene(
         if index in hidden_images or (selected and element.get("frameId") != frame_id):
             continue
         if element["type"] == "frame":
-            emit_frame(root, element, frame_settings)
+            emit_frame(root, element, frame_settings, frame_style)
         else:
             target = root
             if element.get("frameId"):
@@ -705,20 +804,58 @@ def text_bounds(element: dict, fonts: dict) -> tuple[float, float, float, float]
         return x, y, width, height
 
 
-def emit_frame(root: xml.Element, frame: dict, settings: dict) -> None:
+def frame_label_baseline(frame: dict, settings: dict, style: FrameStyle) -> float:
+    """Leave a gap between the label baseline and a thick visible border."""
+    half_stroke = style.border_width / 2 if settings.get("outline", True) else 0
+    return frame["y"] - max(5, half_stroke + 4)
+
+
+def styled_frame_bounds(
+    frame: dict, settings: dict, style: FrameStyle, legacy: tuple[float, float, float, float],
+) -> tuple[float, float, float, float]:
+    """Extend legacy bounds for wider strokes and nondefault font metrics."""
+    left, top, right, bottom = legacy
+    x, y, width, height = (frame[key] for key in ("x", "y", "width", "height"))
+    if settings.get("outline", True) and style.border_width > 2:
+        margin = style.border_width / 2 + 1
+        left, top = min(left, x - margin), min(top, y - margin)
+        right, bottom = max(right, x + width + margin), max(bottom, y + height + margin)
+    name = frame.get("name")
+    if name and settings.get("name", True):
+        baseline = frame_label_baseline(frame, settings, style)
+        native = FRAME_STYLES["native"]
+        metrics = (style.label_size, style.label_weight, style.label_family, baseline)
+        if metrics != (native.label_size, native.label_weight, native.label_family, y - 5):
+            # Reserve ink and overhang without assuming a particular backend font.
+            size = style.label_size
+            advance = sum(
+                2 if unicodedata.east_asian_width(char) in ("W", "F") else 1.25
+                for char in name
+            ) * size
+            left, top = min(left, x - size / 3), min(top, baseline - 1.4 * size)
+            right = max(right, x + advance + size / 3)
+            bottom = max(bottom, baseline + 0.5 * size)
+    return left, top, right, bottom
+
+
+def emit_frame(root: xml.Element, frame: dict, settings: dict, style: FrameStyle) -> None:
     """Draw a frame outline and label without changing child stacking order."""
     x, y, width, height = (frame[key] for key in ("x", "y", "width", "height"))
     if settings.get("outline", True):
         xml.SubElement(root, f"{{{SVG}}}rect", {
             "x": str(x), "y": str(y), "width": str(width), "height": str(height),
             "rx": str(min(8, width / 2, height / 2)),
-            "fill": "none", "stroke": "#bbbbbb", "stroke-width": "2",
+            "fill": "none", "stroke": style.border_color,
+            "stroke-width": f"{style.border_width:g}",
         })
     if settings.get("name", True) and frame.get("name"):
         label = xml.SubElement(root, f"{{{SVG}}}text", {
-            "x": str(x), "y": str(y - 5), "font-family": "sans-serif",
-            "font-size": "14", "fill": "#999999",
+            "x": str(x), "y": str(frame_label_baseline(frame, settings, style)),
+            "font-family": style.label_family, "font-size": f"{style.label_size:g}",
+            "fill": style.label_color,
         })
+        if style.label_weight != 400:
+            label.set("font-weight", str(style.label_weight))
         label.text = frame["name"]
 
 

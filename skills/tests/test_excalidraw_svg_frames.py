@@ -4,12 +4,15 @@
 # Author        : Greg Tate & coding agent
 # Last Modified : 2026-12-06
 # Revision History:
+#   2026-12-06 - Test frame styles, raster contrast, and unchanged clipping
 #   2026-12-06 - Add frame membership and frame export regressions
 # ---------------------------------------------------------------------------
 """Regression tests for axis-aligned Excalidraw frame rendering."""
 
 #region IMPORTS
+import contextlib
 import importlib.util
+import io
 import json
 import os
 from pathlib import Path
@@ -18,6 +21,7 @@ import sys
 import tempfile
 import unittest
 import xml.etree.ElementTree as xml
+import zlib
 #endregion
 
 #region FIXTURES
@@ -116,6 +120,149 @@ class FrameTests(unittest.TestCase):
         clipped = [node for node in root if "clip-path" in node.attrib]
         self.assertIn("rotate(28.", clipped[0][0].attrib["transform"])
         self.assertLess(width, 210)
+
+    def test_frame_profiles_change_paint_not_clipping_or_elements(self) -> None:
+        """Keep native scene and selection geometry independent of export styling."""
+        native = renderer.FRAME_STYLES["native"]
+        accessible = renderer.FRAME_STYLES["accessible"]
+        original = json.dumps(self.scene)
+        bare, _, _ = renderer.compile_scene(self.scene, 0, True, {})
+        explicit, _, _ = renderer.compile_scene(self.scene, 0, True, {}, frame_style=native)
+        styled, _, _ = renderer.compile_scene(self.scene, 0, True, {}, frame_style=accessible)
+        self.assertEqual(bare, explicit)
+        self.assertEqual(bare.replace(b"#bbbbbb", b"#64748b").replace(b"#999999", b"#475569"),
+                         styled)
+        for style in (native, accessible._replace(border_width=24, label_size=64)):
+            selected, width, height = renderer.compile_scene(
+                self.scene, 50, True, {}, frame_id="frame-a", frame_style=style,
+            )
+            self.assertEqual((width, height), (80, 90))
+            self.assertNotIn(b"Service", selected)
+            self.assertNotIn(style.border_color.encode(), selected)
+        self.assertEqual(json.dumps(self.scene), original)
+
+    def test_overrides_extend_bounds_and_respect_chrome_toggles(self) -> None:
+        """Leave space for a bold, long label and thick paint, but not for hidden overrides."""
+        frame = self.scene["elements"][-1]
+        self.assertEqual(frame["type"], "frame")
+        frame["name"] = "WWW and wide"
+        scene = {"type": "excalidraw", "elements": [frame], "appState": {}}
+        style = renderer.FRAME_STYLES["accessible"]._replace(
+            border_width=24, label_size=36, label_weight=700, label_family="monospace",
+        )
+        default, width, height = renderer.compile_scene(scene, 0, True, {})
+        markup, styled_width, styled_height = renderer.compile_scene(
+            scene, 0, True, {}, frame_style=style,
+        )
+        self.assertGreater(styled_width, width)
+        self.assertGreater(styled_height, height)
+        self.assertIn(b'font-family="monospace" font-size="36"', markup)
+        self.assertIn(b'font-weight="700"', markup)
+        self.assertIn(b'stroke-width="24"', markup)
+        self.assertEqual(xml.fromstring(default).find(".//{*}clipPath/{*}rect").attrib,
+                         xml.fromstring(markup).find(".//{*}clipPath/{*}rect").attrib)
+        scene["appState"]["frameRendering"] = {"name": False, "outline": False}
+        self.assertEqual(renderer.compile_scene(scene, 0, True, {}),
+                         renderer.compile_scene(scene, 0, True, {}, frame_style=style))
+
+    def test_invalid_frame_controls_fail_before_output(self) -> None:
+        """Reject transparent paint, invalid sizes, and styling injection."""
+        invalid_controls = (
+            ("--frame-border-color", "#11223344"),
+            ("--frame-label-color", "url(example)"),
+            ("--frame-border-width", "0"),
+            ("--frame-label-size", "NaN"),
+            ("--frame-label-weight", "900"),
+            ("--frame-label-family", "url(example)"),
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "frame.svg"
+            for flag, value in invalid_controls:
+                with self.subTest(flag=flag):
+                    command = [sys.executable, str(SCRIPT), str(SCENE),
+                               "--svg", str(output), flag, value]
+                    result = subprocess.run(command, capture_output=True, text=True)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn(flag, result.stderr)
+                    self.assertFalse(output.exists())
+
+    def test_frame_contrast_reports_canvas_only(self) -> None:
+        """Keep known ratios separate from unknown publication backgrounds."""
+        style = renderer.FRAME_STYLES["accessible"]
+        reports = (
+            ("#ffffff", ("4.76:1", "7.58:1")),
+            ("#000000", ("below target 4.5:1",)),
+            (None, ("contrast unverified",)),
+            ("#ffffff80", ("contrast unverified",)),
+        )
+        for background, expected in reports:
+            with self.subTest(background=background), contextlib.redirect_stdout(io.StringIO()) as out:
+                renderer.report_frame_contrast(self.scene, style, "accessible", background)
+                for text in expected:
+                    self.assertIn(text, out.getvalue())
+
+    def check_style_pixels(self, backend: str) -> None:
+        """Measure solid stroke and label pixels against four canvas configurations."""
+        from PIL import Image
+        frame = self.scene["elements"][-1].copy()
+        frame["name"] = "Wide WWW"
+        scene = {"type": "excalidraw", "elements": [frame]}
+        cases = (
+            (["--background", "#ffffff"], (255, 255, 255, 255), True),
+            (["--background", "#fef3c7"], (254, 243, 199, 255), True),
+            (["--transparent"], (0, 0, 0, 0), False),
+            (["--background", "#ffffff80"], (255, 255, 255, 128), False),
+        )
+        args = ["--backend", backend, "--scale", "3", "--padding", "6",
+                "--frame-profile", "accessible", "--frame-border-width", "6",
+                "--frame-label-size", "26", "--frame-label-weight", "700"]
+        if backend == "chromium":
+            args += ["--browser", os.environ["EXCALIDRAW_SVG_TEST_BROWSER"]]
+
+        # Check stable interior colors; rasterized edge pixels are antialiased.
+        with tempfile.TemporaryDirectory() as directory:
+            path, output = Path(directory) / "scene.excalidraw", Path(directory) / "style.png"
+            raw = json.dumps(scene).encode("utf-8")
+            path.write_bytes(raw)
+            command = [sys.executable, str(SCRIPT), str(path), "--png", str(output),
+                       "--embed-scene", *args]
+            for options, expected_background, known in cases:
+                with self.subTest(backend=backend, options=options):
+                    result = subprocess.run(command + options, capture_output=True, text=True)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    with Image.open(output) as image:
+                        payload = json.loads(image.info["application/vnd.excalidraw+json"])
+                        self.assertEqual(zlib.decompress(payload["encoded"].encode("latin-1")), raw)
+                        rgba = image.convert("RGBA")
+                    self.assertEqual(path.read_bytes(), raw)
+                    backdrop = rgba.getpixel((0, 0))
+                    self.assertEqual(backdrop, expected_background)
+                    pixels = set(rgba.getdata())
+                    for color, threshold in (((100, 116, 139), 3), ((71, 85, 105), 4.5)):
+                        self.assertIn((*color, 255), pixels)
+                        if known:
+                            def luminance(rgb):
+                                channels = [channel / 255 for channel in rgb]
+                                return sum(
+                                    weight * (value / 12.92 if value <= 0.04045
+                                              else ((value + 0.055) / 1.055) ** 2.4)
+                                    for value, weight in zip(channels, (0.2126, 0.7152, 0.0722))
+                                )
+                            self.assertGreaterEqual(
+                                (luminance(backdrop[:3]) + 0.05) / (luminance(color) + 0.05),
+                                threshold,
+                            )
+                    self.assertEqual("contrast unverified" in result.stdout, not known)
+
+    @unittest.skipUnless(importlib.util.find_spec("cairosvg"), "CairoSVG unavailable")
+    def test_cairo_frame_style_pixels(self) -> None:
+        """Validate contrast controls and export-only metadata through CairoSVG."""
+        self.check_style_pixels("cairosvg")
+
+    @unittest.skipUnless(os.environ.get("EXCALIDRAW_SVG_TEST_BROWSER"), "Chromium unavailable")
+    def test_chromium_frame_style_pixels(self) -> None:
+        """Validate contrast controls and export-only metadata through Chromium."""
+        self.check_style_pixels("chromium")
 
     def check_backend(self, backend: str) -> None:
         """Check visible clipped pixels and selected frame output dimensions."""

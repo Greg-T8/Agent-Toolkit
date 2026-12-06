@@ -31,6 +31,12 @@ recorded write to verification was 188.879 seconds. Exact end-to-end time
 is unknown because initial retrieval was not timestamped. The
 [acceptance record](./acceptance-record.md) separates this from rendering.
 
+The 1.3.0 Word recap retrieved a fresh manifest and reverified the
+existing 55,573-byte compiler before using it for two successful renders.
+It required zero additional staging attempts. This is warm-reuse
+evidence, not a new cold first-pass staging measurement. Keep one
+distributed compiler while collecting cold-start evidence.
+
 A local, static size estimate removed blank lines and standalone comments
 outside string literals from the archived compiler. That variant saved
 2,275 bytes (4.1%) and produced the same Python abstract syntax tree

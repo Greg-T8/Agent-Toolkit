@@ -2,7 +2,7 @@
 name: excalidraw-svg
 description: Create or render editable Excalidraw scenes as offline SVG and PNG using an independent, non-native renderer. Supports clean diagrams with curves, stored elbow routes, patterns, transparency, and inline PNG or JPEG images.
 metadata:
-  version: "1.3.0"
+  version: "1.3.1"
 ---
 
 # Render Excalidraw scenes as SVG
@@ -46,8 +46,35 @@ approximations and can differ from Excalidraw.
 
 The 1.2.0 vector, alpha, axis-aligned frame, and Word recap baseline passed
 hosted acceptance. Embedded PNG and JPEG rendering passed hosted acceptance
-in 1.3.0 on Chromium and CairoSVG. Embedded-image Word recap integration
-remains unverified.
+in 1.3.0 on Chromium and CairoSVG. The 1.3.0 hosted Word recap passed
+functionally, with a contrast defect in the original frame styling.
+
+## Frame styling
+
+Pass `--frame-profile accessible` for Word figures. Against opaque white,
+the `#64748b` outline gives 4.76:1 contrast and the `#475569` label gives
+7.58:1. The default `--frame-profile native` keeps the original SVG
+approximation: a `#bbbbbb` outline and `#999999` label.
+
+| Override | Accepted values |
+| --- | --- |
+| `--frame-border-color`, `--frame-label-color` | Opaque `#RRGGBB` colors |
+| `--frame-border-width` | 1 to 24 scene units; default 2 |
+| `--frame-label-size` | 8 to 96 scene units; default 14 |
+| `--frame-label-weight` | `400` (default) or `700` |
+| `--frame-label-family` | `sans-serif` (default) or `monospace` |
+
+The exporter reports canvas-only ratios for opaque hex backgrounds. Use
+at least 3:1 for meaningful borders and 4.5:1 for normal labels. Check
+contrast again against adjacent artwork and the final backdrop. A
+transparent or translucent canvas has no guaranteed publication contrast.
+For a custom opaque palette, override the frame colors if needed.
+
+The profile does not edit the scene. Scene settings still control whether
+outlines and labels appear. Wider outlines and changed label metrics can
+expand whole-scene bounds. Membership, rounded clipping, the selected
+viewport, and embedded scene bytes do not change. Selected-frame exports
+omit frame outlines and labels regardless of profile.
 
 ## Embedded images
 
@@ -116,14 +143,18 @@ the manifest. Verify that the manifest identifies the expected Agent Toolkit
 and skill versions. If the manifest is unavailable or either value differs,
 do not execute the compiler. Report the resource path and mismatched value;
 retrieve both resources again without installing or downloading dependencies.
-Keep the verified manifest beside the compiler. The compiler repeats this
-check when started. The manifest is release-integrity metadata, not a digital
+Keep the verified manifest beside the compiler. If a staged compiler is
+already available, independently recheck it against the freshly read
+installed manifest before reuse. Stage a new copy only if the expected copy
+is missing or fails verification. The compiler repeats its check when
+started. The manifest is release-integrity metadata, not a digital
 signature or independent proof of publisher identity.
 
 For hosted acceptance, record compiler byte count and SHA-256, first-attempt
 staging success, attempt count, transcription discrepancies, and total staging
-time from resource retrieval to a verified copy. Report staging time separately
-from render time. Never execute a failed staging attempt.
+time from resource retrieval to a verified copy. Distinguish a cold first
+stage from warm compiler reuse and report staging time separately from
+render time. Never execute a failed staging attempt.
 
 ```shell
 # Create a vector render and a transparent PNG using installed Chromium.

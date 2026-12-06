@@ -5,7 +5,8 @@ The proposed SVG path crops in source coordinates, reflects the displayed
 crop in image-local coordinates, rotates about the displayed element center,
 and applies frame clipping in scene coordinates. Do not implement these
 changes until the [embedded-image Word gate](./implementation-tracker.md#embedded-image-word-gate)
-passes.
+passes. That gate is now closed, but the frame-only 1.3.1 release does not
+implement this design.
 
 ## Native reference and compatibility boundary
 

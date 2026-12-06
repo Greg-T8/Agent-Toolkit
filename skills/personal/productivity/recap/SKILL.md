@@ -117,8 +117,12 @@ export guidance.
   dashed strokes, rotation, opacity, supported frame clipping, and validated
   inline PNG or JPEG images. Use original source assets for recap diagrams.
   Check the renderer's limitations and report the backend and font results.
-  For Word diagrams, use `--background '#ffffff'` unless the requested palette
-  or destination calls for another background. Use `--transparent` only when
+  For Word diagrams, use `--frame-profile accessible` and an opaque
+  `--background '#ffffff'` unless the requested palette or destination
+  calls for another background. Check meaningful frame borders and labels
+  against the final canvas and adjacent artwork. Use
+  `--frame-profile native` only when the original SVG frame appearance is
+  requested. Use `--transparent` only when
   transparency is intended. Leave `--embed-scene` off unless the recipients
   should receive the complete editable source, including off-frame assets.
 - **Use `excalidraw-full` when native rendering adds value.** Use it for
