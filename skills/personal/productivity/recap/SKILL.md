@@ -101,28 +101,40 @@ Place a source-grounded Excalidraw overview near the beginning, after the
 title and scope. Show the main relationships, decision branches, or sequence.
 Add figures later where they clarify the source. Do not invent connections.
 
-Choose the renderer for each figure, not for the recap as a whole. Read and
-follow the selected skill's design, palette, and export guidance.
+Choose the renderer for each figure, not for the recap as a whole. For new
+technical diagrams in ChatGPT, prefer `excalidraw-svg` with its Chromium
+backend unless the user selects another renderer or the figure requires
+native fidelity. Read and follow the selected skill's design, palette, and
+export guidance.
 
 - **Use `excalidraw-lite` only when an alternative renderer is explicitly
   authorized.** It suits overviews and simple flows made of basic shapes,
   solid strokes, straight connectors, and text that doesn't need exact editor
   metrics. Treat its Pillow output as a preview, not a native export.
+- **Use `excalidraw-svg` with Chromium by default for new technical diagrams
+  in ChatGPT recaps.** It provides non-native SVG and PNG
+  approximations with curves, stored elbow routes, arrowheads, patterned fills,
+  dashed strokes, rotation, opacity, and supported frame clipping. Check its limitations and report the
+  selected rasterization backend and font results.
+  For Word diagrams, use `--background '#ffffff'` unless the requested palette
+  or destination calls for another background. Use `--transparent` only when
+  transparency is intended.
 - **Use `excalidraw-full` when native rendering adds value.** Use it for
   editor fidelity or an explicit native export request. Choose it when a
-  feature improves the figure: dashed boundaries, distinct arrowheads,
-  curved or elbow connectors, embedded images, frame clipping, or native
+  feature improves the figure: embedded images, unsupported frame geometry, or native
   typography. Use it for rotation, partial opacity, patterned fills, or
   freehand strokes when the source warrants them. It also supports native
   export options such as SVG, transparent backgrounds, dark mode, and
   embedded scene data. Run Full's native PNG preflight before relying on the
   exporter. Check that the destination supports the chosen image format.
 - **Do not silently change renderers.** When Full is selected or native
-  rendering is required, execute its packaged native exporter. If it cannot
+  rendering is required, execute its packaged native exporter. Honor an
+  explicitly selected renderer and backend. If the selected renderer cannot
   run and an alternative renderer was not explicitly authorized, keep the
   editable scene and omit the diagram from the document. Use a separate
-  Lite-compatible version only with explicit user authorization, and report
-  the renderer and what changed.
+  Lite- or SVG-compatible version only with explicit user authorization, and
+  report the renderer and what changed. Do not switch rasterization backends
+  silently.
 
 If preflight or rendering fails and an allowed fallback cannot meet the
 requirement, continue to write, save, verify, and deliver the requested Word

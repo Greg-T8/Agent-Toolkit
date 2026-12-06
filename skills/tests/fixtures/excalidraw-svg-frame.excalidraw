@@ -1,0 +1,13 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "https://excalidraw.com",
+  "appState": {"viewBackgroundColor": "#ffffff"},
+  "files": {},
+  "elements": [
+    {"id": "outside", "type": "rectangle", "x": -40, "y": 20, "width": 30, "height": 30, "roughness": 0, "strokeColor": "#000000", "backgroundColor": "#ff0000", "fillStyle": "solid", "strokeWidth": 1},
+    {"id": "crossing", "type": "rectangle", "x": 50, "y": 35, "width": 110, "height": 50, "roughness": 0, "strokeColor": "#000000", "backgroundColor": "#00aa00", "fillStyle": "solid", "strokeWidth": 2, "frameId": "frame-a"},
+    {"id": "inside", "type": "ellipse", "x": 90, "y": 55, "width": 30, "height": 30, "roughness": 0, "strokeColor": "#000000", "backgroundColor": "#0000ff", "fillStyle": "solid", "strokeWidth": 2, "frameId": "frame-a"},
+    {"id": "frame-a", "type": "frame", "x": 75, "y": 20, "width": 80, "height": 90, "angle": 0, "roughness": 0, "opacity": 100, "strokeColor": "#bbbfc4", "backgroundColor": "transparent", "fillStyle": "solid", "strokeWidth": 1, "strokeStyle": "solid", "name": "Service"}
+  ]
+}

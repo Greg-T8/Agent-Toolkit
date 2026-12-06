@@ -1,5 +1,33 @@
 # Agent Toolkit bundle changelog
 
+## 1.3.55 - 2026-12-06
+
+- Add axis-aligned frame clipping and selected-frame export to Excalidraw SVG.
+
+## 1.3.54 - 2026-12-06
+
+- Preserve translucent background and element colors across SVG and CairoSVG.
+- Prefer Excalidraw SVG with Chromium for new technical recap diagrams.
+
+## 1.3.53 - 2026-12-06
+
+- Fix partially transparent CairoSVG edges on opaque backgrounds.
+- Add fractional-canvas and background regression coverage from hosted acceptance.
+
+## 1.3.52 - 2026-12-06
+
+- Improve Excalidraw SVG font fallback, glyph diagnostics, and visual bounds.
+- Add verified compiler release metadata and explicit Word background guidance.
+
+## 1.3.51 - 2026-12-06
+
+- Expand non-native SVG bounds to account for substituted text metrics.
+
+## 1.3.50 - 2026-12-06
+
+- Add `excalidraw-svg` for independent offline vector and PNG rendering.
+- Update recap guidance to select among Lite, SVG, and Full without silent substitution.
+
 ## 1.3.49 - 2026-12-06
 
 - Update Excalidraw Full runtime delivery and diagnostics, recap renderer and provenance guidance, and editorial-style authorities and checker rules.

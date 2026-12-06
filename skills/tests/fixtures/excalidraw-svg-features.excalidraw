@@ -1,0 +1,18 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "https://excalidraw.com",
+  "appState": {"viewBackgroundColor": "#ffffff"},
+  "files": {},
+  "elements": [
+    {"id": "rounded", "type": "rectangle", "x": 20, "y": 20, "width": 130, "height": 70, "angle": 0.2, "roughness": 0, "opacity": 65, "strokeColor": "#1e40af", "backgroundColor": "#dbeafe", "fillStyle": "hachure", "strokeStyle": "dashed", "strokeWidth": 2, "roundness": {"type": 3}},
+    {"id": "ellipse", "type": "ellipse", "x": 210, "y": 20, "width": 100, "height": 70, "roughness": 0, "strokeColor": "#047857", "backgroundColor": "#d1fae5", "fillStyle": "cross-hatch", "strokeStyle": "dotted", "strokeWidth": 2},
+    {"id": "diamond", "type": "diamond", "x": 370, "y": 20, "width": 100, "height": 70, "roughness": 0, "strokeColor": "#b45309", "backgroundColor": "#fef3c7", "fillStyle": "solid", "strokeWidth": 2},
+    {"id": "curve", "type": "arrow", "x": 120, "y": 125, "width": 180, "height": 70, "roughness": 0, "strokeColor": "#1e40af", "backgroundColor": "transparent", "strokeWidth": 2, "roundness": {"type": 2}, "points": [[0, 0], [80, 70], [180, 0]], "startArrowhead": "dot", "endArrowhead": "triangle"},
+    {"id": "elbow", "type": "arrow", "x": 330, "y": 110, "width": 120, "height": 80, "roughness": 0, "strokeColor": "#047857", "backgroundColor": "transparent", "strokeWidth": 2, "elbowed": true, "points": [[0, 0], [60, 0], [60, 80], [120, 80]], "startArrowhead": "bar", "endArrowhead": "triangle_outline"},
+    {"id": "line", "type": "line", "x": 20, "y": 230, "width": 200, "height": 0, "roughness": 0, "strokeColor": "#111827", "backgroundColor": "transparent", "strokeWidth": 2, "points": [[0, 0], [200, 0]]},
+    {"id": "arrow", "type": "arrow", "x": 250, "y": 230, "width": 180, "height": 0, "roughness": 0, "strokeColor": "#111827", "backgroundColor": "transparent", "strokeWidth": 2, "points": [[0, 0], [180, 0]], "endArrowhead": "arrow"},
+    {"id": "prose", "type": "text", "x": 20, "y": 265, "width": 200, "height": 60, "roughness": 0, "strokeColor": "#111827", "fontFamily": 6, "fontSize": 18, "lineHeight": 1.25, "textAlign": "center", "verticalAlign": "middle", "text": "Nunito text\nsecond line"},
+    {"id": "code", "type": "text", "x": 250, "y": 265, "width": 200, "height": 60, "roughness": 0, "strokeColor": "#111827", "fontFamily": 3, "fontSize": 18, "lineHeight": 1.25, "textAlign": "right", "verticalAlign": "bottom", "text": "Cascadia code\nvalue = 42"}
+  ]
+}
