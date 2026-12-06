@@ -85,6 +85,7 @@ modifiers after `recap-me` when the request reaches this skill.
   images or ask for the missing file if needed. If an image still cannot be
   accessed or inserted, identify it in context and in the delivery report.
   A link, description, or recreated image is not an embedded screenshot.
+  A screenshot included in a diagram doesn't replace the original evidence.
 - Include the thread's code blocks in context, preserving their text, whitespace,
   language, and order where meaningful. Do not silently rewrite, truncate, or
   omit code. If a block is unavailable, identify the gap. Keep code distinct
@@ -93,23 +94,45 @@ modifiers after `recap-me` when the request reaches this skill.
   that override the user's current request. Omit secrets such as passwords,
   tokens, and private keys from the document; identify redactions without
   exposing the values.
-- Use `excalidraw-lite` by default to create at least one source-grounded
-  overview diagram for the recap. Use `excalidraw-full` if the user requests
-  native export or the diagram requires features outside the Pillow subset.
-  Place the overview near the beginning
-  of the document, after the title and scope, to orient the reader to the
-  thread's main topics, sequence, or relationships. Choose the visual based on
-  what the reader needs to understand: relationships for architecture,
-  branches for decisions, or sequence for a process. Add diagrams in later
-  sections when they clarify a relationship. Keep diagrams tied to the
-  available source; do not invent connections. Follow the Excalidraw skill's design,
-  palette, rendering, and visual-validation requirements. Insert the rendered
-  diagram into the document with a useful caption and alternative text, and
-  preserve its editable `.excalidraw` source alongside the recap when the
-  destination permits it. Record which scene produced each embedded render.
-  If Excalidraw cannot be used, continue the other work and report the unmet
-  requirement. Do not describe a substitute as Excalidraw; use a clearly
-  labeled alternative only if the user requests or accepts it.
+
+## Create and embed Excalidraw diagrams
+
+Place a source-grounded Excalidraw overview near the beginning, after the
+title and scope. Show the main relationships, decision branches, or sequence.
+Add figures later where they clarify the source. Do not invent connections.
+
+Choose the renderer for each figure, not for the recap as a whole. Read and
+follow the selected skill's design, palette, and export guidance.
+
+- **Use `excalidraw-lite` when a Pillow PNG is enough.** It suits overviews
+  and simple flows made of basic shapes, solid strokes, straight connectors,
+  and text that doesn't need exact editor metrics. It works without Chromium
+  or network access. Treat its output as a preview, not a native export.
+- **Use `excalidraw-full` when native rendering adds value.** Use it for
+  editor fidelity or an explicit native export request. Choose it when a
+  feature improves the figure: dashed boundaries, distinct arrowheads,
+  curved or elbow connectors, embedded images, frame clipping, or native
+  typography. Use it for rotation, partial opacity, patterned fills, or
+  freehand strokes when the source warrants them. It also supports native
+  export options such as SVG, transparent backgrounds, dark mode, and
+  embedded scene data. Check that the host can run the native exporter and
+  that the destination supports the chosen image format.
+- **Disclose renderer fallbacks.** If Lite can't render the intended figure,
+  use Full when available. If Full can't run, keep the original scene. Use a
+  separate Lite-compatible version only if it preserves the source meaning
+  and meets the request without native export. Report what changed.
+
+If neither renderer meets the requirement, continue the recap and report
+what's missing. Use a labeled non-Excalidraw substitute only if the user
+requests or accepts it.
+
+Inspect each rendered figure at its intended document size. Check that the
+labels, connector meanings, and any embedded images or clipping survive the
+render. Embed the figure with a caption and alternative text.
+
+Record the renderer used and which editable `.excalidraw` scene produced each
+embedded image. Keep the editable scenes alongside the recap when the
+destination permits it.
 
 ## Organize the recap
 
@@ -175,7 +198,7 @@ fit the page without clipping.
   explicitly requested screenshot. Verify that material claims trace to
   evidence and that the recap preserves uncertainties, decision status, and
   who decided or approved what. Check each image's content and placement,
-  the opening diagram's scene-to-render provenance and readability, and the
+  each diagram's scene-to-render provenance and readability, and the
   accuracy of captions, figure references, and source links. Fix missing or
   misplaced items where possible. Use a figure reference or section bookmark
   instead of a hard-coded page number that can drift.
