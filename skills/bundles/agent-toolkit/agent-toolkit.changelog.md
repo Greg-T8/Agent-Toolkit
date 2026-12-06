@@ -1,5 +1,15 @@
 # Agent Toolkit bundle changelog
 
+## 1.3.59 - 2026-12-06
+
+- Measure visible frame labels with the requested family and weight in
+  Excalidraw SVG 1.3.2. Use the emitted baseline and preserve the full
+  outline without the prior excess right-side canvas.
+- Report when font or glyph metrics are unavailable and use conservative
+  estimates. Keep selected-frame output and Word profile selection unchanged.
+- Require separate hosted bounds and accessible Word recap tests for
+  acceptance.
+
 ## 1.3.58 - 2026-12-06
 
 - Add SVG-only frame profiles and border and label controls in Excalidraw SVG
@@ -9,6 +19,10 @@
   background and adjacent artwork separately.
 - Retain frame clipping, selected-frame bounds, and original editable scene
   metadata. Cropping and flipping are unchanged.
+- Hosted frame acceptance was incomplete. White and light contrast passed,
+  but tight custom-label bounds, dark-label contrast, and cold first-attempt
+  staging failed. See the
+  [hosted acceptance record](../../../docs/excalidraw-svg/acceptance-record.md).
 
 ## 1.3.57 - 2026-12-06
 

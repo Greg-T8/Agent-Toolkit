@@ -105,7 +105,43 @@ import. The hosted run used a manual editorial review and disclosed local
 font substitutes. Preserve these historical verdicts when rerunning the
 new profile.
 
-## Open checks
+## Hosted frame profile, Agent Toolkit 1.3.58
+
+The [1.3.1 hosted frame archive](../../skills/tests/fixtures/excalidraw-svg-frame-acceptance-1.3.1.zip)
+preserves the compiler and manifest, report, scene, assets, 38 SVG and PNG
+pairs, pixel measurements, and staging logs. The
+[editable scene](../../skills/tests/fixtures/excalidraw-svg-frame-hosted-1.3.1.excalidraw)
+is also available byte-for-byte as a regression fixture. The archive
+SHA-256 is `2c63ca40d674207d5e0c02bff393fdfac49c23a40544288710f15047b8da36cf`.
+Local verification matched all 149 inventory hashes and the exact
+62,244-byte compiler. It independently measured both original PNGs.
+
+Hosted results were 34 passed, three failed, and seven unverified.
+All 38 invocations exited successfully. Frame clipping, embedded-image
+rendering, and exact metadata recovery passed. The three failures were
+excessive right-side canvas, dark-background label contrast, and the first
+cold staging attempt. The compiler matched its manifest on attempt two,
+before execution.
+
+The unverified checks cover exact cold retrieval-to-verification time,
+final contrast for transparent and translucent canvases, contrast against
+all adjacent artwork, exact requested fonts, actual CairoSVG glyph
+identities, and interactive editor import.
+
+Both custom zero-padding PNGs measured 5,354 × 1,577 px and had 1,154 px
+of transparent right margin. That is 384.67 scene units, or 21.55% of
+the width.
+
+On white, the accessible border and label measured 4.76:1
+and 7.58:1. On the light canvas, they measured 4.34:1 and 6.92:1.
+The dark label measured 2.36:1. These are canvas measurements, not
+compliance claims for arbitrary artwork or unknown backdrops.
+
+Agent Toolkit 1.3.59 is a local candidate. Do not mark it hosted accepted
+until both the [focused frame bounds test](./hosted-frame-label-bounds-prompt.md)
+and [automatic Word recap test](./hosted-word-recap-prompt.md) pass.
+
+## Open checks from the earlier rendering report
 
 The hosted report lists five unverified criteria:
 

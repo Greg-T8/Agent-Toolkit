@@ -2,7 +2,7 @@
 name: excalidraw-svg
 description: Create or render editable Excalidraw scenes as offline SVG and PNG using an independent, non-native renderer. Supports clean diagrams with curves, stored elbow routes, patterns, transparency, and inline PNG or JPEG images.
 metadata:
-  version: "1.3.1"
+  version: "1.3.2"
 ---
 
 # Render Excalidraw scenes as SVG
@@ -51,7 +51,8 @@ functionally, with a contrast defect in the original frame styling.
 
 ## Frame styling
 
-Pass `--frame-profile accessible` for Word figures. Against opaque white,
+Pass `--frame-profile accessible` for Word figures on white or light
+backgrounds. Against opaque white,
 the `#64748b` outline gives 4.76:1 contrast and the `#475569` label gives
 7.58:1. The default `--frame-profile native` keeps the original SVG
 approximation: a `#bbbbbb` outline and `#999999` label.
@@ -68,11 +69,16 @@ The exporter reports canvas-only ratios for opaque hex backgrounds. Use
 at least 3:1 for meaningful borders and 4.5:1 for normal labels. Check
 contrast again against adjacent artwork and the final backdrop. A
 transparent or translucent canvas has no guaranteed publication contrast.
-For a custom opaque palette, override the frame colors if needed.
+On dark backgrounds, set lighter frame colors explicitly and verify
+them against the final background. The accessible profile does not change
+its colors automatically.
 
 The profile does not edit the scene. Scene settings still control whether
-outlines and labels appear. Wider outlines and changed label metrics can
-expand whole-scene bounds. Membership, rounded clipping, the selected
+outlines and labels appear. Whole-scene frame bounds include the visible
+stroke and use the resolved local label face when its metrics and glyphs are
+available. The exporter logs when it uses estimated bounds instead.
+Installed fonts and fallback glyphs can differ by viewer. Membership,
+rounded clipping, the selected
 viewport, and embedded scene bytes do not change. Selected-frame exports
 omit frame outlines and labels regardless of profile.
 

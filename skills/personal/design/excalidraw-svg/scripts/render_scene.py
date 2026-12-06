@@ -4,6 +4,7 @@
 # Author        : Greg Tate & coding agent
 # Last Modified : 2026-12-06
 # Revision History:
+#   2026-12-06 - Measure frame label bounds against the resolved font face
 #   2026-12-06 - Add export-only frame contrast profiles and styling controls
 #   2026-12-06 - Render and validate inline PNG and JPEG image assets
 #   2026-12-06 - Render and export clipped Excalidraw frames
@@ -99,6 +100,7 @@ FRAME_STYLES = {
     "native": FrameStyle("#bbbbbb"),
     "accessible": FrameStyle("#64748b", label_color="#475569"),
 }
+TEXT_METRIC_SCALE = 4
 xml.register_namespace("", SVG)
 xml.register_namespace("xlink", XLINK)
 #endregion
@@ -591,14 +593,27 @@ def compile_scene(
         raise ValueError("Disabled frame clipping is unsupported; use Full")
     # Include rotation, stroke, and arrowhead extents in conservative scene bounds.
     fonts = fonts if fonts is not None else get_font_choices(data)
+    labels_visible = not selected and frame_settings.get("name", True)
+    frame_font = {}
+    label_face = None
+    if labels_visible and any(frame.get("name") for frame in frames.values()):
+        frame_font = choose_frame_font(frame_style)
+        if frame_font:
+            try:
+                label_face = load_text_face(frame_font, frame_style.label_size)
+            except (ImportError, OSError, TypeError, ValueError):
+                pass  # The bounds pass reports which labels used the estimate.
     boxes = []
     hidden_images = set()
     for index, element in enumerate(elements):
         if selected and element.get("frameId") != frame_id:
             continue
-        bounds = element_bounds(element, fonts)
         if element["type"] == "frame":
-            bounds = styled_frame_bounds(element, frame_settings, frame_style, bounds)
+            bounds = styled_frame_bounds(
+                element, frame_settings, frame_style, frame_font, label_face,
+            )
+        else:
+            bounds = element_bounds(element, fonts)
         if element.get("frameId"):
             parent = frames[element["frameId"]]
             bounds = (max(bounds[0], parent["x"]), max(bounds[1], parent["y"]),
@@ -650,7 +665,7 @@ def compile_scene(
         if index in hidden_images or (selected and element.get("frameId") != frame_id):
             continue
         if element["type"] == "frame":
-            emit_frame(root, element, frame_settings, frame_style)
+            emit_frame(root, element, frame_settings, frame_style, frame_font)
         else:
             target = root
             if element.get("frameId"):
@@ -715,8 +730,6 @@ def element_bounds(element: dict, fonts: dict | None = None) -> tuple[float, flo
         corners = [(x, y), (x + width, y), (x + width, y + height), (x, y + height)]
         if kind == "diamond":
             corners = [(cx, y), (x + width, cy), (cx, y + height), (x, cy)]
-        if kind == "frame" and element.get("name"):
-            corners.extend([(x, y - 20), (x + len(element["name"]) * 12, y - 20)])
         rotated = [rotate(point) for point in corners]
     return (
         min(p[0] for p in rotated) - margin, min(p[1] for p in rotated) - margin,
@@ -778,10 +791,8 @@ def text_bounds(element: dict, fonts: dict) -> tuple[float, float, float, float]
     if not path:
         return x, y, width, height
     try:
-        from PIL import ImageFont
         size = element.get("fontSize", 20)
-        factor = 4
-        font = ImageFont.truetype(path, max(1, round(size * factor)))
+        font = load_text_face(choice, size)
         lines = element.get("text", "").split("\n")
         line_height = size * element.get("lineHeight", 1.25)
         align = element.get("textAlign", "left")
@@ -790,8 +801,7 @@ def text_bounds(element: dict, fonts: dict) -> tuple[float, float, float, float]
                   "bottom": height - line_height * len(lines)}[element.get("verticalAlign", "top")]
         boxes = []
         for index, line in enumerate(lines):
-            advance = font.getlength(line) / factor
-            left, top, right, bottom = (value / factor for value in font.getbbox(line, anchor="ls"))
+            advance, (left, top, right, bottom) = measure_text_line(font, line)
             origin = anchor - {"left": 0, "center": advance / 2, "right": advance}[align]
             baseline = y + offset + size * 0.85 + index * line_height
             boxes.append((origin + left, baseline + top, origin + right, baseline + bottom))
@@ -804,6 +814,25 @@ def text_bounds(element: dict, fonts: dict) -> tuple[float, float, float, float]
         return x, y, width, height
 
 
+def load_text_face(choice: dict, size: float) -> object:
+    """Open the resolved font above output scale for fractional scene geometry."""
+    from PIL import ImageFont
+
+    # Preserve the selected face in font collections as well as standalone files.
+    pixels = max(1, round(size * TEXT_METRIC_SCALE))
+    return ImageFont.truetype(choice["path"], pixels, index=choice.get("index", 0))
+
+
+def measure_text_line(
+    face: object, text: str,
+) -> tuple[float, tuple[float, float, float, float]]:
+    """Read the advance and baseline-relative ink, including glyph overhang."""
+    ink = face.getbbox(text, anchor="ls")
+    return face.getlength(text) / TEXT_METRIC_SCALE, tuple(
+        coordinate / TEXT_METRIC_SCALE for coordinate in ink
+    )
+
+
 def frame_label_baseline(frame: dict, settings: dict, style: FrameStyle) -> float:
     """Leave a gap between the label baseline and a thick visible border."""
     half_stroke = style.border_width / 2 if settings.get("outline", True) else 0
@@ -811,34 +840,65 @@ def frame_label_baseline(frame: dict, settings: dict, style: FrameStyle) -> floa
 
 
 def styled_frame_bounds(
-    frame: dict, settings: dict, style: FrameStyle, legacy: tuple[float, float, float, float],
+    frame: dict, settings: dict, style: FrameStyle, font: dict, face: object | None,
 ) -> tuple[float, float, float, float]:
-    """Extend legacy bounds for wider strokes and nondefault font metrics."""
-    left, top, right, bottom = legacy
+    """Combine the frame rectangle, visible outline, and visible label bounds."""
     x, y, width, height = (frame[key] for key in ("x", "y", "width", "height"))
-    if settings.get("outline", True) and style.border_width > 2:
-        margin = style.border_width / 2 + 1
-        left, top = min(left, x - margin), min(top, y - margin)
-        right, bottom = max(right, x + width + margin), max(bottom, y + height + margin)
-    name = frame.get("name")
-    if name and settings.get("name", True):
-        baseline = frame_label_baseline(frame, settings, style)
-        native = FRAME_STYLES["native"]
-        metrics = (style.label_size, style.label_weight, style.label_family, baseline)
-        if metrics != (native.label_size, native.label_weight, native.label_family, y - 5):
-            # Reserve ink and overhang without assuming a particular backend font.
-            size = style.label_size
-            advance = sum(
-                2 if unicodedata.east_asian_width(char) in ("W", "F") else 1.25
-                for char in name
-            ) * size
-            left, top = min(left, x - size / 3), min(top, baseline - 1.4 * size)
-            right = max(right, x + advance + size / 3)
-            bottom = max(bottom, baseline + 0.5 * size)
-    return left, top, right, bottom
+    margin = style.border_width / 2 + 1 if settings.get("outline", True) else 0
+    left, top = x - margin, y - margin
+    right, bottom = x + width + margin, y + height + margin
+    if not settings.get("name", True):
+        return left, top, right, bottom
+    label = re.sub(r"[ \t\r\n]+", " ", frame.get("name") or "").strip(" ")
+    if not label:
+        return left, top, right, bottom
+
+    # Baseline-relative ink captures the actual ascenders, descenders, and side bearings.
+    size = style.label_size
+    baseline = frame_label_baseline(frame, settings, style)
+    label_id = short_repr(frame.get("id"))
+    ink = measure_frame_label(face, label)
+    if ink is None:
+        print(f"Frame label {label_id}: estimated bounds; reliable font or glyph metrics unavailable")
+        advance = size * sum(
+            2 if unicodedata.east_asian_width(char) in ("W", "F") else 1.25
+            for char in label
+        )
+        ink = (-size / 3, -1.4 * size, advance + size / 3, size / 2)
+    else:
+        print(f"Frame label {label_id}: measured bounds using {font['selected']} "
+              f"({size:g} px, weight {style.label_weight}); actual backend glyphs may differ")
+
+    # Allow shaping and pixel-rounding differences without reserving a second text box.
+    guard = max(2, size / 16)
+    return (
+        min(left, x + ink[0] - guard), min(top, baseline + ink[1] - guard),
+        max(right, x + ink[2] + guard), max(bottom, baseline + ink[3] + guard),
+    )
 
 
-def emit_frame(root: xml.Element, frame: dict, settings: dict, style: FrameStyle) -> None:
+def measure_frame_label(
+    face: object | None, label: str,
+) -> tuple[float, float, float, float] | None:
+    """Measure one line, or defer to an estimate if the face lacks glyphs."""
+    if face is None:
+        return None
+    try:
+        # Do not measure replacement boxes as if they were backend fallback glyphs.
+        non_ascii = {char for char in label if ord(char) > 127 and char.isprintable()}
+        if non_ascii:
+            missing_mask = bytes(face.getmask("\U0010ffff"))
+            if any(bytes(face.getmask(char)) == missing_mask for char in non_ascii):
+                return None
+        advance, (left, top, right, bottom) = measure_text_line(face, label)
+        return min(0, left), top, max(advance, right), bottom
+    except (OSError, TypeError, ValueError):
+        return None
+
+
+def emit_frame(
+    root: xml.Element, frame: dict, settings: dict, style: FrameStyle, font: dict,
+) -> None:
     """Draw a frame outline and label without changing child stacking order."""
     x, y, width, height = (frame[key] for key in ("x", "y", "width", "height"))
     if settings.get("outline", True):
@@ -849,9 +909,12 @@ def emit_frame(root: xml.Element, frame: dict, settings: dict, style: FrameStyle
             "stroke-width": f"{style.border_width:g}",
         })
     if settings.get("name", True) and frame.get("name"):
+        family = style.label_family
+        if font:
+            family = f"{font['selected']}, {family}"
         label = xml.SubElement(root, f"{{{SVG}}}text", {
             "x": str(x), "y": str(frame_label_baseline(frame, settings, style)),
-            "font-family": style.label_family, "font-size": f"{style.label_size:g}",
+            "font-family": family, "font-size": f"{style.label_size:g}",
             "fill": style.label_color,
         })
         if style.label_weight != 400:
@@ -1038,6 +1101,34 @@ def get_font_choices(data: dict) -> dict:
     families = {e.get("fontFamily", 6) for e in data["elements"]
                 if isinstance(e, dict) and e.get("type") == "text" and not e.get("isDeleted")}
     return {family: choose_font(family) for family in sorted(families) if family in FONT_NAMES}
+
+
+def choose_frame_font(style: FrameStyle) -> dict:
+    """Resolve the requested CSS generic and weight to a locally usable face."""
+    bold = style.label_weight == 700
+    command = shutil.which("fc-match")
+    if command:
+        weight = "bold" if bold else "regular"
+        match = subprocess.run(
+            [command, "-f", "%{family[0]}|%{file}|%{index}",
+             f"{style.label_family}:weight={weight}"],
+            capture_output=True, text=True, check=False,
+        )
+        parts = match.stdout.strip().split("|")
+        if match.returncode == 0 and len(parts) == 3:
+            name, path, index = parts
+            if name and Path(path).is_file() and index.isdecimal():
+                return {"selected": name, "path": path, "index": int(index)}
+    if os.name == "nt":
+        # Use separate regular and bold files, never synthetic regular-face metrics.
+        if style.label_family == "monospace":
+            family, filename = "Consolas", "consolab.ttf" if bold else "consola.ttf"
+        else:
+            family, filename = "Arial", "arialbd.ttf" if bold else "arial.ttf"
+        path = Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts" / filename
+        if path.is_file():
+            return {"selected": family, "path": str(path)}
+    return {}
 
 
 def choose_font(family: int) -> dict:

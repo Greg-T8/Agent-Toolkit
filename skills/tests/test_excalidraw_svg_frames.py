@@ -4,6 +4,7 @@
 # Author        : Greg Tate & coding agent
 # Last Modified : 2026-12-06
 # Revision History:
+#   2026-12-06 - Verify focused frame label bounds on both rasterizers
 #   2026-12-06 - Test frame styles, raster contrast, and unchanged clipping
 #   2026-12-06 - Add frame membership and frame export regressions
 # ---------------------------------------------------------------------------
@@ -20,6 +21,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 import xml.etree.ElementTree as xml
 import zlib
 #endregion
@@ -28,6 +30,7 @@ import zlib
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "personal/design/excalidraw-svg/scripts/render_scene.py"
 SCENE = Path(__file__).parent / "fixtures/excalidraw-svg-frame.excalidraw"
+HOSTED_SCENE = SCENE.with_name("excalidraw-svg-frame-hosted-1.3.1.excalidraw")
 SPEC = importlib.util.spec_from_file_location("frame_renderer", SCRIPT)
 renderer = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(renderer)
@@ -156,7 +159,9 @@ class FrameTests(unittest.TestCase):
         )
         self.assertGreater(styled_width, width)
         self.assertGreater(styled_height, height)
-        self.assertIn(b'font-family="monospace" font-size="36"', markup)
+        label = xml.fromstring(markup).find(".//{*}text")
+        self.assertTrue(label.get("font-family").endswith("monospace"))
+        self.assertEqual(label.get("font-size"), "36")
         self.assertIn(b'font-weight="700"', markup)
         self.assertIn(b'stroke-width="24"', markup)
         self.assertEqual(xml.fromstring(default).find(".//{*}clipPath/{*}rect").attrib,
@@ -164,6 +169,31 @@ class FrameTests(unittest.TestCase):
         scene["appState"]["frameRendering"] = {"name": False, "outline": False}
         self.assertEqual(renderer.compile_scene(scene, 0, True, {}),
                          renderer.compile_scene(scene, 0, True, {}, frame_style=style))
+
+    def test_missing_frame_metrics_are_reported_and_selected_skips_lookup(self) -> None:
+        """Reserve conservative bounds only when needed and leave selected crops alone."""
+        with patch.object(renderer, "choose_frame_font", return_value={}) as choose:
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                renderer.compile_scene(self.scene, 0, True, {})
+            self.assertIn("estimated bounds", out.getvalue())
+            choose.assert_called_once()
+            choose.reset_mock()
+            renderer.compile_scene(self.scene, 0, True, {}, frame_id="frame-a")
+            choose.assert_not_called()
+
+    def test_frame_measurement_keeps_ink_overhang_and_baseline_metrics(self) -> None:
+        """Include ascenders, descenders, bearings, and advance in scene units."""
+        class TestFace:
+            def getbbox(self, text: str, anchor: str) -> tuple:
+                if anchor != "ls":
+                    raise ValueError("Expected the emitted baseline anchor")
+                return -10, -70, 115, 18
+
+            def getlength(self, text: str) -> float:
+                return 120
+
+        self.assertEqual(renderer.measure_frame_label(TestFace(), "jAg"),
+                         (-2.5, -17.5, 30, 4.5))
 
     def test_invalid_frame_controls_fail_before_output(self) -> None:
         """Reject transparent paint, invalid sizes, and styling injection."""
@@ -253,6 +283,137 @@ class FrameTests(unittest.TestCase):
                                 threshold,
                             )
                     self.assertEqual("contrast unverified" in result.stdout, not known)
+
+    def render_label_bounds(
+        self, backend: str, source: Path, directory: Path, tag: str,
+        options: list[str],
+    ) -> tuple:
+        """Read SVG viewBox, raster size, and alpha ink bounds without modifying output."""
+        from PIL import Image
+
+        # Read paint from the explicitly requested backend.
+        svg, png = directory / f"{tag}.svg", directory / f"{tag}.png"
+        command = [
+            sys.executable, str(SCRIPT), str(source), "--svg", str(svg), "--png",
+            str(png), "--transparent", "--scale", "3", "--backend", backend, *options,
+        ]
+        if backend == "chromium":
+            command += ["--browser", os.environ["EXCALIDRAW_SVG_TEST_BROWSER"]]
+        invocation = subprocess.run(command, capture_output=True, text=True)
+        self.assertEqual(invocation.returncode, 0, invocation.stderr)
+        self.assertIn(f"PNG backend: {backend}", invocation.stdout)
+        markup = svg.read_bytes()
+        view_box = tuple(map(float, xml.fromstring(markup).get("viewBox").split()))
+        with Image.open(png) as output:
+            rgba = output.convert("RGBA")
+        return markup, view_box, rgba, invocation.stdout
+
+    def assert_matches_padded_reference(self, tight: tuple, padded: tuple, pad: int) -> None:
+        """Use the padded raster to prove the tight viewBox contains the same ink."""
+        _, viewport, tight_image, _ = tight
+        _, expanded, padded_image, _ = padded
+        for actual, expected in zip(expanded, (
+            viewport[0] - pad, viewport[1] - pad, viewport[2] + 2 * pad, viewport[3] + 2 * pad,
+        )):
+            self.assertAlmostEqual(actual, expected)
+
+        # Project alpha boxes back into scene coordinates before comparing rounding.
+        def scene_ink(view_box: tuple, image: object) -> tuple:
+            x, y, width, height = view_box
+            left, top, right, bottom = image.getchannel("A").getbbox()
+            return (x + left * width / image.width, y + top * height / image.height,
+                    x + right * width / image.width, y + bottom * height / image.height)
+
+        tight_ink = scene_ink(viewport, tight_image)
+        safe_ink = scene_ink(expanded, padded_image)
+        for actual, expected in zip(tight_ink, safe_ink):
+            self.assertAlmostEqual(actual, expected, delta=0.8)
+        x, y, width, height = viewport
+        left, top, right, bottom = safe_ink
+        self.assertGreaterEqual(left, x)
+        self.assertGreaterEqual(top, y)
+        self.assertLessEqual(right, x + width)
+        self.assertLessEqual(bottom, y + height)
+
+    def check_hosted_label_bounds(self, backend: str) -> None:
+        """Check the exact hosted source, padded equivalence, and selected pixels."""
+        style = [
+            "--frame-profile", "accessible", "--frame-border-color", "#1e40af",
+            "--frame-label-color", "#1e3a5f", "--frame-border-width", "5",
+            "--frame-label-size", "22", "--frame-label-weight", "700",
+            "--frame-label-family", "monospace",
+        ]
+        raw = HOSTED_SCENE.read_bytes()
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            tight = self.render_label_bounds(backend, HOSTED_SCENE, folder, "tight",
+                                             [*style, "--padding", "0"])
+            padded = self.render_label_bounds(backend, HOSTED_SCENE, folder, "reference",
+                                              [*style, "--padding", "32"])
+            self.assertIn("measured bounds", tight[3])
+            width = tight[2].width
+            right = tight[2].getchannel("A").getbbox()[2]
+            self.assertLessEqual((width - right) * tight[1][2] / width, 8)
+            self.assert_matches_padded_reference(tight, padded, 32)
+            reference = self.render_label_bounds(
+                backend, HOSTED_SCENE, folder, "selected-native",
+                ["--frame", "prod", "--frame-profile", "native", "--padding", "0"],
+            )
+            for tag, options in (("accessible", style[:2]), ("custom", style)):
+                candidate = self.render_label_bounds(
+                    backend, HOSTED_SCENE, folder, tag,
+                    [*options, "--frame", "prod", "--padding", "40"],
+                )
+                self.assertEqual(candidate[0], reference[0])
+                self.assertEqual(candidate[2].size, (1170, 930))
+                self.assertEqual(candidate[2].tobytes(), reference[2].tobytes())
+                self.assertNotIn("Frame label", candidate[3])
+        self.assertEqual(HOSTED_SCENE.read_bytes(), raw)
+
+    def check_frame_glyph_variants(self, backend: str) -> None:
+        """Compare fractional frames with short and wide-Unicode labels to padded output."""
+        frame = self.scene["elements"][-1].copy()
+        frame.update(x=7.25, y=12.5, width=24.5, height=18.75)
+        second = dict(frame, id="wide", x=70.75, y=45.5, name="Ｗ界 jÅgy")
+        scene = {"type": "excalidraw", "elements": [dict(frame, name="jÅg"), second]}
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)
+            source = path / "glyphs.excalidraw"
+            source.write_text(json.dumps(scene), encoding="utf-8")
+            for family, weight, size in (("sans-serif", "400", "18"),
+                                         ("monospace", "700", "36")):
+                flags = ["--frame-border-width", "13", "--frame-label-family", family,
+                         "--frame-label-weight", weight, "--frame-label-size", size]
+                tight = self.render_label_bounds(backend, source, path, "glyphs", [
+                    *flags, "--padding", "0",
+                ])
+                padded = self.render_label_bounds(backend, source, path, "glyphs-padded", [
+                    *flags, "--padding", "32",
+                ])
+                self.assert_matches_padded_reference(tight, padded, 32)
+
+            # Hidden labels must neither paint nor retain the long label's allocation.
+            scene["appState"] = {"frameRendering": {"name": False}}
+            source.write_text(json.dumps(scene), encoding="utf-8")
+            hidden = self.render_label_bounds(backend, source, path, "hidden", [
+                *flags, "--padding", "0",
+            ])
+            self.assertNotIn(b"<text", hidden[0])
+            self.assertNotIn("Frame label", hidden[3])
+            self.assertLess(hidden[1][2], tight[1][2])
+            self.assertEqual(hidden[1][2], second["x"] - frame["x"] + 24.5 + 15)
+
+    @unittest.skipUnless(importlib.util.find_spec("cairosvg"), "CairoSVG unavailable")
+    def test_cairo_hosted_label_bounds(self) -> None:
+        """Prove tight hosted-fixture bounds and selected-frame parity in CairoSVG."""
+        self.check_hosted_label_bounds("cairosvg")
+        self.check_frame_glyph_variants("cairosvg")
+
+    @unittest.skipUnless(os.environ.get("EXCALIDRAW_SVG_TEST_BROWSER"), "Chromium unavailable")
+    def test_chromium_hosted_label_bounds(self) -> None:
+        """Prove tight hosted-fixture bounds and selected-frame parity in Chromium."""
+        self.check_hosted_label_bounds("chromium")
+        self.check_frame_glyph_variants("chromium")
 
     @unittest.skipUnless(importlib.util.find_spec("cairosvg"), "CairoSVG unavailable")
     def test_cairo_frame_style_pixels(self) -> None:

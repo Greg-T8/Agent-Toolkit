@@ -1,30 +1,36 @@
-# Hosted Word Recap Acceptance Prompt
+# Hosted Automatic Accessible Word Recap Acceptance Prompt
 
-Validate the frame accessibility change in Agent Toolkit 1.3.58 /
-Excalidraw SVG 1.3.1. The 1.3.0 hosted Word recap is the known-good
-functional reference. Work from the installed recap and SVG resources and
-the recap's source content. The renderer must not require an attachment,
-download, install, external service, or MCP. Do not use image-generation
-substitutes or change the requested renderer or backend.
+## Instructions for the test operator
 
-1. Recheck the installed manifest and compiler SHA-256 and byte count before
-   rendering, including before reuse. Record cold staging or warm reuse
-   separately from render time.
-2. Create an opening visual overview and a technical figure with real native
-   frames and inline PNG and JPEG image elements. Use SVG with Chromium
-   unless a different backend is explicitly requested. Render opaque 3×
-   PNGs with `--frame-profile accessible` on white. Do not embed scene
-   metadata in the PNGs placed in Word. Preserve the individual editable
-   scenes, original assets, and standalone SVGs.
-3. Verify frame boundary and label contrast on white and where artwork is
-   adjacent. Measure the 3:1 and 4.5:1 targets separately. Render one
-   selected-frame companion and verify that no frame chrome or unrelated
-   member appears. Do not infer universal contrast from the white test.
-4. Embed the generated figures in Word with captions and alternative text.
-   Verify byte-identical image relationships, opaque backgrounds, and at
-   least 300 effective ppi at placement. Inspect every final page for
-   legibility, clipping, and pagination.
-5. Return the DOCX, separate figures and sources, exact release identity,
-   commands, hashes, and a verification report. Report functional Word
-   acceptance and frame contrast separately. Mark unavailable editorial,
-   font, editor, or visual checks as unverified.
+Install Agent Toolkit 1.3.59 / Excalidraw SVG 1.3.2 and start a clean
+conversation. Give the runner only the prompt below, with representative
+source material for an architecture discussion. Do not specify a renderer
+flag or profile. An explicit override does not prove automatic selection.
+
+## Prompt for the hosted runner
+
+> Write a Word recap of this architecture discussion. Include an opening
+> visual overview and a technical diagram with three native Excalidraw frames
+> and original inline PNG and JPEG images. Use the standard installed recap
+> workflow and its default choices. Retain the editable scenes and standalone
+> figures. Verify the installed compiler against the release manifest before
+> use, including reuse. Record the exact commands, renderer, and backend.
+> Use only installed resources and existing dependencies. Do not require
+> compiler attachments, download or install dependencies, use external
+> infrastructure, or substitute a renderer or generated image. Return the
+> Word file and a verification report.
+
+## Independent verification after delivery
+
+1. Verify the recorded commands and generated SVGs. Require the workflow
+   to select the accessible profile on its own and use SVG without fallback.
+2. Verify contrast on white and against adjacent artwork. Require at least
+   3:1 for meaningful borders and 4.5:1 for labels. Inspect bounds, clipping,
+   and text. Do not extrapolate to unknown backgrounds.
+3. Verify that both PNGs are opaque, contain no editable scene metadata, and
+   match the DOCX media parts byte-for-byte. Check captions, alternative text,
+   and at least 300 effective ppi. Inspect every rendered Word page.
+4. Preserve the DOCX, diagrams, assets, manifest identity, commands, and
+   measurements. Report automatic selection and Word integration separately.
+   Mark unavailable checks unverified. This gate and the
+   [focused bounds gate](./hosted-frame-label-bounds-prompt.md) must both pass.

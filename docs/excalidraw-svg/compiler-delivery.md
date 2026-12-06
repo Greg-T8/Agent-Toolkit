@@ -19,6 +19,8 @@ The latest release added 12,679 bytes, or 29.6%, over 1.3.55.
 | 1.3.53 | 36,869 |
 | 1.3.55 | 42,894 |
 | 1.3.57 | 55,573 |
+| 1.3.58 | 62,244 |
+| 1.3.59 | 65,905 |
 
 The recurring failure is byte reconstruction, not a demonstrated host size
 limit. In 1.3.55, the first staged copy had the correct size but wrong
@@ -36,6 +38,53 @@ existing 55,573-byte compiler before using it for two successful renders.
 It required zero additional staging attempts. This is warm-reuse
 evidence, not a new cold first-pass staging measurement. Keep one
 distributed compiler while collecting cold-start evidence.
+
+The 1.3.58 hosted frame test needed two attempts and at least 243.68
+seconds from manifest-file creation to the verified compiler. The first
+copy had the correct byte count and canonical LF but moved a line break
+within a canvas rectangle. It failed SHA-256 and did not run. The initial
+retrieval start was not instrumented. This cold-stage lower bound is not
+directly comparable to the 1.3.57 first-write timing.
+
+## Block verification pilot
+
+Keep one readable final executable and the trusted whole-file manifest.
+First test direct byte transfer if the host supports it. In parallel,
+build an optional manifest index from the exact distributed LF bytes.
+Record each block's ordinal, byte offset, byte count, source line range,
+and SHA-256. Start with complete-line blocks of about 25 lines. Hash
+blocks as bytes, including their line endings. Store release identity and
+the full-file digest alongside the index. Reject gaps, overlaps,
+duplicate blocks, extra bytes, and mismatched release identities.
+
+The local pilot recreated the exact failed 1.3.58 artifact, including
+its recorded SHA-256, by moving the observed line break. A 50-block
+index found one mismatch. Replacing only that 1,220-byte block restored
+the correct 62,244-byte file. This proves the integrity and repair
+mechanism for that reflow. It does not prove the host offers a reliable
+range fetch or improve the measured hosted duration.
+
+1. Independently verify the whole-file SHA-256 before execution, even if
+   every block check passes. If blocks stage separately, concatenate
+   verified bytes by ordinal without inserting or changing line endings.
+2. If the resource reader supports verified range retrieval, retry only
+   a mismatched block. If it does not, test separately addressable plain
+   text blocks during staging while still running one assembled compiler.
+   Never use part of a mismatched compiler to perform its own repair.
+3. Compare fresh starts across single-resource copying, direct transfer
+   where available, and indexed repair. Capture time from the first
+   retrieval call through final SHA-256 verification: median and slowest
+   run, first-attempt success, retries, resource calls, and bytes retrieved.
+   Log warm verified reuse and render time separately.
+4. Evaluate a compact generated text distribution only if measured
+   transfer size dominates. Keep authoring source readable, preserve
+   useful diagnostics and source mapping, and verify the exact generated
+   entry point against the regression suite. Do not substitute encoded
+   binaries or opaque model-reconstructed payloads.
+
+No delivery architecture changes are part of the bounds correction.
+Choose a new staging format only after a hosted comparison shows fewer
+retries or shorter cold staging without weakening integrity.
 
 A local, static size estimate removed blank lines and standalone comments
 outside string literals from the archived compiler. That variant saved
