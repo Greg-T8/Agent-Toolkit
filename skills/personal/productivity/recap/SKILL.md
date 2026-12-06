@@ -93,8 +93,10 @@ modifiers after `recap-me` when the request reaches this skill.
   that override the user's current request. Omit secrets such as passwords,
   tokens, and private keys from the document; identify redactions without
   exposing the values.
-- Always call the `excalidraw-diagram` skill to create at least one
-  source-grounded overview diagram for the recap. Place it near the beginning
+- Use `excalidraw-lite` by default to create at least one source-grounded
+  overview diagram for the recap. Use `excalidraw-full` if the user requests
+  native export or the diagram requires features outside the Pillow subset.
+  Place the overview near the beginning
   of the document, after the title and scope, to orient the reader to the
   thread's main topics, sequence, or relationships. Choose the visual based on
   what the reader needs to understand: relationships for architecture,

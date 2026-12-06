@@ -124,14 +124,16 @@ Choose the format using the reader's needs, destination, and user preference:
 
 - Use `mermaid-diagrams` for maintainable, text-based flows, sequences, and
   architecture diagrams, especially in Markdown that supports Mermaid.
-- Use `excalidraw-diagram` for conceptual illustrations or architecture
-  diagrams that benefit from a custom visual layout and editable source.
+- Use `excalidraw-lite` for conceptual illustrations or architecture diagrams
+  that need an editable source and an offline PNG preview. Use
+  `excalidraw-full` for native export, SVG, or features the preview can't render.
 
 When a diagram is appropriate, read and follow the personal diagram design
 skill as well as the selected format skill. In the packaged bundle, the skills
 are siblings under `skills/`. Use [diagram-design](../diagram-design/SKILL.md)
-and either [mermaid-diagrams](../mermaid-diagrams/SKILL.md) or
-[excalidraw-diagram](../excalidraw-diagram/SKILL.md).
+and the selected format skill: [`mermaid-diagrams`](../mermaid-diagrams/SKILL.md),
+[`excalidraw-lite`](../excalidraw-lite/SKILL.md), or
+[`excalidraw-full`](../excalidraw-full/SKILL.md).
 
 If the selected skill or its required capabilities are unavailable, use the
 other when it fits the destination and task. Otherwise use an appropriate

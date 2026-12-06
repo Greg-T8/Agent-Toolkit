@@ -1,5 +1,9 @@
 # Agent Toolkit bundle changelog
 
+## 1.3.44 - 2026-12-06
+
+- Replace `excalidraw-diagram` with `excalidraw-lite` for offline Pillow previews and `excalidraw-full` for native PNG and SVG export. Keep recap diagrams on `excalidraw-lite` by default.
+
 ## 1.3.43 - 2026-12-05
 
 - Add brief, standard, and comprehensive recap levels, flexible recap organization, and stronger evidence and decision traceability guidance.
