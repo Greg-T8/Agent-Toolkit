@@ -4,6 +4,7 @@
 # Author        : Greg Tate & coding agent
 # Last Modified : 2026-12-06
 # Revision History:
+#   2026-12-06 - Verify standalone and PNG imports with editable image assets
 #   2026-12-06 - Verify a supplied hosted PNG and decoded source in the editor
 #   2026-12-06 - Initial version
 # ---------------------------------------------------------------------------
@@ -69,7 +70,6 @@ esbuild.buildSync({
         else:
             subprocess.run([sys.executable, str(compiler), str(scene), "--png", str(png),
                             "--browser", str(browser_path), "--embed-scene"], check=True)
-        encoded = base64.b64encode(png.read_bytes()).decode("ascii")
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch(executable_path=str(browser_path))
             context = browser.new_context(offline=True, viewport={"width": 1000, "height": 800})
@@ -78,39 +78,66 @@ esbuild.buildSync({
             page.set_content("<div id='root' style='width:1000px;height:800px'></div>")
             page.add_script_tag(content=bundle.read_text(encoding="utf-8"))
             page.wait_for_function("window.editor && document.querySelector('.excalidraw')")
-            # Drop a PNG into the actual editor and wait for its import handler.
-            page.evaluate("""encoded => {
-              const raw = atob(encoded);
-              const bytes = Uint8Array.from(raw, character => character.charCodeAt(0));
-              const data = new DataTransfer();
-              data.items.add(new File([bytes], 'scene.png', {type: 'image/png'}));
-              document.querySelector('.excalidraw').dispatchEvent(
-                new DragEvent('drop', {dataTransfer: data, bubbles: true, clientX: 100, clientY: 100})
-              );
-            }""", encoded)
-            page.wait_for_function(
-                "count => window.editor.getSceneElements().length >= count",
-                arg=len(expected["elements"]), timeout=20000,
-            )
-            loaded = page.evaluate("window.editor.getSceneElements().map(element => ({id: element.id, type: element.type}))")
-            actual_ids = {element["id"] for element in loaded}
-            expected_ids = {element["id"] for element in expected["elements"]}
-            if actual_ids != expected_ids:
-                raise AssertionError(f"Editor imported {actual_ids}, expected {expected_ids}")
-            # Change an imported element through the editor API to verify editability.
-            first = expected["elements"][0]
-            page.evaluate("""id => {
-              const elements = window.editor.getSceneElements().map(element =>
-                element.id === id ? {...element, x: element.x + 15} : element
-              );
-              window.editor.updateScene({elements});
-            }""", first["id"])
-            page.wait_for_function(
-                "expected => window.editor.getSceneElements().find(e => e.id === expected.id).x === expected.x + 15",
-                arg={"id": first["id"], "x": first["x"]},
-            )
-            print(f"Offline Excalidraw editor imported {len(loaded)} editable scene elements")
+            verify_import(page, png, "image/png", expected)
+            page.evaluate("window.editor.resetScene()")
+            verify_import(page, scene, "application/vnd.excalidraw+json", expected)
             browser.close()
+
+
+def verify_import(page: object, path: Path, mime: str, expected: dict) -> None:
+    """Exercise the editor's file-drop path, decoded assets, and scene edits."""
+    payload = {
+        "encoded": base64.b64encode(path.read_bytes()).decode("ascii"),
+        "name": path.name,
+        "mime": mime,
+    }
+    page.evaluate("""({encoded, name, mime}) => {
+      const raw = atob(encoded);
+      const bytes = Uint8Array.from(raw, character => character.charCodeAt(0));
+      const data = new DataTransfer();
+      data.items.add(new File([bytes], name, {type: mime}));
+      document.querySelector('.excalidraw').dispatchEvent(
+        new DragEvent('drop', {dataTransfer: data, bubbles: true, clientX: 100, clientY: 100})
+      );
+    }""", payload)
+    visible = {e["id"]: e for e in expected["elements"] if not e.get("isDeleted")}
+    page.wait_for_function(
+        "count => window.editor.getSceneElements().length >= count",
+        arg=len(visible), timeout=20000,
+    )
+    loaded = {e["id"]: e for e in page.evaluate("window.editor.getSceneElements()")}
+    assert loaded.keys() == visible.keys(), f"{loaded.keys()} != {visible.keys()}"
+    # Verify the editor retained the original raster and placement of each image.
+    images = [element for element in visible.values() if element["type"] == "image"]
+    imported_files = page.evaluate("window.editor.getFiles()")
+    for image in images:
+        current = loaded[image["id"]]
+        for key in ("x", "y", "width", "height", "angle", "fileId", "frameId", "opacity"):
+            assert current[key] == image[key], f"{image['id']}: changed {key}"
+        data_url = imported_files[image["fileId"]]["dataURL"]
+        assert data_url == expected["files"][image["fileId"]]["dataURL"]
+        width, height = page.evaluate("""async (url) => {
+          const image = new Image();
+          image.src = url;
+          await image.decode();
+          return [image.naturalWidth, image.naturalHeight];
+        }""", data_url)
+        assert width > 0 and height > 0
+    # Move an image through the real editor API, or a vector in a vector-only scene.
+    edited = images[0] if images else next(iter(visible.values()))
+    page.evaluate("""id => {
+      const elements = window.editor.getSceneElements().map(element =>
+        element.id === id ? {...element, x: element.x + 15} : element
+      );
+      window.editor.updateScene({elements});
+    }""", edited["id"])
+    page.wait_for_function(
+        """expected => window.editor.getSceneElements()
+          .find(e => e.id === expected.id).x === expected.x + 15""",
+        arg={"id": edited["id"], "x": edited["x"]},
+    )
+    print(f"Offline Excalidraw editor imported {len(loaded)} editable elements "
+          f"({len(images)} images) from {path.name}")
 #endregion
 
 #region ENTRY POINT

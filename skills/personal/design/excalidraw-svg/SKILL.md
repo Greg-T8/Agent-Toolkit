@@ -1,8 +1,8 @@
 ---
 name: excalidraw-svg
-description: Create or render editable Excalidraw scenes as offline SVG and PNG using an independent, non-native renderer. Use for clean diagrams with curves, stored elbow routes, patterns, and transparency when native editor fidelity is not required.
+description: Create or render editable Excalidraw scenes as offline SVG and PNG using an independent, non-native renderer. Supports clean diagrams with curves, stored elbow routes, patterns, transparency, and inline PNG or JPEG images.
 metadata:
-  version: "1.2.0"
+  version: "1.3.0"
 ---
 
 # Render Excalidraw scenes as SVG
@@ -38,11 +38,54 @@ routes. Arrowhead values are `arrow`, `triangle`, `triangle_outline`, `bar`,
 and `dot`, or null. Axis-aligned frames clip their members; `--frame` exports
 only the selected frame at its exact bounds, ignoring export padding. Frame
 labels and outlines are approximations. Nested and rotated frames are rejected.
-Rounded elbows, images, freehand elements, and
+Rounded elbows, freehand elements, and
 nonzero roughness are unsupported. The compiler rejects those features rather
 than dropping them. It uses stored connector geometry and does not reroute or
 repair bindings. Curves, arrowheads, fill patterns, text, and corner radii are
 approximations and can differ from Excalidraw.
+
+The 1.2.0 vector, alpha, axis-aligned frame, and Word recap baseline passed
+hosted acceptance. Embedded PNG and JPEG rendering passed hosted acceptance
+in 1.3.0 on Chromium and CairoSVG. Embedded-image Word recap integration
+remains unverified.
+
+## Embedded images
+
+Use native `image` elements whose `fileId` matches a scene `files` key.
+Each referenced entry must contain a canonical Base64
+`data:image/png;base64,...` or `data:image/jpeg;base64,...` URL. When present,
+the entry's `id` and `mimeType` must agree with the key and URL. Images must
+be saved, single-frame rasters with upright pixels. Use RGB or grayscale
+JPEG or ordinary SDR PNG. Animated files, nondefault EXIF orientation,
+image cropping, flipping, and rounded image corners are unsupported.
+
+The full raster fills the stored element rectangle, as in the editor. A
+proportional rectangle preserves the intrinsic aspect ratio; a nonproportional
+rectangle scales the axes independently. Source alpha and element opacity
+combine once. Rotation uses the stored element center. Frame clipping uses
+the same rounded scene-space clip as other elements. The standalone SVG
+embeds original raster bytes without re-encoding. Color management and
+resampling can differ between viewers and backends.
+
+The compiler validates every nondeleted image, including off-frame images,
+before writing output. It ignores unreferenced assets for rendering. Images
+require an already-installed Pillow decoder with truncation checks enabled.
+Neither rasterizer follows external URLs or filesystem image references.
+Diagnostics identify the element or file reference and the reason for failure.
+
+| Resource | Maximum |
+| --- | --- |
+| UTF-8 scene input | 8 MiB |
+| Base64 payload per asset; decoded asset bytes | 5,592,408 characters; 4 MiB |
+| Intrinsic raster size | 8,192 px per edge and 16 million pixels |
+| Visible image references | 128, including repeated assets |
+| Total referenced raster size | 32 million pixels and 16 MiB of inline URLs, counting repeated references |
+| Serialized SVG | 24 MiB |
+| Encoded PNG scene metadata | 16 MiB |
+| Output PNG | 100 million pixels |
+
+Reduce asset sizes, reuse smaller assets, split the scene, or reduce the
+output scale as appropriate. Do not relax limits or switch backends silently.
 
 The standard SVG output names the selected families but does not embed font
 files. Locally accessible system fonts can supply exact families without
@@ -54,7 +97,7 @@ or that every SVG viewer will choose the same font.
 
 ## Render and inspect
 
-Use Python 3.11 or later. SVG compilation uses the Python standard library.
+Use Python 3.11 or later. Vector-only SVG compilation uses the standard library.
 Pillow, when already installed with a discoverable font file, measures text
 bounds. Otherwise the renderer uses the scene's recorded text box; font
 substitution can still cause overflow, so inspect the output. Bounds include
@@ -77,6 +120,11 @@ Keep the verified manifest beside the compiler. The compiler repeats this
 check when started. The manifest is release-integrity metadata, not a digital
 signature or independent proof of publisher identity.
 
+For hosted acceptance, record compiler byte count and SHA-256, first-attempt
+staging success, attempt count, transcription discrepancies, and total staging
+time from resource retrieval to a verified copy. Report staging time separately
+from render time. Never execute a failed staging attempt.
+
 ```shell
 # Create a vector render and a transparent PNG using installed Chromium.
 python scripts/render_scene.py diagram.excalidraw --svg diagram.svg --png diagram.png --transparent
@@ -98,7 +146,12 @@ The default background comes from the scene, or white if unspecified. Use
 requires another color. Use `--transparent` only when transparency is intended.
 
 Use `--embed-scene` with `--png` only when recipients should receive the full
-editable scene, including any scene data not visible in the image. Keep the
-separate `.excalidraw` file. Metadata compatibility must be verified by
+editable scene. Selected-frame PNGs can contain images and scene elements
+outside the visible frame, plus unreferenced assets. An SVG can expose the
+full original bytes of any image it embeds, even if the image is partially
+clipped. Visual clipping and cropping do not constitute redaction. Leave
+metadata off for Word unless the recipients should receive the editable
+source. Keep the separate
+`.excalidraw` file. Metadata compatibility must be verified by
 opening the PNG in the actual Excalidraw editor; an extractor round trip is
 not proof of editor import.

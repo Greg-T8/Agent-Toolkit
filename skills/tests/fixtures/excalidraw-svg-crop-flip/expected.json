@@ -1,0 +1,1167 @@
+{
+  "description": "Design fixtures; scene coordinates are before viewBox translation. Sample flat interiors.",
+  "encoding_note": "Original fixtures encoded with Pillow 12.3.0; use pinned bytes for replay.",
+  "inventory": {
+    "asymmetric-rgb.jpg": {
+      "sha256": "cab7b15b12c50c37ff7f52a16da79f7d0d939e732f827cefaa3f10cde521f7d9",
+      "bytes": 2076
+    },
+    "asymmetric-rgba.png": {
+      "sha256": "fd179d7b014415451eb3f2bade3605c23cc63c18d77c852d96b21587be4b2a49",
+      "bytes": 271
+    },
+    "frame-layering.excalidraw": {
+      "sha256": "7a1f394e6ee01ae7ed592d1c4d962cf2952c2aef268e594f7c396ff9aa71e571",
+      "bytes": 9401
+    },
+    "tight-bounds.excalidraw": {
+      "sha256": "4291dd8cb2f4de4b95df9804927e39bca99c62f4b1ed215ae5df6c488658ecea",
+      "bytes": 4779
+    },
+    "transform-matrix.excalidraw": {
+      "sha256": "780785e7b7006056379be8ffd7a4273e26b0951f1d80d1189605c5b64f54c0e7",
+      "bytes": 15222
+    }
+  },
+  "transform_matrix_probes": [
+    {
+      "element": "uncropped",
+      "marker": "red",
+      "source_xy": [
+        16,
+        16
+      ],
+      "scene_xy": [
+        32.0,
+        32.0
+      ],
+      "rgba_on_transparent": [
+        236,
+        30,
+        48,
+        255
+      ],
+      "channel_tolerance": 4
+    },
+    {
+      "element": "uncropped",
+      "marker": "green-half-alpha",
+      "source_xy": [
+        44,
+        16
+      ],
+      "scene_xy": [
+        60.0,
+        32.0
+      ],
+      "rgba_on_transparent": [
+        22,
+        220,
+        89,
+        128
+      ],
+      "channel_tolerance": 4
+    },
+    {
+      "element": "uncropped",
+      "marker": "blue",
+      "source_xy": [
+        16,
+        32
+      ],
+      "scene_xy": [
+        32.0,
+        48.0
+      ],
+      "rgba_on_transparent": [
+        34,
+        85,
+        238,
+        255
+      ],
+      "channel_tolerance": 4
+    },
+    {
+      "element": "uncropped",
+      "marker": "transparent",
+      "source_xy": [
+        44,
+        32
+      ],
+      "scene_xy": [
+        60.0,
+        48.0
+      ],
+      "rgba_on_transparent": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "channel_tolerance": 4
+    },
+    {
+      "element": "flip-x",
+      "marker": "red",
+      "source_xy": [
+        16,
+        16
+      ],
+      "scene_xy": [
+        214.0,
+        32.0
+      ],
+      "rgba_on_transparent": [
+        236,
+        30,
+        48,
+        255
+      ],
+      "channel_tolerance": 4
+    },
+    {
+      "element": "flip-x",
+      "marker": "green-half-alpha",
+      "source_xy": [
+        44,
+        16
+      ],
+      "scene_xy": [
+        186.0,
+        32.0
+      ],
+      "rgba_on_transparent": [
+        22,
+        220,
+        89,
+        128
+      ],
+      "channel_tolerance": 4
+    },
+    {
+      "element": "flip-x",
+      "marker": "blue",
+      "source_xy": [
+        16,
+        32
+      ],
+      "scene_xy": [
+        214.0,
+        48.0
+      ],
+      "rgba_on_transparent": [
+        34,
+        85,
+        238,
+        255
+      ],
+      "channel_tolerance": 4
+    },
+    {
+      "element": "flip-x",
+      "marker": "transparent",
+      "source_xy": [
+        44,
+        32
+      ],
+      "scene_xy": [
+        186.0,
+        48.0
+      ],
+      "rgba_on_transparent": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "channel_tolerance": 4
+    },
+    {
+      "element": "flip-y",
+      "marker": "red",
+      "source_xy": [
+        16,
+        16
+      ],
+      "scene_xy": [
+        300.0,
+        56.0
+      ],
+      "rgba_on_transparent": [
+        236,
+        30,
+        48,
+        255
+      ],
+      "channel_tolerance": 4
+    },
+    {
+      "element": "flip-y",
+      "marker": "green-half-alpha",
+      "source_xy": [
+        44,
+        16
+      ],
+      "scene_xy": [
+        328.0,
+        56.0
+      ],
+      "rgba_on_transparent": [
+        22,
+        220,
+        89,
+        128
+      ],
+      "channel_tolerance": 4
+    },
+    {
+      "element": "flip-y",
+      "marker": "blue",
+      "source_xy": [
+        16,
+        32
+      ],
+      "scene_xy": [
+        300.0,
+        40.0
+      ],
+      "rgba_on_transparent": [
+        34,
+        85,
+        238,
+        255
+      ],
+      "channel_tolerance": 4
+    },
+    {
+      "element": "flip-y",
+      "marker": "transparent",
+      "source_xy": [
+        44,
+        32
+      ],
+      "scene_xy": [
+        328.0,
+        40.0
+      ],
+      "rgba_on_transparent": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "channel_tolerance": 4
+    },
+    {
+      "element": "flip-xy",
+      "marker": "red",
+      "source_xy": [
+        16,
+        16
+      ],
+      "scene_xy": [
+        482.0,
+        56.0
+      ],
+      "rgba_on_transparent": [
+        236,
+        30,
+        48,
+        255
+      ],
+      "channel_tolerance": 4
+    },
+    {
+      "element": "flip-xy",
+      "marker": "green-half-alpha",
+      "source_xy": [
+        44,
+        16
+      ],
+      "scene_xy": [
+        454.0,
+        56.0
+      ],
+      "rgba_on_transparent": [
+        22,
+        220,
+        89,
+        128
+      ],
+      "channel_tolerance": 4
+    },
+    {
+      "element": "flip-xy",
+      "marker": "blue",
+      "source_xy": [
+        16,
+        32
+      ],
+      "scene_xy": [
+        482.0,
+        40.0
+      ],
+      "rgba_on_transparent": [
+        34,
+        85,
+        238,
+        255
+      ],
+      "channel_tolerance": 4
+    },
+    {
+      "element": "flip-xy",
+      "marker": "transparent",
+      "source_xy": [
+        44,
+        32
+      ],
+      "scene_xy": [
+        454.0,
+        40.0
+      ],
+      "rgba_on_transparent": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "channel_tolerance": 4
+    },
+    {
+      "element": "crop",
+      "marker": "red",
+      "source_xy": [
+        16,
+        16
+      ],
+      "scene_xy": [
+        24.0,
+        134.0
+      ],
+      "rgba_on_transparent": [
+        236,
+        30,
+        48,
+        255
+      ],
+      "channel_tolerance": 4
+    },
+    {
+      "element": "crop",
+      "marker": "green-half-alpha",
+      "source_xy": [
+        44,
+        16
+      ],
+      "scene_xy": [
+        52.0,
+        134.0
+      ],
+      "rgba_on_transparent": [
+        22,
+        220,
+        89,
+        128
+      ],
+      "channel_tolerance": 4
+    },
+    {
+      "element": "crop",
+      "marker": "blue",
+      "source_xy": [
+        16,
+        32
+      ],
+      "scene_xy": [
+        24.0,
+        150.0
+      ],
+      "rgba_on_transparent": [
+        34,
+        85,
+        238,
+        255
+      ],
+      "channel_tolerance": 4
+    },
+    {
+      "element": "crop",
+      "marker": "transparent",
+      "source_xy": [
+        44,
+        32
+      ],
+      "scene_xy": [
+        52.0,
+        150.0
+      ],
+      "rgba_on_transparent": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "channel_tolerance": 4
+    },
+    {
+      "element": "crop-scaled",
+      "marker": "red",
+      "source_xy": [
+        16,
+        16
+      ],
+      "scene_xy": [
+        166.0,
+        138.0
+      ],
+      "rgba_on_transparent": [
+        236,
+        30,
+        48,
+        255
+      ],
+      "channel_tolerance": 4
+    },
+    {
+      "element": "crop-scaled",
+      "marker": "green-half-alpha",
+      "source_xy": [
+        44,
+        16
+      ],
+      "scene_xy": [
+        222.0,
+        138.0
+      ],
+      "rgba_on_transparent": [
+        22,
+        220,
+        89,
+        128
+      ],
+      "channel_tolerance": 4
+    },
+    {
+      "element": "crop-scaled",
+      "marker": "blue",
+      "source_xy": [
+        16,
+        32
+      ],
+      "scene_xy": [
+        166.0,
+        162.0
+      ],
+      "rgba_on_transparent": [
+        34,
+        85,
+        238,
+        255
+      ],
+      "channel_tolerance": 4
+    },
+    {
+      "element": "crop-scaled",
+      "marker": "transparent",
+      "source_xy": [
+        44,
+        32
+      ],
+      "scene_xy": [
+        222.0,
+        162.0
+      ],
+      "rgba_on_transparent": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "channel_tolerance": 4
+    },
+    {
+      "element": "crop-flip-x",
+      "marker": "red",
+      "source_xy": [
+        16,
+        16
+      ],
+      "scene_xy": [
+        364.0,
+        142.0
+      ],
+      "rgba_on_transparent": [
+        236,
+        30,
+        48,
+        255
+      ],
+      "channel_tolerance": 4
+    },
+    {
+      "element": "crop-flip-x",
+      "marker": "green-half-alpha",
+      "source_xy": [
+        44,
+        16
+      ],
+      "scene_xy": [
+        308.0,
+        142.0
+      ],
+      "rgba_on_transparent": [
+        22,
+        220,
+        89,
+        128
+      ],
+      "channel_tolerance": 4
+    },
+    {
+      "element": "crop-flip-x",
+      "marker": "blue",
+      "source_xy": [
+        16,
+        32
+      ],
+      "scene_xy": [
+        364.0,
+        174.0
+      ],
+      "rgba_on_transparent": [
+        34,
+        85,
+        238,
+        255
+      ],
+      "channel_tolerance": 4
+    },
+    {
+      "element": "crop-flip-x",
+      "marker": "transparent",
+      "source_xy": [
+        44,
+        32
+      ],
+      "scene_xy": [
+        308.0,
+        174.0
+      ],
+      "rgba_on_transparent": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "channel_tolerance": 4
+    },
+    {
+      "element": "crop-flip-y",
+      "marker": "red",
+      "source_xy": [
+        16,
+        16
+      ],
+      "scene_xy": [
+        434.0,
+        174.0
+      ],
+      "rgba_on_transparent": [
+        236,
+        30,
+        48,
+        255
+      ],
+      "channel_tolerance": 4
+    },
+    {
+      "element": "crop-flip-y",
+      "marker": "green-half-alpha",
+      "source_xy": [
+        44,
+        16
+      ],
+      "scene_xy": [
+        490.0,
+        174.0
+      ],
+      "rgba_on_transparent": [
+        22,
+        220,
+        89,
+        128
+      ],
+      "channel_tolerance": 4
+    },
+    {
+      "element": "crop-flip-y",
+      "marker": "blue",
+      "source_xy": [
+        16,
+        32
+      ],
+      "scene_xy": [
+        434.0,
+        142.0
+      ],
+      "rgba_on_transparent": [
+        34,
+        85,
+        238,
+        255
+      ],
+      "channel_tolerance": 4
+    },
+    {
+      "element": "crop-flip-y",
+      "marker": "transparent",
+      "source_xy": [
+        44,
+        32
+      ],
+      "scene_xy": [
+        490.0,
+        142.0
+      ],
+      "rgba_on_transparent": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "channel_tolerance": 4
+    },
+    {
+      "element": "crop-flip-xy",
+      "marker": "red",
+      "source_xy": [
+        16,
+        16
+      ],
+      "scene_xy": [
+        96.0,
+        284.0
+      ],
+      "rgba_on_transparent": [
+        236,
+        30,
+        48,
+        255
+      ],
+      "channel_tolerance": 4
+    },
+    {
+      "element": "crop-flip-xy",
+      "marker": "green-half-alpha",
+      "source_xy": [
+        44,
+        16
+      ],
+      "scene_xy": [
+        40.0,
+        284.0
+      ],
+      "rgba_on_transparent": [
+        22,
+        220,
+        89,
+        128
+      ],
+      "channel_tolerance": 4
+    },
+    {
+      "element": "crop-flip-xy",
+      "marker": "blue",
+      "source_xy": [
+        16,
+        32
+      ],
+      "scene_xy": [
+        96.0,
+        252.0
+      ],
+      "rgba_on_transparent": [
+        34,
+        85,
+        238,
+        255
+      ],
+      "channel_tolerance": 4
+    },
+    {
+      "element": "crop-flip-xy",
+      "marker": "transparent",
+      "source_xy": [
+        44,
+        32
+      ],
+      "scene_xy": [
+        40.0,
+        252.0
+      ],
+      "rgba_on_transparent": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "channel_tolerance": 4
+    },
+    {
+      "element": "rotate-flip-x",
+      "marker": "red",
+      "source_xy": [
+        16,
+        16
+      ],
+      "scene_xy": [
+        214.0,
+        300.0
+      ],
+      "rgba_on_transparent": [
+        236,
+        30,
+        48,
+        255
+      ],
+      "channel_tolerance": 4
+    },
+    {
+      "element": "rotate-flip-x",
+      "marker": "green-half-alpha",
+      "source_xy": [
+        44,
+        16
+      ],
+      "scene_xy": [
+        214.0,
+        244.0
+      ],
+      "rgba_on_transparent": [
+        22,
+        220,
+        89,
+        128
+      ],
+      "channel_tolerance": 4
+    },
+    {
+      "element": "rotate-flip-x",
+      "marker": "blue",
+      "source_xy": [
+        16,
+        32
+      ],
+      "scene_xy": [
+        182.0,
+        300.0
+      ],
+      "rgba_on_transparent": [
+        34,
+        85,
+        238,
+        255
+      ],
+      "channel_tolerance": 4
+    },
+    {
+      "element": "rotate-flip-x",
+      "marker": "transparent",
+      "source_xy": [
+        44,
+        32
+      ],
+      "scene_xy": [
+        182.0,
+        244.0
+      ],
+      "rgba_on_transparent": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "channel_tolerance": 4
+    },
+    {
+      "element": "rotate-flip-y",
+      "marker": "red",
+      "source_xy": [
+        16,
+        16
+      ],
+      "scene_xy": [
+        296.287187,
+        265.856406
+      ],
+      "rgba_on_transparent": [
+        236,
+        30,
+        48,
+        255
+      ],
+      "channel_tolerance": 4
+    },
+    {
+      "element": "rotate-flip-y",
+      "marker": "green-half-alpha",
+      "source_xy": [
+        44,
+        16
+      ],
+      "scene_xy": [
+        344.78461,
+        293.856406
+      ],
+      "rgba_on_transparent": [
+        22,
+        220,
+        89,
+        128
+      ],
+      "channel_tolerance": 4
+    },
+    {
+      "element": "rotate-flip-y",
+      "marker": "blue",
+      "source_xy": [
+        16,
+        32
+      ],
+      "scene_xy": [
+        312.287187,
+        238.143594
+      ],
+      "rgba_on_transparent": [
+        34,
+        85,
+        238,
+        255
+      ],
+      "channel_tolerance": 4
+    },
+    {
+      "element": "rotate-flip-y",
+      "marker": "transparent",
+      "source_xy": [
+        44,
+        32
+      ],
+      "scene_xy": [
+        360.78461,
+        266.143594
+      ],
+      "rgba_on_transparent": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "channel_tolerance": 4
+    },
+    {
+      "element": "jpeg-rotate-flip-xy",
+      "marker": "red",
+      "source_xy": [
+        16,
+        16
+      ],
+      "scene_xy": [
+        450.0,
+        300.0
+      ],
+      "rgba_on_transparent": [
+        236,
+        30,
+        50,
+        255
+      ],
+      "channel_tolerance": 10
+    },
+    {
+      "element": "jpeg-rotate-flip-xy",
+      "marker": "green-half-alpha",
+      "source_xy": [
+        44,
+        16
+      ],
+      "scene_xy": [
+        450.0,
+        244.0
+      ],
+      "rgba_on_transparent": [
+        28,
+        133,
+        76,
+        255
+      ],
+      "channel_tolerance": 10
+    },
+    {
+      "element": "jpeg-rotate-flip-xy",
+      "marker": "blue",
+      "source_xy": [
+        16,
+        32
+      ],
+      "scene_xy": [
+        482.0,
+        300.0
+      ],
+      "rgba_on_transparent": [
+        36,
+        84,
+        230,
+        255
+      ],
+      "channel_tolerance": 10
+    },
+    {
+      "element": "jpeg-rotate-flip-xy",
+      "marker": "transparent",
+      "source_xy": [
+        44,
+        32
+      ],
+      "scene_xy": [
+        482.0,
+        244.0
+      ],
+      "rgba_on_transparent": [
+        34,
+        46,
+        62,
+        255
+      ],
+      "channel_tolerance": 10
+    },
+    {
+      "element": "fractional-edge",
+      "marker": "red",
+      "source_xy": [
+        16,
+        16
+      ],
+      "scene_xy": [
+        25.743007,
+        390.217277
+      ],
+      "rgba_on_transparent": [
+        236,
+        30,
+        48,
+        255
+      ],
+      "channel_tolerance": 4
+    },
+    {
+      "element": "fractional-edge",
+      "marker": "green-half-alpha",
+      "source_xy": [
+        44,
+        16
+      ],
+      "scene_xy": [
+        61.183566,
+        390.217277
+      ],
+      "rgba_on_transparent": [
+        22,
+        220,
+        89,
+        128
+      ],
+      "channel_tolerance": 4
+    },
+    {
+      "element": "fractional-edge",
+      "marker": "blue",
+      "source_xy": [
+        16,
+        32
+      ],
+      "scene_xy": [
+        25.743007,
+        376.730366
+      ],
+      "rgba_on_transparent": [
+        34,
+        85,
+        238,
+        255
+      ],
+      "channel_tolerance": 4
+    },
+    {
+      "element": "fractional-edge",
+      "marker": "transparent",
+      "source_xy": [
+        44,
+        32
+      ],
+      "scene_xy": [
+        61.183566,
+        376.730366
+      ],
+      "rgba_on_transparent": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "channel_tolerance": 4
+    }
+  ],
+  "tight_bounds_zero_padding": {
+    "viewBox_dimensions": [
+      98.5002990424917,
+      80.10752250232366
+    ],
+    "raster_at_1x": [
+      99,
+      81
+    ],
+    "raster_at_3x": [
+      296,
+      241
+    ]
+  },
+  "selected_frame_zero_or_nonzero_padding": {
+    "frame_id": "frame",
+    "viewBox": [
+      0,
+      0,
+      96,
+      76
+    ],
+    "raster_at_1x": [
+      96,
+      76
+    ],
+    "raster_at_3x": [
+      288,
+      228
+    ],
+    "probes_on_transparent": [
+      {
+        "xy": [
+          1,
+          1
+        ],
+        "rgba": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "purpose": "rounded frame corner removes the corner image"
+      },
+      {
+        "xy": [
+          40,
+          38
+        ],
+        "rgba": [
+          238,
+          221,
+          34,
+          255
+        ],
+        "purpose": "opaque shape above image"
+      },
+      {
+        "xy": [
+          75,
+          60
+        ],
+        "rgba": [
+          32,
+          48,
+          96,
+          255
+        ],
+        "purpose": "lower shape visible outside crop and nonmember"
+      },
+      {
+        "xy": [
+          94,
+          65
+        ],
+        "rgba": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "purpose": "overlapping nonmember excluded"
+      }
+    ],
+    "rotated_member_source_probes": [
+      {
+        "source_xy": [
+          16,
+          16
+        ],
+        "scene_xy": [
+          71.712813,
+          20.143594
+        ],
+        "source_rgba": [
+          236,
+          30,
+          48,
+          255
+        ]
+      },
+      {
+        "source_xy": [
+          44,
+          16
+        ],
+        "scene_xy": [
+          23.21539,
+          -7.856406
+        ],
+        "source_rgba": [
+          22,
+          220,
+          89,
+          128
+        ]
+      },
+      {
+        "source_xy": [
+          16,
+          32
+        ],
+        "scene_xy": [
+          55.712813,
+          47.856406
+        ],
+        "source_rgba": [
+          34,
+          85,
+          238,
+          255
+        ]
+      },
+      {
+        "source_xy": [
+          44,
+          32
+        ],
+        "scene_xy": [
+          7.21539,
+          19.856406
+        ],
+        "source_rgba": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  }
+}

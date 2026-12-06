@@ -1,0 +1,28 @@
+{
+  "attempts": [
+    {
+      "attempt": 1,
+      "bytes": 42894,
+      "sha256": "8b56e8cc1c2d9bb24ebb76a4cfd716ba50777182b711b803988c25bdb93c00d1",
+      "LF": 848,
+      "CRLF": 0,
+      "expected": {
+        "file": "render_scene.py",
+        "bytes": 42894,
+        "sha256": "e3e95d37725333fbe29ececc349042c47bb22afe10c4b7d1487534d28de93dc9"
+      },
+      "resource_source": "skills://plugins/agent-toolkit/excalidraw-svg/scripts/render_scene.py",
+      "method": "exact text staging in three contiguous chunks; manifest restored to resource CRLF",
+      "match": false
+    },
+    {
+      "attempt": 2,
+      "bytes": 42894,
+      "sha256": "e3e95d37725333fbe29ececc349042c47bb22afe10c4b7d1487534d28de93dc9",
+      "LF": 848,
+      "CRLF": 0,
+      "correction": "Matched 20-line block fingerprints against freshly retrieved installed resource. Corrected line-break placement in canvas rectangle attributes, lines 326-327; no semantic change or newline encoding change.",
+      "match": true
+    }
+  ]
+}

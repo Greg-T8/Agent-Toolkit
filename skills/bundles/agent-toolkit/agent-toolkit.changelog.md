@@ -1,11 +1,27 @@
 # Agent Toolkit bundle changelog
 
+## 1.3.57 - 2026-12-06
+
+- Render inline PNG and JPEG image elements in Excalidraw SVG 1.3.0,
+  including rotation, opacity, and selected-frame clipping.
+- Validate raster formats and resource budgets before rendering. Preserve
+  original image bytes in SVG and full editable scene metadata in opt-in PNGs.
+- Clip raster interpolation to the stored image rectangle in both backends.
+- Hosted embedded-image rendering passed: 48 renders, 64 expected rejections,
+  384 pixel measurements, and 18 byte-exact metadata round trips. The separate
+  embedded-image Word recap remains pending. See the
+  [hosted acceptance record](../../../docs/excalidraw-svg/acceptance-record.md).
+
+## 1.3.56 - 2026-12-06
+
+- Local image-support preview, superseded before hosted acceptance.
+
 ## 1.3.55 - 2026-12-06
 
 - Add axis-aligned frame clipping and selected-frame export to Excalidraw SVG.
 - Hosted verification: automatic recap renderer selection, basic framed rendering,
-  and Word integration passed. The full alpha and frame clipping suites remain
-  pending. See the [hosted acceptance record](../../../deliverables/excalidraw-svg-acceptance-record.md).
+  and Word integration passed. The full alpha and frame clipping suites also
+  passed. See the [earlier hosted baseline](../../../docs/excalidraw-svg/acceptance-record.md#earlier-accepted-baseline).
 
 ## 1.3.54 - 2026-12-06
 
@@ -336,7 +352,6 @@ The following histories retain the original release notes and version numbers.
 
 - Rebuilt the bundle. No changes to selected skill files, licenses, icon, or selection were detected compared with the local 0.2.0 archive.
 
-
 # Coding-guidelines bundle changelog
 
 ## 0.1.5 - 2026-11-25
@@ -361,7 +376,6 @@ The following histories retain the original release notes and version numbers.
 - Reorganized PowerShell guidance into separate modes for interactive commands, new scripts, and edits to existing scripts.
 - Clarified that requested functional changes are allowed in edit mode, while comment-only and formatting-only work preserves behavior.
 
-
 # Implementation-planning bundle changelog
 
 ## 0.1.0 - 2026-11-25
@@ -369,4 +383,3 @@ The following histories retain the original release notes and version numbers.
 - Added the implementation-planning skill with Word plans and native Google Sheets task trackers as the default paired deliverables.
 - Derived planning patterns from the M365 Knowledge Automation, Hermes, and ALZ runner migration examples in Google Drive.
 - Added stable cross-references, phased acceptance gates, evidence-based status, and coordinated revision guidance.
-

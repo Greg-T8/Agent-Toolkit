@@ -4,6 +4,7 @@
 # Author        : Greg Tate & coding agent
 # Last Modified : 2026-12-06
 # Revision History:
+#   2026-12-06 - Verify the restricted CairoSVG resource callback
 #   2026-12-06 - Check opaque and translucent background resolution
 #   2026-12-06 - Cover font selection, geometry, backgrounds, and release integrity
 #   2026-12-06 - Initial version
@@ -179,16 +180,19 @@ class RendererTests(unittest.TestCase):
     def test_cairo_paints_only_generated_background_on_surface(self) -> None:
         """Avoid double compositing while retaining ordinary scene rectangles."""
         library = unittest.mock.Mock(__version__="test")
-        library.svg2png.return_value = b"png"
+        surface = unittest.mock.Mock()
+        surface.PNGSurface.convert.return_value = b"png"
         args = argparse.Namespace(backend="cairosvg")
         markup = (b'<svg xmlns="http://www.w3.org/2000/svg">'
                   b'<rect data-excalidraw-svg-canvas="true" fill="#112233"/>'
                   b'<rect id="scene-rectangle" fill="red"/></svg>')
-        with patch.dict(sys.modules, {"cairosvg": library}):
+        with patch.dict(sys.modules, {"cairosvg": library, "cairosvg.surface": surface}):
             for color in ("#112233", None, "#11223380"):
                 with self.subTest(color=color):
                     renderer.rasterize(markup, 20, 10, args, color)
-                    options = library.svg2png.call_args.kwargs
+                    options = surface.PNGSurface.convert.call_args.kwargs
+                    with self.assertRaisesRegex(ValueError, "unapproved resource"):
+                        options["url_fetcher"]("https://example.invalid/asset.png", "image/*")
                     if color == "#112233":
                         self.assertEqual(options["background_color"], color)
                     elif color is None:

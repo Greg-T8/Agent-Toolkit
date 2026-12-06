@@ -1,0 +1,222 @@
+{
+  "alpha-chromium-1x-white-p24": {
+    "status": "passed",
+    "method": "visual review via labeled inspection contact sheet",
+    "note": "Expected feature visibility and clipping; diagnostic fills may reduce text contrast."
+  },
+  "alpha-chromium-1x-custom-p24": {
+    "status": "passed",
+    "method": "visual review via labeled inspection contact sheet",
+    "note": "Expected feature visibility and clipping; diagnostic fills may reduce text contrast."
+  },
+  "alpha-chromium-1x-transparent-p24": {
+    "status": "passed",
+    "method": "visual review via labeled inspection contact sheet",
+    "note": "Expected feature visibility and clipping; diagnostic fills may reduce text contrast."
+  },
+  "alpha-chromium-1x-translucent-p24": {
+    "status": "passed",
+    "method": "visual review via labeled inspection contact sheet",
+    "note": "Expected feature visibility and clipping; diagnostic fills may reduce text contrast."
+  },
+  "alpha-chromium-3x-white-p24": {
+    "status": "passed",
+    "method": "visual review via labeled inspection contact sheet",
+    "note": "Expected feature visibility and clipping; diagnostic fills may reduce text contrast."
+  },
+  "alpha-chromium-3x-custom-p24": {
+    "status": "passed",
+    "method": "visual review via labeled inspection contact sheet",
+    "note": "Expected feature visibility and clipping; diagnostic fills may reduce text contrast."
+  },
+  "alpha-chromium-3x-transparent-p24": {
+    "status": "passed",
+    "method": "visual review via labeled inspection contact sheet",
+    "note": "Expected feature visibility and clipping; diagnostic fills may reduce text contrast."
+  },
+  "alpha-chromium-3x-translucent-p24": {
+    "status": "passed",
+    "method": "visual review via labeled inspection contact sheet",
+    "note": "Expected feature visibility and clipping; diagnostic fills may reduce text contrast."
+  },
+  "alpha-extra-chromium-1x-short-bg-p24": {
+    "status": "passed",
+    "method": "visual review via labeled inspection contact sheet",
+    "note": "Expected feature visibility and clipping; diagnostic fills may reduce text contrast."
+  },
+  "alpha-padding-chromium-1x-transparent-p0": {
+    "status": "passed",
+    "method": "visual review via labeled inspection contact sheet",
+    "note": "Expected feature visibility and clipping; diagnostic fills may reduce text contrast."
+  },
+  "frames-whole-chromium-1x-transparent-p24": {
+    "status": "passed",
+    "method": "visual review via labeled inspection contact sheet",
+    "note": "Expected feature visibility and clipping; diagnostic fills may reduce text contrast."
+  },
+  "frames-selected-chromium-1x-white-f1-p0": {
+    "status": "passed",
+    "method": "visual review via labeled inspection contact sheet",
+    "note": "Expected feature visibility and clipping; diagnostic fills may reduce text contrast."
+  },
+  "frames-selected-chromium-1x-transparent-f1-p0": {
+    "status": "passed",
+    "method": "visual review via labeled inspection contact sheet",
+    "note": "Expected feature visibility and clipping; diagnostic fills may reduce text contrast."
+  },
+  "frames-selected-chromium-1x-translucent-f1-p0": {
+    "status": "passed",
+    "method": "visual review via labeled inspection contact sheet",
+    "note": "Expected feature visibility and clipping; diagnostic fills may reduce text contrast."
+  },
+  "frames-selected-chromium-1x-transparent-f2-p0": {
+    "status": "passed",
+    "method": "visual review via labeled inspection contact sheet",
+    "note": "Expected feature visibility and clipping; diagnostic fills may reduce text contrast."
+  },
+  "frames-selected-chromium-1x-transparent-f3-p0": {
+    "status": "passed",
+    "method": "visual review via labeled inspection contact sheet",
+    "note": "Expected feature visibility and clipping; diagnostic fills may reduce text contrast."
+  },
+  "frames-whole-chromium-3x-transparent-p24": {
+    "status": "passed",
+    "method": "visual review via labeled inspection contact sheet",
+    "note": "Expected feature visibility and clipping; diagnostic fills may reduce text contrast."
+  },
+  "frames-selected-chromium-3x-white-f1-p37": {
+    "status": "passed",
+    "method": "visual review via labeled inspection contact sheet",
+    "note": "Expected feature visibility and clipping; diagnostic fills may reduce text contrast."
+  },
+  "frames-selected-chromium-3x-transparent-f1-p37": {
+    "status": "passed",
+    "method": "visual review via labeled inspection contact sheet",
+    "note": "Expected feature visibility and clipping; diagnostic fills may reduce text contrast."
+  },
+  "frames-selected-chromium-3x-translucent-f1-p37": {
+    "status": "passed",
+    "method": "visual review via labeled inspection contact sheet",
+    "note": "Expected feature visibility and clipping; diagnostic fills may reduce text contrast."
+  },
+  "frames-selected-chromium-3x-transparent-f2-p37": {
+    "status": "passed",
+    "method": "visual review via labeled inspection contact sheet",
+    "note": "Expected feature visibility and clipping; diagnostic fills may reduce text contrast."
+  },
+  "frames-selected-chromium-3x-transparent-f3-p37": {
+    "status": "passed",
+    "method": "visual review via labeled inspection contact sheet",
+    "note": "Expected feature visibility and clipping; diagnostic fills may reduce text contrast."
+  },
+  "alpha-cairosvg-1x-white-p24": {
+    "status": "passed",
+    "method": "visual review via labeled inspection contact sheet",
+    "note": "Expected feature visibility and clipping; diagnostic fills may reduce text contrast."
+  },
+  "alpha-cairosvg-1x-custom-p24": {
+    "status": "passed",
+    "method": "visual review via labeled inspection contact sheet",
+    "note": "Expected feature visibility and clipping; diagnostic fills may reduce text contrast."
+  },
+  "alpha-cairosvg-1x-transparent-p24": {
+    "status": "passed",
+    "method": "visual review via labeled inspection contact sheet",
+    "note": "Expected feature visibility and clipping; diagnostic fills may reduce text contrast."
+  },
+  "alpha-cairosvg-1x-translucent-p24": {
+    "status": "passed",
+    "method": "visual review via labeled inspection contact sheet",
+    "note": "Expected feature visibility and clipping; diagnostic fills may reduce text contrast."
+  },
+  "alpha-cairosvg-3x-white-p24": {
+    "status": "passed",
+    "method": "visual review via labeled inspection contact sheet",
+    "note": "Expected feature visibility and clipping; diagnostic fills may reduce text contrast."
+  },
+  "alpha-cairosvg-3x-custom-p24": {
+    "status": "passed",
+    "method": "visual review via labeled inspection contact sheet",
+    "note": "Expected feature visibility and clipping; diagnostic fills may reduce text contrast."
+  },
+  "alpha-cairosvg-3x-transparent-p24": {
+    "status": "passed",
+    "method": "visual review via labeled inspection contact sheet",
+    "note": "Expected feature visibility and clipping; diagnostic fills may reduce text contrast."
+  },
+  "alpha-cairosvg-3x-translucent-p24": {
+    "status": "passed",
+    "method": "visual review via labeled inspection contact sheet",
+    "note": "Expected feature visibility and clipping; diagnostic fills may reduce text contrast."
+  },
+  "alpha-extra-cairosvg-1x-short-bg-p24": {
+    "status": "passed",
+    "method": "visual review via labeled inspection contact sheet",
+    "note": "Expected feature visibility and clipping; diagnostic fills may reduce text contrast."
+  },
+  "alpha-padding-cairosvg-1x-transparent-p0": {
+    "status": "passed",
+    "method": "visual review via labeled inspection contact sheet",
+    "note": "Expected feature visibility and clipping; diagnostic fills may reduce text contrast."
+  },
+  "frames-whole-cairosvg-1x-transparent-p24": {
+    "status": "passed",
+    "method": "visual review via labeled inspection contact sheet",
+    "note": "Expected feature visibility and clipping; diagnostic fills may reduce text contrast."
+  },
+  "frames-selected-cairosvg-1x-white-f1-p0": {
+    "status": "passed",
+    "method": "visual review via labeled inspection contact sheet",
+    "note": "Expected feature visibility and clipping; diagnostic fills may reduce text contrast."
+  },
+  "frames-selected-cairosvg-1x-transparent-f1-p0": {
+    "status": "passed",
+    "method": "visual review via labeled inspection contact sheet",
+    "note": "Expected feature visibility and clipping; diagnostic fills may reduce text contrast."
+  },
+  "frames-selected-cairosvg-1x-translucent-f1-p0": {
+    "status": "passed",
+    "method": "visual review via labeled inspection contact sheet",
+    "note": "Expected feature visibility and clipping; diagnostic fills may reduce text contrast."
+  },
+  "frames-selected-cairosvg-1x-transparent-f2-p0": {
+    "status": "passed",
+    "method": "visual review via labeled inspection contact sheet",
+    "note": "Expected feature visibility and clipping; diagnostic fills may reduce text contrast."
+  },
+  "frames-selected-cairosvg-1x-transparent-f3-p0": {
+    "status": "passed",
+    "method": "visual review via labeled inspection contact sheet",
+    "note": "Expected feature visibility and clipping; diagnostic fills may reduce text contrast."
+  },
+  "frames-whole-cairosvg-3x-transparent-p24": {
+    "status": "passed",
+    "method": "visual review via labeled inspection contact sheet",
+    "note": "Expected feature visibility and clipping; diagnostic fills may reduce text contrast."
+  },
+  "frames-selected-cairosvg-3x-white-f1-p37": {
+    "status": "passed",
+    "method": "visual review via labeled inspection contact sheet",
+    "note": "Expected feature visibility and clipping; diagnostic fills may reduce text contrast."
+  },
+  "frames-selected-cairosvg-3x-transparent-f1-p37": {
+    "status": "passed",
+    "method": "visual review via labeled inspection contact sheet",
+    "note": "Expected feature visibility and clipping; diagnostic fills may reduce text contrast."
+  },
+  "frames-selected-cairosvg-3x-translucent-f1-p37": {
+    "status": "passed",
+    "method": "visual review via labeled inspection contact sheet",
+    "note": "Expected feature visibility and clipping; diagnostic fills may reduce text contrast."
+  },
+  "frames-selected-cairosvg-3x-transparent-f2-p37": {
+    "status": "passed",
+    "method": "visual review via labeled inspection contact sheet",
+    "note": "Expected feature visibility and clipping; diagnostic fills may reduce text contrast."
+  },
+  "frames-selected-cairosvg-3x-transparent-f3-p37": {
+    "status": "passed",
+    "method": "visual review via labeled inspection contact sheet",
+    "note": "Expected feature visibility and clipping; diagnostic fills may reduce text contrast."
+  }
+}

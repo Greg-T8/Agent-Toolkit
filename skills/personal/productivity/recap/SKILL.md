@@ -114,15 +114,17 @@ export guidance.
 - **Use `excalidraw-svg` with Chromium by default for new technical diagrams
   in ChatGPT recaps.** It provides non-native SVG and PNG
   approximations with curves, stored elbow routes, arrowheads, patterned fills,
-  dashed strokes, rotation, opacity, and supported frame clipping. Check its limitations and report the
-  selected rasterization backend and font results.
+  dashed strokes, rotation, opacity, supported frame clipping, and validated
+  inline PNG or JPEG images. Use original source assets for recap diagrams.
+  Check the renderer's limitations and report the backend and font results.
   For Word diagrams, use `--background '#ffffff'` unless the requested palette
   or destination calls for another background. Use `--transparent` only when
-  transparency is intended.
+  transparency is intended. Leave `--embed-scene` off unless the recipients
+  should receive the complete editable source, including off-frame assets.
 - **Use `excalidraw-full` when native rendering adds value.** Use it for
   editor fidelity or an explicit native export request. Choose it when a
-  feature improves the figure: embedded images, unsupported frame geometry, or native
-  typography. Use it for rotation, partial opacity, patterned fills, or
+  figure requires unsupported image operations, unsupported frame geometry,
+  or native typography. Use it for rotation, partial opacity, patterned fills, or
   freehand strokes when the source warrants them. It also supports native
   export options such as SVG, transparent backgrounds, dark mode, and
   embedded scene data. Run Full's native PNG preflight before relying on the

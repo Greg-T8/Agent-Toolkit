@@ -4,6 +4,7 @@
 # Author        : Greg Tate & coding agent
 # Last Modified : 2026-12-06
 # Revision History:
+#   2026-12-06 - Render and validate inline PNG and JPEG image assets
 #   2026-12-06 - Render and export clipped Excalidraw frames
 #   2026-12-06 - Preserve translucent colors across SVG and CairoSVG
 #   2026-12-06 - Fill opaque CairoSVG raster edges with the scene background
@@ -14,14 +15,17 @@
 
 #region IMPORTS
 import argparse
+import base64
 import hashlib
 import importlib.util
 import importlib.metadata
+import io
 import json
 import math
 import os
 from pathlib import Path
 import re
+from reprlib import repr as short_repr
 import shutil
 import struct
 import subprocess
@@ -31,17 +35,33 @@ import zlib
 #endregion
 
 #region CONSTANTS
-SVG = "http://www.w3.org/2000/svg"
-PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
-FONT_NAMES = {3: "Cascadia Code", 6: "Nunito"}
-FONT_FALLBACKS = {
+SVG                   = "http://www.w3.org/2000/svg"
+XLINK                 = "http://www.w3.org/1999/xlink"
+PNG_SIGNATURE         = b"\x89PNG\r\n\x1a\n"
+IMAGE_FORMATS         = {"image/png": "PNG", "image/jpeg": "JPEG"}
+MIB                   = 1024 * 1024
+MAX_SCENE_BYTES       = 8 * MIB
+MAX_IMAGE_BYTES       = 4 * MIB
+MAX_BASE64_BYTES      = 4 * ((MAX_IMAGE_BYTES + 2) // 3)
+MAX_IMAGE_EDGE        = 8192
+MAX_IMAGE_PIXELS      = 16_000_000
+MAX_REFERENCED_PIXELS = 32_000_000
+MAX_IMAGE_REFERENCES  = 128
+MAX_INLINE_BYTES      = 16 * MIB
+MAX_SVG_BYTES         = 24 * MIB
+MAX_METADATA_BYTES    = 16 * MIB
+FONT_NAMES            = {3: "Cascadia Code", 6: "Nunito"}
+FONT_FALLBACKS        = {
     3: ("Cascadia Code", "Noto Sans Mono", "DejaVu Sans Mono",
         "Liberation Mono", "Consolas", "monospace"),
     6: ("Nunito", "Noto Sans", "Arial", "DejaVu Sans",
         "Liberation Sans", "sans-serif"),
 }
 ARROWHEADS = {None, "arrow", "triangle", "triangle_outline", "bar", "dot"}
-ELEMENT_TYPES = {"rectangle", "ellipse", "diamond", "line", "arrow", "text", "frame"}
+ELEMENT_TYPES = {
+    "rectangle", "ellipse", "diamond", "line", "arrow", "text", "frame", "image",
+}
+IMAGE_PROPERTIES = {"fileId", "status", "scale", "crop"}
 SCENE_PROPERTIES = {
     "id", "type", "x", "y", "width", "height", "angle", "strokeColor",
     "backgroundColor", "fillStyle", "strokeWidth", "strokeStyle", "roughness",
@@ -58,6 +78,7 @@ COLOR = re.compile(
     r"[0-9a-fA-F]{8})|[a-zA-Z]+)$"
 )
 xml.register_namespace("", SVG)
+xml.register_namespace("xlink", XLINK)
 #endregion
 
 #region MAIN WORKFLOW
@@ -105,15 +126,24 @@ def run(args: argparse.Namespace) -> None:
     destinations = [path.resolve() for path in (args.svg, args.png) if path]
     if args.scene.resolve() in destinations or len(set(destinations)) != len(destinations):
         raise ValueError("Source, SVG, and PNG paths must be distinct")
-    source = args.scene.read_bytes()
-    data = json.loads(source.decode("utf-8"))
-    fonts = get_font_choices(data)
+    # Limit the read itself, before JSON or Base64 can allocate more memory.
+    with args.scene.open("rb") as stream:
+        source = stream.read(MAX_SCENE_BYTES + 1)
+    if len(source) > MAX_SCENE_BYTES:
+        raise ValueError("Scene exceeds 8 MiB; reduce embedded asset sizes")
+    data = json.loads(source.decode("utf-8"), object_pairs_hook=unique_keys)
+    assets = resolve_image_assets(data)
     background = resolve_background(data, args.transparent, args.background)
+    fonts = get_font_choices(data)
     markup, width, height = compile_scene(
-        data, args.padding, args.transparent, fonts, args.background, args.frame
+        data, args.padding, args.transparent, fonts, args.background, args.frame,
+        assets=assets,
     )
     print("Renderer: Excalidraw SVG (non-native approximation)")
     print("Limitations: smooth shapes and approximate curves, corners, and text metrics")
+    for file_id, (_, _, size, digest) in assets.items():
+        print(f"Image asset {short_repr(file_id)}: {size[0]} x {size[1]}, SHA-256 {digest}")
+    metadata = scene_chunk(source) if args.embed_scene else b""
     for family, choice in fonts.items():
         print(choice["diagnostic"])
     if fonts and (not importlib.util.find_spec("PIL") or
@@ -129,14 +159,17 @@ def run(args: argparse.Namespace) -> None:
         pixel_height = math.ceil(height * args.scale)
         if pixel_width * pixel_height > 100_000_000:
             raise ValueError("PNG exceeds 100 million pixels; reduce --scale")
-        image, version = rasterize(markup, pixel_width, pixel_height, args, background)
-        if args.embed_scene:
-            image = embed_scene(image, source)
+        image_data = {url: raw for url, raw, _, _ in assets.values()}
+        image, version = rasterize(
+            markup, pixel_width, pixel_height, args, background, image_data,
+        )
+        if metadata:
+            image = insert_scene_chunk(image, metadata)
         args.png.write_bytes(image)
         print(f"PNG backend: {args.backend} ({version})")
         print(f"Non-native PNG: {args.png} ({pixel_width} x {pixel_height})")
         if args.embed_scene:
-            print("Editable scene metadata embedded; editor import must be verified")
+            print("Full editable scene embedded, including off-frame elements and assets")
 #endregion
 
 #region VALIDATION
@@ -164,11 +197,16 @@ def validate_element(element: dict) -> None:
     """Reject unsupported visible semantics before emitting any output."""
     label = f"element {element.get('id', '<no id>')}"
     kind = element.get("type")
-    unknown = set(element) - SCENE_PROPERTIES
+    allowed = SCENE_PROPERTIES | IMAGE_PROPERTIES if kind == "image" else SCENE_PROPERTIES
+    unknown = set(element) - allowed
     if unknown:
         raise ValueError(f"{label}: unsupported properties {', '.join(sorted(unknown))}")
     if kind not in ELEMENT_TYPES:
         raise ValueError(f"{label}: unsupported type {kind!r}; use Full")
+    if kind == "image":
+        # Image appearance comes from the asset, not the shape style fields.
+        validate_image_element(element, label)
+        return
     if kind == "frame" and element.get("frameId") is not None:
         raise ValueError(f"{label}: nested frames are unsupported; use Full")
     if kind == "frame" and element.get("angle", 0) != 0:
@@ -239,6 +277,170 @@ def number(value: object, label: str) -> float:
     if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
         raise ValueError(f"{label}: expected a finite number")
     return float(value)
+
+
+def unique_keys(pairs: list[tuple]) -> dict:
+    """Reject ambiguous JSON objects, including duplicate file IDs."""
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"Duplicate JSON key {key[:80]!r}")
+        result[key] = value
+    return result
+
+
+def validate_image_element(element: dict, label: str) -> None:
+    """Accept native placement, but not crops, flips, or pending images."""
+    for key in ("x", "y", "width", "height", "angle", "opacity"):
+        default = {"angle": 0, "opacity": 100}.get(key)
+        number(element.get(key, default), f"{label}: image {key}")
+    if element["width"] <= 0 or element["height"] <= 0:
+        raise ValueError(f"{label}: image needs positive width and height")
+    if not 0 <= element.get("opacity", 100) <= 100:
+        raise ValueError(f"{label}: invalid image opacity")
+    scale = element.get("scale", [1, 1])
+    if (not isinstance(scale, list) or len(scale) != 2 or
+            any(number(axis, f"{label}: image scale") != 1 for axis in scale)):
+        raise ValueError(f"{label}: image flipping or non-identity scale is unsupported; use Full")
+    if element.get("crop") is not None or element.get("roundness"):
+        raise ValueError(f"{label}: image cropping or rounded image corners are unsupported; use Full")
+    if element.get("status", "saved") != "saved":
+        raise ValueError(f"{label}: image status is not saved; save the source asset in Excalidraw")
+
+
+def resolve_image_assets(data: dict) -> dict:
+    """Validate visible references once per asset, including off-frame images."""
+    elements = data.get("elements") if isinstance(data, dict) else None
+    if not isinstance(elements, list):
+        return {}
+    images = [
+        e for e in elements
+        if isinstance(e, dict) and e.get("type") == "image" and not e.get("isDeleted")
+    ]
+    if not images:
+        return {}
+    if len(images) > MAX_IMAGE_REFERENCES:
+        raise ValueError("Scene exceeds 128 visible image references; split the scene")
+    files = data.get("files", {})
+    if not isinstance(files, dict):
+        raise ValueError("Scene files must be an object keyed by image fileId")
+    # Count repeats because raster backends can independently decode every placement.
+    assets = {}
+    pixels, inline_bytes = 0, 0
+    for element in images:
+        file_id = element.get("fileId")
+        label = f"element {short_repr(element.get('id'))}, fileId {short_repr(file_id)}"
+        if not isinstance(file_id, str) or not file_id or file_id not in files:
+            raise ValueError(f"{label}: missing image reference in scene files")
+        if file_id not in assets:
+            assets[file_id] = decode_image(files[file_id], file_id, label)
+        url, _, (width, height), _ = assets[file_id]
+        pixels += width * height
+        inline_bytes += len(url)
+        if pixels > MAX_REFERENCED_PIXELS:
+            raise ValueError(f"{label}: image references exceed 32 million decoded pixels")
+        if inline_bytes > MAX_INLINE_BYTES:
+            raise ValueError(f"{label}: image references exceed 16 MiB of inline URLs")
+    return assets
+
+
+def decode_image(entry: object, file_id: str, label: str) -> tuple:
+    """Validate and fully decode a bounded raster without rewriting its bytes."""
+    if not isinstance(entry, dict) or entry.get("id", file_id) != file_id:
+        raise ValueError(f"{label}: file entry must be an object with a matching id")
+    url = entry.get("dataURL")
+    if not isinstance(url, str) or not url.startswith("data:"):
+        raise ValueError(f"{label}: supply an inline data URL; URL and file paths are not allowed")
+    header, separator, payload = url.partition(",")
+    mime, _, encoding = header[5:].partition(";")
+    if not separator or encoding != "base64" or not payload:
+        raise ValueError(f"{label}: expected data:image/png;base64,... or data:image/jpeg;base64,...")
+    if mime not in IMAGE_FORMATS:
+        raise ValueError(f"{label}: unsupported image MIME type; use PNG or JPEG")
+    if entry.get("mimeType", mime) != mime:
+        raise ValueError(f"{label}: declared MIME type does not match the data URL")
+    if len(payload) > MAX_BASE64_BYTES:
+        raise ValueError(f"{label}: Base64 payload exceeds the 4 MiB decoded asset budget")
+    try:
+        raw = base64.b64decode(payload, validate=True)
+    except (ValueError, TypeError) as error:
+        raise ValueError(f"{label}: invalid Base64 in image data URL") from error
+    if len(raw) > MAX_IMAGE_BYTES:
+        raise ValueError(f"{label}: decoded asset exceeds 4 MiB")
+    if base64.b64encode(raw).decode("ascii") != payload:
+        raise ValueError(f"{label}: image data URL must use canonical Base64")
+    signature = PNG_SIGNATURE if mime == "image/png" else b"\xff\xd8\xff"
+    if not raw.startswith(signature):
+        raise ValueError(f"{label}: MIME type does not match the decoded image signature")
+    size = validate_image_content(raw, IMAGE_FORMATS[mime], label)
+    return url, raw, size, hashlib.sha256(raw).hexdigest()
+
+
+def validate_image_content(raw: bytes, image_format: str, label: str) -> tuple[int, int]:
+    """Require a complete, static Pillow decode after checking intrinsic size."""
+    try:
+        from PIL import Image, ImageFile
+    except ImportError as error:
+        raise ValueError(f"{label}: embedded images require already-installed Pillow") from error
+    if ImageFile.LOAD_TRUNCATED_IMAGES:
+        raise ValueError(f"{label}: Pillow must be configured to reject truncated images")
+    # Missing end markers can otherwise be tolerated by a decoder.
+    if image_format == "PNG":
+        validate_png_chunks(raw, label)
+    elif not raw.endswith(b"\xff\xd9"):
+        raise ValueError(f"{label}: truncated image or unexpected data after its end marker")
+    try:
+        with Image.open(io.BytesIO(raw), formats=(image_format,)) as image:
+            width, height = image.size
+            validate_image_size(width, height, label)
+            if image.get_format_mimetype() != "image/" + image_format.lower():
+                raise ValueError(f"{label}: image must be a static {image_format}")
+            if getattr(image, "n_frames", 1) != 1:
+                raise ValueError(f"{label}: animated or multi-frame images are unsupported")
+            if image_format == "PNG" and image.mode not in {"1", "L", "LA", "P", "RGB", "RGBA"}:
+                raise ValueError(f"{label}: unsupported PNG mode; use an 8-bit PNG")
+            if image_format == "JPEG" and image.mode not in {"L", "RGB"}:
+                raise ValueError(f"{label}: unsupported JPEG mode; use grayscale or RGB")
+            image.load()
+            if image.getexif().get(274, 1) != 1:
+                raise ValueError(f"{label}: EXIF orientation is unsupported; supply upright pixels")
+    except Image.DecompressionBombError as error:
+        raise ValueError(f"{label}: excessive decoded image dimensions") from error
+    except (OSError, SyntaxError, EOFError, struct.error) as error:
+        raise ValueError(f"{label}: corrupted or truncated {image_format} image data") from error
+    return width, height
+
+
+def validate_image_size(width: int, height: int, label: str) -> None:
+    """Reject invalid dimensions or excessive pixel counts before decoding."""
+    if not (0 < width <= MAX_IMAGE_EDGE and 0 < height <= MAX_IMAGE_EDGE
+            and width * height <= MAX_IMAGE_PIXELS):
+        raise ValueError(
+            f"{label}: invalid or excessive image dimensions {width} x {height}; "
+            "use at most 8192 pixels per edge and 16 million pixels"
+        )
+
+
+def validate_png_chunks(raw: bytes, label: str) -> None:
+    """Check chunk boundaries and CRCs through the only allowed IEND."""
+    if len(raw) < 33 or raw[8:16] != b"\x00\x00\x00\x0dIHDR":
+        raise ValueError(f"{label}: invalid or truncated PNG header")
+    validate_image_size(*struct.unpack_from(">II", raw, 16), label)
+    view = memoryview(raw)
+    offset = 8
+    while offset + 12 <= len(raw):
+        length, kind = struct.unpack_from(">I4s", raw, offset)
+        end = offset + 8 + length
+        if end + 4 > len(raw):
+            break
+        if zlib.crc32(view[offset + 4:end]) != struct.unpack_from(">I", raw, end)[0]:
+            raise ValueError(f"{label}: corrupted or truncated PNG chunk (CRC mismatch)")
+        if kind == b"IEND" and length == 0 and end + 4 == len(raw):
+            return
+        if kind == b"IEND":
+            break
+        offset = end + 4
+    raise ValueError(f"{label}: truncated PNG or unexpected data after IEND")
 #endregion
 
 #region SVG COMPILER
@@ -257,6 +459,7 @@ def resolve_background(data: dict, transparent: bool, override: str | None) -> s
 def compile_scene(
     data: dict, padding: float, transparent: bool, fonts: dict | None = None,
     background_override: str | None = None, frame_id: str | None = None,
+    *, assets: dict | None = None,
 ) -> tuple[bytes, float, float]:
     """Create SVG markup with conservative bounds and no external resources."""
     if not isinstance(data, dict) or data.get("type") != "excalidraw":
@@ -270,6 +473,7 @@ def compile_scene(
         raise ValueError("Scene has no visible elements")
     for element in elements:
         validate_element(element)
+    assets = resolve_image_assets(data) if assets is None else assets
     # Resolve frame membership before measuring or emitting any content.
     frames = {element.get("id"): element for element in elements if element["type"] == "frame"}
     if len(frames) != sum(element["type"] == "frame" for element in elements):
@@ -291,7 +495,8 @@ def compile_scene(
     # Include rotation, stroke, and arrowhead extents in conservative scene bounds.
     fonts = fonts if fonts is not None else get_font_choices(data)
     boxes = []
-    for element in elements:
+    hidden_images = set()
+    for index, element in enumerate(elements):
         if selected and element.get("frameId") != frame_id:
             continue
         bounds = element_bounds(element, fonts)
@@ -301,6 +506,8 @@ def compile_scene(
                       min(bounds[2], parent["x"] + parent["width"]),
                       min(bounds[3], parent["y"] + parent["height"]))
             if bounds[0] >= bounds[2] or bounds[1] >= bounds[3]:
+                if element["type"] == "image":
+                    hidden_images.add(index)
                 continue
         boxes.append(bounds)
     if selected:
@@ -341,7 +548,7 @@ def compile_scene(
             "rx": str(min(8, frame["width"] / 2, frame["height"] / 2)),
         })
     for index, element in enumerate(elements):
-        if selected and element.get("frameId") != frame_id:
+        if index in hidden_images or (selected and element.get("frameId") != frame_id):
             continue
         if element["type"] == "frame":
             emit_frame(root, element, frame_settings)
@@ -351,7 +558,8 @@ def compile_scene(
                 target = xml.SubElement(root, f"{{{SVG}}}g", {
                     "clip-path": f"url(#{clip_ids[element['frameId']]})",
                 })
-            emit_element(target, definitions, element, index, fonts)
+            image_url = assets[element["fileId"]][0] if element["type"] == "image" else None
+            emit_element(target, definitions, element, index, fonts, image_url)
     # Express alpha-bearing colors in SVG attributes understood by both backends.
     for node in root.iter():
         for attribute in ("fill", "stroke"):
@@ -360,7 +568,10 @@ def compile_scene(
                 node.set(attribute, color)
                 opacity = float(node.get(f"{attribute}-opacity", "1")) * alpha
                 node.set(f"{attribute}-opacity", str(opacity))
-    return xml.tostring(root, encoding="utf-8", xml_declaration=True), width, height
+    markup = xml.tostring(root, encoding="utf-8", xml_declaration=True)
+    if len(markup) > MAX_SVG_BYTES:
+        raise ValueError("SVG exceeds 24 MiB; reduce repeated images or split the scene")
+    return markup, width, height
 
 
 def split_hex_alpha(color: str | None) -> tuple[str | None, float | None]:
@@ -385,7 +596,7 @@ def element_bounds(element: dict, fonts: dict | None = None) -> tuple[float, flo
         cy + (point[0] - cx) * math.sin(angle) + (point[1] - cy) * math.cos(angle),
     )
     kind = element["type"]
-    margin = element.get("strokeWidth", 1) / 2 + 1
+    margin = 0 if kind == "image" else element.get("strokeWidth", 1) / 2 + 1
     if kind in {"line", "arrow"}:
         points = [rotate((x + point[0], y + point[1])) for point in element["points"]]
         rotated = connector_extrema(points, bool(element.get("roundness")))
@@ -512,7 +723,8 @@ def emit_frame(root: xml.Element, frame: dict, settings: dict) -> None:
 
 
 def emit_element(
-    root: xml.Element, definitions: xml.Element, element: dict, index: int, fonts: dict
+    root: xml.Element, definitions: xml.Element, element: dict, index: int,
+    fonts: dict, image_url: str | None = None,
 ) -> None:
     """Emit a supported element and its local fill or arrowhead geometry."""
     kind = element["type"]
@@ -530,6 +742,22 @@ def emit_element(
             f"{x + width / 2} {y + height / 2})"
         ),
     })
+    if kind == "image":
+        # The editor maps the full source raster into the stored image rectangle.
+        geometry = {
+            "x": str(x), "y": str(y), "width": str(width), "height": str(height),
+        }
+        # Constrain raster interpolation to that rectangle before rotation.
+        clip_id = f"image-clip-{index}"
+        clip = xml.SubElement(definitions, f"{{{SVG}}}clipPath", {
+            "id": clip_id, "clipPathUnits": "userSpaceOnUse",
+        })
+        xml.SubElement(clip, f"{{{SVG}}}rect", geometry)
+        xml.SubElement(group, f"{{{SVG}}}image", {
+            **geometry, "clip-path": f"url(#{clip_id})",
+            "preserveAspectRatio": "none", f"{{{XLINK}}}href": image_url,
+        })
+        return
     if fill != "none" and element.get("fillStyle", "solid") != "solid":
         pattern_id = f"pattern-{index}"
         pattern = xml.SubElement(definitions, f"{{{SVG}}}pattern", {
@@ -754,12 +982,13 @@ def report_chromium_fonts(context: object, page: object) -> None:
 
 def rasterize(
     markup: bytes, width: int, height: int, args: argparse.Namespace,
-    background: str | None,
+    background: str | None, image_data: dict | None = None,
 ) -> tuple[bytes, str]:
     """Rasterize inline SVG using only the explicitly selected installed backend."""
     if args.backend == "cairosvg":
         try:
             import cairosvg
+            from cairosvg.surface import PNGSurface
             # Paint the output surface once, then remove only our canvas rectangle.
             raster_markup = markup
             options = {
@@ -778,8 +1007,16 @@ def rasterize(
                     red, green, blue = (int(color[index:index + 2], 16) for index in (1, 3, 5))
                     color = f"rgba({red},{green},{blue},{alpha})"
                 options["background_color"] = color
-            options["bytestring"] = raster_markup
-            image = cairosvg.svg2png(**options)
+            # Return only bytes already validated by the compiler, never open a URL.
+            def fetch_image(url: str, resource_type: str) -> bytes:
+                """Deny all requests except the compiler's validated raster data."""
+                if resource_type != "image/*" or not image_data or url not in image_data:
+                    raise ValueError("CairoSVG rejected an unapproved resource reference")
+                return image_data[url]
+
+            image = PNGSurface.convert(
+                bytestring=raster_markup, url_fetcher=fetch_image, **options,
+            )
         except (ImportError, OSError) as error:
             raise RuntimeError(
                 f"CairoSVG or its native Cairo library is unavailable: {error}"
@@ -812,6 +1049,8 @@ def rasterize(
             page = context.new_page()
             svg = markup.decode("utf-8").split("?>", 1)[-1]
             page.set_content(
+                '<meta http-equiv="Content-Security-Policy" '
+                'content="default-src \'none\'; img-src data:; style-src \'unsafe-inline\'">'
                 "<style>html,body{margin:0;background:transparent}"
                 "svg{display:block;width:100vw;height:100vh}</style>" + svg
             )
@@ -827,19 +1066,30 @@ def rasterize(
             raise RuntimeError(f"Chromium rasterization failed: {error}") from error
 
 
-def embed_scene(image: bytes, source: bytes) -> bytes:
-    """Insert an Excalidraw-compatible PNG text chunk before image data."""
-    if not image.startswith(PNG_SIGNATURE):
-        raise ValueError("Rasterizer did not return a PNG")
+def scene_chunk(source: bytes) -> bytes:
+    """Encode the full original source and enforce the PNG metadata budget."""
     payload = json.dumps({"version": "1", "encoding": "bstring", "compressed": True,
                           "encoded": zlib.compress(source).decode("latin-1")})
     content = b"application/vnd.excalidraw+json\0" + payload.encode("latin-1")
+    if len(content) > MAX_METADATA_BYTES:
+        raise ValueError("Editable PNG metadata exceeds 16 MiB; reduce the scene or omit --embed-scene")
     chunk_type = b"tEXt"
-    chunk = (struct.pack(">I", len(content)) + chunk_type + content
-             + struct.pack(">I", zlib.crc32(chunk_type + content) & 0xffffffff))
+    return (struct.pack(">I", len(content)) + chunk_type + content
+            + struct.pack(">I", zlib.crc32(chunk_type + content) & 0xffffffff))
+
+
+def insert_scene_chunk(image: bytes, chunk: bytes) -> bytes:
+    """Insert the Excalidraw chunk into the backend's PNG without re-encoding."""
+    if not image.startswith(PNG_SIGNATURE):
+        raise ValueError("Rasterizer did not return a PNG")
     # Insert after IHDR so this is the first text chunk recognized by Excalidraw.
     end = 8 + 12 + struct.unpack(">I", image[8:12])[0]
     return image[:end] + chunk + image[end:]
+
+
+def embed_scene(image: bytes, source: bytes) -> bytes:
+    """Insert an Excalidraw-compatible PNG text chunk before image data."""
+    return insert_scene_chunk(image, scene_chunk(source))
 #endregion
 
 #region ENTRY POINT
