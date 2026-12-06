@@ -5,9 +5,10 @@ authority behind it, so a draft applies the rule without rereading the guides.
 Open an authority file only for a case this register does not cover, and
 report that case as a gap so the register can grow.
 
-Rows come from the Deliverable Accelerator's editorial conventions (its
-document design spec, section 15), with the Quisitive-specific adaptations
-removed and Greg's house rules added.
+The rows were first drawn from a set of editorial conventions for Word
+deliverables, with the brand-specific adaptations removed and Greg's house
+rules added. This register is now maintained on its own and doesn't depend on
+any other project.
 
 ## 1. House rules
 

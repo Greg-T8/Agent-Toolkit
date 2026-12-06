@@ -104,10 +104,10 @@ Add figures later where they clarify the source. Do not invent connections.
 Choose the renderer for each figure, not for the recap as a whole. Read and
 follow the selected skill's design, palette, and export guidance.
 
-- **Use `excalidraw-lite` when a Pillow PNG is enough.** It suits overviews
-  and simple flows made of basic shapes, solid strokes, straight connectors,
-  and text that doesn't need exact editor metrics. It works without Chromium
-  or network access. Treat its output as a preview, not a native export.
+- **Use `excalidraw-lite` only when an alternative renderer is explicitly
+  authorized.** It suits overviews and simple flows made of basic shapes,
+  solid strokes, straight connectors, and text that doesn't need exact editor
+  metrics. Treat its Pillow output as a preview, not a native export.
 - **Use `excalidraw-full` when native rendering adds value.** Use it for
   editor fidelity or an explicit native export request. Choose it when a
   feature improves the figure: dashed boundaries, distinct arrowheads,
@@ -115,16 +115,22 @@ follow the selected skill's design, palette, and export guidance.
   typography. Use it for rotation, partial opacity, patterned fills, or
   freehand strokes when the source warrants them. It also supports native
   export options such as SVG, transparent backgrounds, dark mode, and
-  embedded scene data. Check that the host can run the native exporter and
-  that the destination supports the chosen image format.
-- **Disclose renderer fallbacks.** If Lite can't render the intended figure,
-  use Full when available. If Full can't run, keep the original scene. Use a
-  separate Lite-compatible version only if it preserves the source meaning
-  and meets the request without native export. Report what changed.
+  embedded scene data. Run Full's native PNG preflight before relying on the
+  exporter. Check that the destination supports the chosen image format.
+- **Do not silently change renderers.** When Full is selected or native
+  rendering is required, execute its packaged native exporter. If it cannot
+  run and an alternative renderer was not explicitly authorized, keep the
+  editable scene and omit the diagram from the document. Use a separate
+  Lite-compatible version only with explicit user authorization, and report
+  the renderer and what changed.
 
-If neither renderer meets the requirement, continue the recap and report
-what's missing. Use a labeled non-Excalidraw substitute only if the user
-requests or accepts it.
+If preflight or rendering fails and an allowed fallback cannot meet the
+requirement, continue to write, save, verify, and deliver the requested Word
+document without the diagram. Keep source screenshots and the editable scene
+when available. At the intended figure location, state that the diagram is
+not embedded, give the reason, and point to the editable scene if supplied.
+Report the omission on delivery. Use a labeled non-Excalidraw substitute only
+if the user requests or accepts it.
 
 Inspect each rendered figure at its intended document size. Check that the
 labels, connector meanings, and any embedded images or clipping survive the

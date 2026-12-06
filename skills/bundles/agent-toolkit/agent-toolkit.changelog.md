@@ -1,5 +1,23 @@
 # Agent Toolkit bundle changelog
 
+## 1.3.49 - 2026-12-06
+
+- Update Excalidraw Full runtime delivery and diagnostics, recap renderer and provenance guidance, and editorial-style authorities and checker rules.
+
+## 1.3.48 - 2026-12-06
+
+- Improve the native Excalidraw runtime bootstrap and failure diagnostics, and update recap guidance for renderer selection and figure provenance.
+
+## 1.3.47 - 2026-12-06
+
+- Bootstrap the native exporter without browser navigation and accept a hash-verified runtime extracted from an attached 1.3.46 bundle when hosted binary resource transfer is unavailable.
+- Add stage-specific diagnostics for runtime, browser, and export failures. Hosted native rendering remains unverified.
+
+## 1.3.46 - 2026-12-06
+
+- Package the native Excalidraw exporter, fonts, and browser driver with Full so rendering does not require npm or a network connection. Add an offline PNG preflight for the host's Chromium browser.
+- Finish and verify Word recaps even when the diagram cannot be rendered. Keep the editable scene and report the missing figure.
+
 ## 1.3.45 - 2026-12-06
 
 - Expand recap diagram guidance to select between Lite and Full based on fidelity needs, disclose fallbacks, and track provenance for every embedded diagram.

@@ -12,8 +12,8 @@ form, so a draft never needs the guide itself.
 
 - Guide: <https://learn.microsoft.com/style-guide/welcome/>
 - Reviewed against the November 7, 2026, Learn export (content through
-  Microsoft's October 30, 2026, updates). Greg keeps the dated PDF export in
-  the Deliverable Accelerator's `StyleGuides` folder. It's too large to bundle.
+  Microsoft's October 30, 2026, updates). Greg keeps the dated PDF export
+  outside this skill. It's too large to bundle.
 - Microsoft updates the guide continuously. Before relying on a rule for an
   edge case, check the live page.
 
@@ -33,8 +33,8 @@ form, so a draft never needs the guide itself.
 | Procedures and instructions | Numbered steps, location before action, input-neutral verbs, bold UI labels, ">" sequences, prepositions by element | 6 |
 | Formatting text elements | Code formatting for what the reader types or matches; bold only for UI labels and run-in labels | 5, 7 |
 
-Recent changes already reflected, from the Deliverable Accelerator's
-November 24, 2026, review:
+Recent changes already reflected, from a November 24, 2026, review of the
+guide:
 
 - **Dialog box** is the preferred term again. Microsoft reversed its earlier
   rule on October 30, 2026.

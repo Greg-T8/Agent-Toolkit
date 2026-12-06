@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """editorial_check: the mechanical half of the editorial-style decision register.
 
-Ported from the Deliverable Accelerator's qeditorial.py, with Greg Tate's
-house rules added. It checks Markdown or plain text, and google-workspace-design's
+Seeded from an earlier editorial checker for Word deliverables and now
+maintained on its own, with Greg Tate's house rules added. It checks Markdown or plain text, and google-workspace-design's
 audit_doc.py imports it to run the same checks on a Google Doc.
 
 Enforced (exit 1 when any fires; decision register section 2):
@@ -568,7 +568,7 @@ def dashes(text: str) -> list[str]:
     return out
 
 
-# Added to the Accelerator's word list from the Microsoft word list and bias-free
+# House additions drawn from the Microsoft word list and bias-free
 # guidance. Each entry is a whole word or phrase with one correct replacement.
 HOUSE_WORDS = [
     (re.compile(r"\bon-premise\b(?!s)", re.I), "'on-premise': write 'on-premises'"),
