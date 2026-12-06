@@ -3,6 +3,9 @@
 ## 1.3.55 - 2026-12-06
 
 - Add axis-aligned frame clipping and selected-frame export to Excalidraw SVG.
+- Hosted verification: automatic recap renderer selection, basic framed rendering,
+  and Word integration passed. The full alpha and frame clipping suites remain
+  pending. See the [hosted acceptance record](../../../deliverables/excalidraw-svg-acceptance-record.md).
 
 ## 1.3.54 - 2026-12-06
 
