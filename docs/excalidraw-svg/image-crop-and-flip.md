@@ -1,12 +1,10 @@
-# Excalidraw SVG Image Crop and Flip Design
+# Excalidraw SVG image crop and flip design
 
-Use native Excalidraw image properties and preserve original source bytes.
-The proposed SVG path crops in source coordinates, reflects the displayed
-crop in image-local coordinates, rotates about the displayed element center,
-and applies frame clipping in scene coordinates. Do not implement these
-changes until the [embedded-image Word gate](./implementation-tracker.md#embedded-image-word-gate)
-passes. That gate is now closed, but the frame-only 1.3.1 release does not
-implement this design.
+Excalidraw SVG 1.4.0 implements this design. It crops in source coordinates,
+reflects the displayed crop, rotates about the displayed element center, and
+applies frame clipping in scene coordinates. It preserves original source
+bytes. Hosted validation is separate from the 1.3.2 Word publication
+baseline.
 
 ## Native reference and compatibility boundary
 
@@ -47,9 +45,9 @@ For a non-null crop, require finite numeric `x`, `y`, `width`, and
 matching the bounded decoded raster. Support valid fractional crop values.
 Reject negative origins, nonpositive extents, and source overruns beyond a
 documented floating-point roundoff allowance; clamp only that narrowly
-defined roundoff. Validate derived factors and SVG coordinates before
-serialization. Reject nonfinite or unsafe projection sizes from pathological
-subpixel inputs. Preserve existing diagnostics and output/resource limits.
+defined roundoff. The implementation allows eight units in the last place
+at the decoded size. It caps the projected full raster at 10 million scene
+units per edge, validates derived coordinates, and preserves earlier limits.
 Fail before opening either output when scene validation fails.
 
 Let `(cx, cy, cw, ch)` be the validated source crop and `(W, H)` be the
@@ -63,9 +61,9 @@ Use that map for rendering, bounds, and tests as follows:
 2. Reflect each negative axis about the center of the `W × H` viewport.
    For an axis with length `L`, the reflected coordinate is `L - p`.
    Clip the reflected image to the untransformed local viewport. Use an
-   internal `clipPath` distinct from the frame clip. Check high-contrast
-   crop boundaries against the native PNG: a clip must not reveal an
-   excluded strip through resampling beyond the agreed edge tolerance.
+   internal `clipPath` distinct from the frame clip. Check coverage outside
+   the viewport and compare high-contrast interpolation inside it with
+   the native PNG.
 3. Place the viewport at stored `x`, `y` and rotate it about the
    displayed center. Apply image opacity once. Preserve original scene
    order for source-over compositing, including partially transparent PNGs.
@@ -110,13 +108,15 @@ negative. Add dedicated negative fixtures for malformed crops and scales,
 source-dimension mismatch, and invalid off-frame transforms. Do not edit
 the original archive or weaken its requirements.
 
-The new [crop and flip fixture set](../../skills/tests/fixtures/excalidraw-svg-crop-flip/)
-contains an asymmetric RGBA PNG and RGB JPEG with flat patches. The PNG
+The [bundled crop and flip scenes](../../skills/personal/design/excalidraw-svg/references/crop-flip/)
+contain an asymmetric RGBA PNG and RGB JPEG with flat patches. The
+[original binary fixtures](../../skills/tests/fixtures/excalidraw-svg-crop-flip/)
+are available for independent comparison. The PNG
 includes opaque, partially transparent, and fully transparent regions.
 Distinct excluded bands expose an off-by-one crop or an incorrect crop
 origin. The three editable scenes cover 13 transform cases, layering and
 selected-frame controls, and rotated fractional bounds. The
-[pixel oracle](../../skills/tests/fixtures/excalidraw-svg-crop-flip/expected.json)
+[pixel oracle](../../skills/personal/design/excalidraw-svg/references/crop-flip/expected.json)
 pins each source and specifies interior probes before canvas translation.
 Treat the fixtures as deterministic test inputs, not editor-authored import
 proof or substitutes for actual recap images. Capture representative
@@ -124,7 +124,7 @@ editor-authored scenes when verifying editor compatibility.
 
 ## Feature-specific acceptance criteria
 
-All rows are future checks for the SVG implementation. Run both Chromium
+Use these checks for candidate acceptance. Run both Chromium
 and CairoSVG at 1× and 3×. Sample transparent, white, and translucent
 backgrounds where compositing is tested. Compare interior pixels with the
 independent oracle, native image behavior with Full, and crop edges with
@@ -134,6 +134,12 @@ units for PNG interiors, 10 for decoded JPEG interiors, and at most one
 output pixel for an antialiased edge band. Require exact dimensions and
 exact clear alpha outside the edge band. Compare only alpha where RGB is
 undefined at zero alpha.
+
+The one-pixel edge band is a coverage tolerance outside the viewport. It
+isn't a requirement to flatten colors inside the crop: the native renderer
+interpolates across the source crop boundary inside the visible viewport.
+Compare that interior ramp against Full so that the reference, not a flat
+edge assumption, controls the expected colors.
 
 | ID | Case | Evidence required |
 | --- | --- | --- |

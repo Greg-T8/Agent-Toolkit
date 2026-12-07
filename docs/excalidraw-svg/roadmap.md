@@ -1,15 +1,19 @@
-# Excalidraw SVG Roadmap
+# Excalidraw SVG roadmap
 
-Keep Excalidraw SVG 1.3.0 as the accepted inline image and Word functional
-baseline. The 1.3.2 candidate corrects the custom bounds failure found in
-the 1.3.1 hosted frame test. Crop and flip remain separate from this release.
+Keep Agent Toolkit 1.3.60 / Excalidraw SVG 1.4.0 as the known-good
+Chromium-based Word publication baseline. Preserve the 1.3.0 hosted image
+matrix as separate evidence. The 1.4.0 targeted matrix does not close
+complete cross-backend release acceptance.
 
 | Phase | Capability | Status and next decision |
 | --- | --- | --- |
 | 1 | Background alpha, frames, and vector Word recap | Hosted accepted in 1.2.0. Preserve both the separate alpha/frame suites and the Word recap behavior. |
 | 2 | Inline PNG and JPEG | Hosted rendering and [Word integration](./acceptance-record.md#hosted-embedded-image-word-recap) accepted functionally in 1.3.0. |
-| 2a | Accessible SVG frame styling | 1.3.1 passed white and light contrast but failed custom tight bounds. The 1.3.2 correction requires the [focused bounds test](./hosted-frame-label-bounds-prompt.md) and [automatic Word recap test](./hosted-word-recap-prompt.md). |
-| 3 | Native source crop and signed flips | [Design, criteria, and fixtures ready](./image-crop-and-flip.md). This phase stays outside the bounds correction. |
+| 2a | Accessible SVG frame styling | [Hosted Chromium Word publication accepted in 1.3.2](./acceptance-record.md#hosted-chromium-word-publication-agent-toolkit-1359). |
+| 3 | Native source crop and signed flips | [Scoped hosted acceptance in 1.4.0](./acceptance-record.md#scoped-hosted-acceptance-agent-toolkit-1360): targeted matrix on both backends and Chromium Word publication. |
+| Separate | CairoSVG frame typography | [Investigate scale-dependent whitespace, Unicode fallback, glyph diagnostics, and descender spacing](./cairosvg-frame-text-investigation.md). Keep cross-backend acceptance open. |
+| Next | Shared script delivery | [Pilot verified delivery](./compiler-delivery.md#validation-strategy-for-the-shared-protocol) for both consumers. Measure cold staging and first-attempt reliability, test Library reuse across fresh conversations, and establish checker release provenance. |
+| Separate | Remaining release regressions | Cover crosshatch and remaining aggregate resource-limit boundaries. Verify native Excalidraw editor import in the hosted environment as a separate gate. |
 | Separate | Optional publication-safe output | Evaluate as an explicit, noneditable derivative. Do not delay or change the default editable export contract. |
 | 4 | Rounded elbow joins | Preserve stored routes, endpoints, and tangent directions. Test short segments, consecutive turns, dashes, rotation, and bounds against Full. |
 | 5 | Additional arrowheads | Inventory native scene values. Verify open, filled, and cardinality shapes on both ends and on curves. |

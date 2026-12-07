@@ -32,5 +32,5 @@ flag or profile. An explicit override does not prove automatic selection.
    and at least 300 effective ppi. Inspect every rendered Word page.
 4. Preserve the DOCX, diagrams, assets, manifest identity, commands, and
    measurements. Report automatic selection and Word integration separately.
-   Mark unavailable checks unverified. This gate and the
-   [focused bounds gate](./hosted-frame-label-bounds-prompt.md) must both pass.
+   Mark unavailable checks unverified. Report this Chromium Word gate
+   separately from the [focused cross-backend bounds gate](./hosted-frame-label-bounds-prompt.md).

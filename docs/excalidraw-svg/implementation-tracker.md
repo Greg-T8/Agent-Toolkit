@@ -1,9 +1,9 @@
-# Excalidraw SVG Implementation Tracker
+# Excalidraw SVG implementation tracker
 
-Embedded-image rendering and Word recap integration passed functionally
-in 1.3.0. The [acceptance record](./acceptance-record.md) distinguishes
-the frame contrast defect from functional acceptance. The
-[roadmap](./roadmap.md) describes the frame-only candidate and next phases.
+Agent Toolkit 1.3.60 / Excalidraw SVG 1.4.0 is the known-good Chromium-based
+Word publication baseline. The [acceptance record](./acceptance-record.md)
+separates that result from the targeted two-backend matrix and the open
+release and delivery gates.
 
 | ID | Work item | Status | Evidence or exit condition |
 | --- | --- | --- | --- |
@@ -14,14 +14,19 @@ the frame contrast defect from functional acceptance. The
 | `SVG-A5` | Hosted frame clipping suite | Hosted accepted, 1.2.0 | 24 positive frame exports and eight expected rejections. |
 | `SVG-I1` | Inline PNG and JPEG rendering | Hosted accepted, 1.3.0 | 48 successful renders, 64 expected rejections, and verified assets, pixels, and metadata. |
 | `SVG-A6` | Embedded-image Word recap | Hosted functional pass, 1.3.0 | Eight pages, two byte-identical opaque PNGs, and one nonblocking frame contrast defect. See the [Word gate](#embedded-image-word-gate). |
-| `SVG-D1` | Compiler delivery scalability | Retain one compiler | Hosted recap reused a verified copy without restaging. A cold first-pass comparison remains open. See the [comparative evaluation](./compiler-delivery.md). |
-| `SVG-D2` | Frame accessibility and presentation | 1.3.1 hosted incomplete; 1.3.2 passed [local validation](./local-frame-label-bounds.md) | Both the [focused bounds test](./hosted-frame-label-bounds-prompt.md) and [automatic Word recap test](./hosted-word-recap-prompt.md) must pass. |
-| `SVG-I2` | Native image cropping and flipping | Gate passed; deferred from frame-only release | Design and fixtures are ready. Run the [feature-specific acceptance matrix](./image-crop-and-flip.md#feature-specific-acceptance-criteria) after implementation. |
+| `SVG-D1` | Shared script delivery | Hosted pilot pending | Library recovery and manual editorial staging worked. Cold staging performance, first-attempt reliability, fresh-conversation reuse, and checker release provenance remain open. See the [delivery evaluation](./compiler-delivery.md). |
+| `SVG-D2` | Frame accessibility and presentation | 1.4.0 hosted Chromium Word accepted | The [publication evidence](./acceptance-record.md#scoped-hosted-acceptance-agent-toolkit-1360) covers automatic profile selection, contrast against white, and publication pixels. |
+| `SVG-D3` | Cross-backend frame typography | Open | [CairoSVG text investigation](./cairosvg-frame-text-investigation.md): 1× whitespace, Unicode fallback, missing-glyph diagnostics, and descender spacing. |
+| `SVG-I2` | Native image cropping and flipping | Scoped hosted acceptance, 1.4.0 | Targeted Chromium and CairoSVG matrix plus Chromium Word publication passed. See the [regression evidence inventory](./regression-evidence.md). |
+| `SVG-R1` | Complete cross-backend release acceptance | Open | Retest CairoSVG text, crosshatch, and remaining aggregate resource-limit boundaries. |
+| `SVG-E1` | Hosted native Excalidraw editor import | Open | Verify import and editing in the hosted native editor. Exact scene recovery and local editor tests do not close this gate. |
 | `SVG-P1` | Publication-safe export | Evaluated; not implemented | Review the [separate publication profile](./image-crop-and-flip.md#publication-safe-export). Do not change default editable exports. |
 
 ## Embedded-image Word gate
 
 The [1.3.0 hosted Word recap](./acceptance-record.md#hosted-embedded-image-word-recap)
 closes the functional gate. Its frame contrast defect remains a historical
-result. The [1.3.2 Word recap prompt](./hosted-word-recap-prompt.md) retests
-embedding, frame presentation, and automatic profile selection.
+result. The [1.3.2 accepted run](./acceptance-record.md#hosted-chromium-word-publication-agent-toolkit-1359)
+retested embedding, frame presentation, and automatic profile selection.
+The [1.4.0 run](./acceptance-record.md#scoped-hosted-acceptance-agent-toolkit-1360)
+also verified crop and flip integration and the final Markdown prose.

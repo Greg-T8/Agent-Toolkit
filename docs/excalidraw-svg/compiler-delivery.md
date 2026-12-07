@@ -1,4 +1,4 @@
-# Excalidraw SVG Compiler Delivery Evaluation
+# Agent Toolkit script delivery
 
 Keep one executable and one entry point for now. Make staging deterministic
 before changing how the runtime is packaged. Organize readable repository
@@ -6,6 +6,107 @@ source into modules when their interfaces and tests justify the split.
 Generate a single verified text distribution at build time if the source is
 split. Separately retrieved executable modules are not the first choice.
 This recommendation does not authorize or implement a delivery refactor.
+
+## Hosted evidence from Agent Toolkit 1.3.60
+
+The [Word recap](./acceptance-record.md#compiler-delivery) reused a verified
+compiler from the ChatGPT Library without transcription. Archive extraction
+and integrity verification took 5.3 milliseconds. That timing does not
+measure complete Library retrieval or end-to-end cold start. The prior
+288.752-second cold staging interval ended on the third attempt.
+
+The installed editorial checker passed the final Markdown prose check
+after manual staging. The [checker evidence](./acceptance-record.md#editorial-checker-delivery)
+verifies source transfer, not release provenance.
+
+## Proposed shared protocol
+
+Evaluate the protocol with the Excalidraw SVG compiler and the
+[editorial checker](../../skills/personal/writing/editorial-style/scripts/editorial_check.py).
+In the 1.3.59 Word recap, the compiler matched its manifest and ran eight
+times without restaging. The checker resource was readable as text but
+never became an executable file. No checker exit code exists. Warm compiler
+reuse doesn't establish cold delivery for another consumer.
+
+The preceding 1.3.59 focused test verified the compiler on the first
+complete cold attempt. It recorded 202.039 seconds from first write to
+verification and 112 ms for the separate resource read. The two measurements
+didn't use a common clock, so neither establishes total cold delivery time.
+
+| Decision | Recommendation |
+| --- | --- |
+| Source and packaging | Keep readable source in each skill. At build time, publish the exact standalone script as UTF-8 without BOM with declared LF line endings and a pinned final-newline policy. Validate the policy before hashing. Do not normalize bytes during staging. |
+| Manifest | Extend the script manifest to both consumers. Publish the editorial checker release byte count and SHA-256 through a trusted installed manifest. Record bundle and skill versions, resource and output paths, interpreter identity, and optionally an ordered block index. For each block, record the ordinal, byte offset, byte count, line range, SHA-256, and resource locator when separately retrievable. |
+| Cold staging | Use a direct byte handoff when available. Otherwise compare lossless text handoff with release-generated, independently retrievable complete-line blocks. Validate the manifest's path and block layout before any writes. Stage private temporary files; never execute a partially assembled file. |
+| Targeted repair | Check expected block lengths and hashes. Retrieve only a mismatched block from the same installed release when the source can address it independently. Reassemble by ordinal without separators. If a wire path cannot address blocks, report that limitation and retry the original resource, not an inferred transcription. |
+| Warm reuse | Key reuse to the release identity, relative path, and file digest. Re-read the trusted installed manifest and independently hash the existing copy before use. Replace a bad cache entry only with a fully verified assembly. Use a private workspace, and promote the file atomically after whole-file verification. |
+| Bootstrap | Use the host's existing execution tool and standard-library primitives to write bytes and hash them. Keep the small staging procedure inspectable and separate from the consumer. A packaged bootstrap would itself need trusted byte delivery and verification, so it does not solve the initial transfer. |
+| Execution and reporting | Select the interpreter explicitly, verify the exact file before executing or importing it, and retain consumer checks. Record the working directory and full argument vector. Include tool and backend versions where applicable. Record duration, exit code, and verification verdict. If verification stops execution, record that no command ran and no exit code exists. |
+| Language boundary | Keep canonicalization and integrity independent of Python, PowerShell, JavaScript, and shell syntax. Use an explicit interpreter for each consumer. If a script later needs other executable files, verify the declared dependency closure before loading it. |
+
+Keep installed resources as the trust root. A digest detects a mismatch
+against that root; it does not authenticate a publisher. Do not trust a
+manifest obtained from the same unverified filesystem copy as the script.
+Reject path escape, duplicate names or ordinals, overlapping or missing
+blocks, extra bytes, and stale manifests. Keep the same whole-file check
+when all block hashes match.
+
+Do not add backend substitution, external
+services, a new runtime, or a manual transcription step.
+
+## Validation strategy for the shared protocol
+
+1. Build in two clean environments and compare distributed bytes, file
+   hashes, and block hashes. Exercise UTF-8 multibyte text, CRLF conversion,
+   and final-newline changes. Confirm unchanged traceback line numbers.
+2. Seed corruption in a single block, then in multiple blocks. Test
+   truncation, insertion, reorder, duplicate blocks, path escape, wrong
+   release, and a stale cached script. Require zero consumer runs on any
+   mismatch. Confirm targeted repair retrieves only failed blocks and then
+   verifies the assembled file independently.
+3. In fresh hosted sessions, compare the same canonical bytes through
+   direct transfer, complete-resource transfer, and indexed blocks where
+   available. Use both consumers. Time from the first retrieval through
+   verification on one clock. Record first-pass success rate, resource calls,
+   retrieved bytes, retry count, median and slowest cold run, and sample size.
+4. In each host, run a warm recheck with no writes and a corrupted-cache
+   recheck. Record staging, verification, and runtime separately. For the
+   editorial checker use a clean draft and a known violation. Require
+   recorded exits 0 and 1 respectively. For the compiler replay the renderer
+   suites and the automatic Word workflow without weakening source integrity.
+5. Adopt separately addressable blocks only if they improve measured
+   reliability or cold recovery enough to justify the extra resources.
+   Present the per-consumer results before changing the release format.
+6. Test Library-based recovery across fresh conversations as a separate
+   path. Verify recovered bytes against the installed release manifest.
+   Measure complete Library retrieval and end-to-end elapsed time separately
+   from archive extraction and integrity verification.
+
+This is a proposal, not a change to either consumer. The 1.3.59 checker
+remains unverified regardless of later local checker runs.
+
+## Local two-consumer pilot
+
+The initial 1.3.60 package exposed checkout-only CRLF drift in 31 unchanged
+resources. For example, `editorial_check.py` grew from 34,604 to 35,384
+bytes with no code change. The final archive restores and independently
+verifies the prior bytes for all 31 resources, including the official Full
+exporter. The experiment didn't change the packager or any consumer behavior.
+
+The local pilot read the final archive and checked both scripts against its
+inventory. It intentionally corrupted one block of each script, identified
+the failed block, and rebuilt the exact file after replacing only that block.
+These are ZIP-to-local-filesystem timings, not hosted resource-transfer
+benchmarks. Each timing series used five trials.
+
+| Consumer | Bytes and blocks | Block recovered | Cold median / slowest | Warm median / slowest | Verified invocation exits |
+| --- | --- | ---: | ---: | ---: | --- |
+| SVG compiler | 72,872 bytes, 60 blocks | 669 bytes | 2.36 / 2.71 ms | 0.40 / 0.43 ms | `--help`: 0 after compiler manifest verification |
+| Editorial checker | 34,604 bytes, 32 blocks | 998 bytes | 2.03 / 2.19 ms | 0.36 / 0.38 ms | Clean fixture: 0. Known violation: 1. |
+
+Both scripts used canonical LF and a final newline. The pilot retained
+argument vectors and exit codes. The local checker result doesn't verify
+resource delivery or checker execution in the hosted 1.3.59 recap.
 
 ## What changed
 

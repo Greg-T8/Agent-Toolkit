@@ -2,8 +2,9 @@
 # Description   : Render supported Excalidraw scenes as SVG and PNG
 # Context       : Agent Toolkit offline diagram rendering
 # Author        : Greg Tate & coding agent
-# Last Modified : 2026-12-06
+# Last Modified : 2026-12-07
 # Revision History:
+#   2026-12-07 - Render native image crops and signed flips with bounded geometry
 #   2026-12-06 - Measure frame label bounds against the resolved font face
 #   2026-12-06 - Add export-only frame contrast profiles and styling controls
 #   2026-12-06 - Render and validate inline PNG and JPEG image assets
@@ -51,6 +52,7 @@ MAX_IMAGE_EDGE        = 8192
 MAX_IMAGE_PIXELS      = 16_000_000
 MAX_REFERENCED_PIXELS = 32_000_000
 MAX_IMAGE_REFERENCES  = 128
+MAX_CROP_PROJECTION   = 10_000_000
 MAX_INLINE_BYTES      = 16 * MIB
 MAX_SVG_BYTES         = 24 * MIB
 MAX_METADATA_BYTES    = 16 * MIB
@@ -93,6 +95,28 @@ class FrameStyle(NamedTuple):
     label_size: float = 14
     label_weight: int = 400
     label_family: str = "sans-serif"
+
+
+class ImageGeometry(NamedTuple):
+    """Store the display rectangle and the full raster projected behind it."""
+
+    viewport: tuple[float, float, float, float]
+    raster: tuple[float, float, float, float]
+    scale: tuple[float, float]
+    angle: float
+
+    def corners(self) -> list[tuple[float, float]]:
+        """Return the rotated viewport corners, independent of crop and flip."""
+        x, y, width, height = self.viewport
+        center_x, center_y = x + width / 2, y + height / 2
+        cosine, sine = math.cos(self.angle), math.sin(self.angle)
+        return [
+            (center_x + dx * cosine - dy * sine, center_y + dx * sine + dy * cosine)
+            for dx, dy in (
+                (-width / 2, -height / 2), (width / 2, -height / 2),
+                (width / 2, height / 2), (-width / 2, height / 2),
+            )
+        ]
 
 
 # Keep the original SVG appearance as the standalone CLI default.
@@ -311,7 +335,13 @@ def validate_element(element: dict) -> None:
 
 def number(value: object, label: str) -> float:
     """Check that scene geometry contains a finite numeric value."""
-    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError(f"{label}: expected a finite number")
+    try:
+        finite = math.isfinite(value)
+    except OverflowError:
+        finite = False
+    if not finite:
         raise ValueError(f"{label}: expected a finite number")
     return float(value)
 
@@ -327,7 +357,7 @@ def unique_keys(pairs: list[tuple]) -> dict:
 
 
 def validate_image_element(element: dict, label: str) -> None:
-    """Accept native placement, but not crops, flips, or pending images."""
+    """Validate image placement and reject unsaved or rounded images."""
     for key in ("x", "y", "width", "height", "angle", "opacity"):
         default = {"angle": 0, "opacity": 100}.get(key)
         number(element.get(key, default), f"{label}: image {key}")
@@ -335,14 +365,73 @@ def validate_image_element(element: dict, label: str) -> None:
         raise ValueError(f"{label}: image needs positive width and height")
     if not 0 <= element.get("opacity", 100) <= 100:
         raise ValueError(f"{label}: invalid image opacity")
-    scale = element.get("scale", [1, 1])
-    if (not isinstance(scale, list) or len(scale) != 2 or
-            any(number(axis, f"{label}: image scale") != 1 for axis in scale)):
-        raise ValueError(f"{label}: image flipping or non-identity scale is unsupported; use Full")
-    if element.get("crop") is not None or element.get("roundness"):
-        raise ValueError(f"{label}: image cropping or rounded image corners are unsupported; use Full")
+    if element.get("roundness"):
+        raise ValueError(f"{label}: rounded image corners are unsupported; use Full")
     if element.get("status", "saved") != "saved":
         raise ValueError(f"{label}: image status is not saved; save the source asset in Excalidraw")
+
+
+def resolve_image_geometry(
+    element: dict, size: tuple[int, int],
+) -> ImageGeometry:
+    """Normalize native crop and signed scale against the decoded raster size."""
+    label = f"element {short_repr(element.get('id'))}"
+    scale = element.get("scale", [1, 1])
+    if (
+        not isinstance(scale, list) or len(scale) != 2
+        or any(number(axis, f"{label}: image scale") not in (-1, 1) for axis in scale)
+    ):
+        raise ValueError(f"{label}: image scale must contain two signs (1 or -1)")
+    flip_x, flip_y = scale
+    viewport = (element["x"], element["y"], element["width"], element["height"])
+    x, y, width, height = viewport
+    crop = element.get("crop")
+    raster = viewport
+    if crop is not None:
+        if not isinstance(crop, dict):
+            raise ValueError(f"{label}: image crop must be an object or null")
+        natural_width, natural_height = size
+        for key, expected in zip(("naturalWidth", "naturalHeight"), size):
+            value = number(crop.get(key), f"{label}: image crop {key}")
+            if value != expected:
+                raise ValueError(f"{label}: image crop {key} must match decoded size")
+        crop_x, crop_width = resolve_crop_axis(crop, "x", "width", natural_width, label)
+        crop_y, crop_height = resolve_crop_axis(crop, "y", "height", natural_height, label)
+        factor_x, factor_y = width / crop_width, height / crop_height
+        raster = (
+            x - crop_x * factor_x, y - crop_y * factor_y,
+            natural_width * factor_x, natural_height * factor_y,
+        )
+        if not all(0 < extent <= MAX_CROP_PROJECTION for extent in raster[2:]):
+            raise ValueError(f"{label}: image crop projection is outside supported size")
+    angle = element.get("angle", 0)
+    geometry = ImageGeometry(viewport, raster, (flip_x, flip_y), angle)
+    # Reflections translate by twice the viewport center before applying the sign.
+    offset_x = 2 * x + width if flip_x < 0 else 0
+    offset_y = 2 * y + height if flip_y < 0 else 0
+    if not all(math.isfinite(value) for value in (
+        *raster, raster[0] + raster[2], raster[1] + raster[3],
+        offset_x, offset_y, math.degrees(angle),
+        *(coordinate for corner in geometry.corners() for coordinate in corner),
+    )):
+        raise ValueError(f"{label}: image projection must have finite coordinates")
+    return geometry
+
+
+def resolve_crop_axis(
+    crop: dict, origin_key: str, extent_key: str, limit: int, label: str,
+) -> tuple[float, float]:
+    """Validate a source axis and clamp only floating-point overrun."""
+    origin = number(crop.get(origin_key), f"{label}: image crop {origin_key}")
+    extent = number(crop.get(extent_key), f"{label}: image crop {extent_key}")
+    # Allow eight ULPs at the intrinsic dimension, not a fraction of a pixel.
+    remaining = limit - origin
+    if (
+        origin < 0 or remaining <= 0 or extent <= 0
+        or extent - remaining > 8 * math.ulp(limit)
+    ):
+        raise ValueError(f"{label}: image crop {origin_key}/{extent_key} outside source")
+    return origin, min(extent, remaining)
 
 
 def resolve_image_assets(data: dict) -> dict:
@@ -573,6 +662,11 @@ def compile_scene(
     for element in elements:
         validate_element(element)
     assets = resolve_image_assets(data) if assets is None else assets
+    # Validate every placement before selection can hide any of the images.
+    images = {
+        index: resolve_image_geometry(element, assets[element["fileId"]][2])
+        for index, element in enumerate(elements) if element["type"] == "image"
+    }
     # Resolve frame membership before measuring or emitting any content.
     frames = {element.get("id"): element for element in elements if element["type"] == "frame"}
     if len(frames) != sum(element["type"] == "frame" for element in elements):
@@ -608,10 +702,15 @@ def compile_scene(
     for index, element in enumerate(elements):
         if selected and element.get("frameId") != frame_id:
             continue
+        image = images.get(index)
         if element["type"] == "frame":
             bounds = styled_frame_bounds(
                 element, frame_settings, frame_style, frame_font, label_face,
             )
+        elif image is not None:
+            corners = image.corners()
+            xs, ys = zip(*corners)
+            bounds = (min(xs), min(ys), max(xs), max(ys))
         else:
             bounds = element_bounds(element, fonts)
         if element.get("frameId"):
@@ -619,9 +718,10 @@ def compile_scene(
             bounds = (max(bounds[0], parent["x"]), max(bounds[1], parent["y"]),
                       min(bounds[2], parent["x"] + parent["width"]),
                       min(bounds[3], parent["y"] + parent["height"]))
+            if image is not None and not overlaps_frame(image, corners, parent):
+                hidden_images.add(index)
+                continue
             if bounds[0] >= bounds[2] or bounds[1] >= bounds[3]:
-                if element["type"] == "image":
-                    hidden_images.add(index)
                 continue
         boxes.append(bounds)
     if selected:
@@ -659,7 +759,7 @@ def compile_scene(
         xml.SubElement(clip, f"{{{SVG}}}rect", {
             "x": str(frame["x"]), "y": str(frame["y"]),
             "width": str(frame["width"]), "height": str(frame["height"]),
-            "rx": str(min(8, frame["width"] / 2, frame["height"] / 2)),
+            "rx": str(frame_radius(frame)),
         })
     for index, element in enumerate(elements):
         if index in hidden_images or (selected and element.get("frameId") != frame_id):
@@ -672,8 +772,13 @@ def compile_scene(
                 target = xml.SubElement(root, f"{{{SVG}}}g", {
                     "clip-path": f"url(#{clip_ids[element['frameId']]})",
                 })
-            image_url = assets[element["fileId"]][0] if element["type"] == "image" else None
-            emit_element(target, definitions, element, index, fonts, image_url)
+            if index in images:
+                emit_image(
+                    target, definitions, element, index,
+                    images[index], assets[element["fileId"]][0],
+                )
+            else:
+                emit_element(target, definitions, element, index, fonts)
     # Express alpha-bearing colors in SVG attributes understood by both backends.
     for node in root.iter():
         for attribute in ("fill", "stroke"):
@@ -686,6 +791,52 @@ def compile_scene(
     if len(markup) > MAX_SVG_BYTES:
         raise ValueError("SVG exceeds 24 MiB; reduce repeated images or split the scene")
     return markup, width, height
+
+
+def frame_radius(frame: dict) -> float:
+    """Return the shared radius for frame clipping and visibility."""
+    return min(8, frame["width"] / 2, frame["height"] / 2)
+
+
+def overlaps_frame(
+    image: ImageGeometry, corners: list[tuple[float, float]], frame: dict,
+) -> bool:
+    """Test the viewport against the frame's inset rectangle dilated by its radius."""
+    radius = frame_radius(frame)
+    left, top = frame["x"] + radius, frame["y"] + radius
+    right = frame["x"] + frame["width"] - radius
+    bottom = frame["y"] + frame["height"] - radius
+    inset = [(left, top), (right, top), (right, bottom), (left, bottom)]
+    x, y, width, height = image.viewport
+    center_x, center_y = x + width / 2, y + height / 2
+    cosine, sine = math.cos(image.angle), math.sin(image.angle)
+    # Project the frame corners onto the image axes for a separating-axis test.
+    local = [
+        ((fx - center_x) * cosine + (fy - center_y) * sine,
+         (fy - center_y) * cosine - (fx - center_x) * sine)
+        for fx, fy in inset
+    ]
+    image_x, image_y = zip(*corners)
+    local_x, local_y = zip(*local)
+    half_width, half_height = width / 2, height / 2
+    if (
+        min(image_x) <= right and max(image_x) >= left
+        and min(image_y) <= bottom and max(image_y) >= top
+        and min(local_x) <= half_width and max(local_x) >= -half_width
+        and min(local_y) <= half_height and max(local_y) >= -half_height
+    ):
+        return True
+
+    # For disjoint rectangles the closest pair includes a vertex of either one.
+    return any(
+        math.hypot(max(left - px, px - right, 0), max(top - py, py - bottom, 0))
+        < radius
+        for px, py in corners
+    ) or any(
+        math.hypot(max(abs(px) - half_width, 0), max(abs(py) - half_height, 0))
+        < radius
+        for px, py in local
+    )
 
 
 def split_hex_alpha(color: str | None) -> tuple[str | None, float | None]:
@@ -923,8 +1074,7 @@ def emit_frame(
 
 
 def emit_element(
-    root: xml.Element, definitions: xml.Element, element: dict, index: int,
-    fonts: dict, image_url: str | None = None,
+    root: xml.Element, definitions: xml.Element, element: dict, index: int, fonts: dict,
 ) -> None:
     """Emit a supported element and its local fill or arrowhead geometry."""
     kind = element["type"]
@@ -942,22 +1092,6 @@ def emit_element(
             f"{x + width / 2} {y + height / 2})"
         ),
     })
-    if kind == "image":
-        # The editor maps the full source raster into the stored image rectangle.
-        geometry = {
-            "x": str(x), "y": str(y), "width": str(width), "height": str(height),
-        }
-        # Constrain raster interpolation to that rectangle before rotation.
-        clip_id = f"image-clip-{index}"
-        clip = xml.SubElement(definitions, f"{{{SVG}}}clipPath", {
-            "id": clip_id, "clipPathUnits": "userSpaceOnUse",
-        })
-        xml.SubElement(clip, f"{{{SVG}}}rect", geometry)
-        xml.SubElement(group, f"{{{SVG}}}image", {
-            **geometry, "clip-path": f"url(#{clip_id})",
-            "preserveAspectRatio": "none", f"{{{XLINK}}}href": image_url,
-        })
-        return
     if fill != "none" and element.get("fillStyle", "solid") != "solid":
         pattern_id = f"pattern-{index}"
         pattern = xml.SubElement(definitions, f"{{{SVG}}}pattern", {
@@ -997,6 +1131,38 @@ def emit_element(
         emit_connector(group, element, attrs)
     else:
         emit_text(group, element, fonts)
+
+
+def emit_image(
+    root: xml.Element, definitions: xml.Element, element: dict, index: int,
+    geometry: ImageGeometry, image_url: str,
+) -> None:
+    """Project the original image, reflect it within the viewport, and rotate."""
+    x, y, width, height = geometry.viewport
+    group = xml.SubElement(root, f"{{{SVG}}}g", {
+        "opacity": str(element.get("opacity", 100) / 100),
+        "transform": (
+            f"rotate({math.degrees(geometry.angle)} {x + width / 2} {y + height / 2})"
+        ),
+    })
+    clip_id = f"image-clip-{index}"
+    clip = xml.SubElement(definitions, f"{{{SVG}}}clipPath", {
+        "id": clip_id, "clipPathUnits": "userSpaceOnUse",
+    })
+    attributes = ("x", "y", "width", "height")
+    xml.SubElement(clip, f"{{{SVG}}}rect", dict(zip(attributes, map(str, geometry.viewport))))
+    image = xml.SubElement(group, f"{{{SVG}}}image", {
+        **dict(zip(attributes, map(str, geometry.raster))),
+        "clip-path": f"url(#{clip_id})",
+        "preserveAspectRatio": "none", f"{{{XLINK}}}href": image_url,
+    })
+    if geometry.scale != (1, 1):
+        flip_x, flip_y = geometry.scale
+        dx = 2 * x + width if flip_x < 0 else 0
+        dy = 2 * y + height if flip_y < 0 else 0
+        # The clip is outside the reflection, but inside the element rotation.
+        group.set("clip-path", image.attrib.pop("clip-path"))
+        image.set("transform", f"matrix({flip_x} 0 0 {flip_y} {dx} {dy})")
 
 
 def emit_connector(group: xml.Element, element: dict, attrs: dict) -> None:

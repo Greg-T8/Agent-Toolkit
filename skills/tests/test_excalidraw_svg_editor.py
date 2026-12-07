@@ -2,8 +2,9 @@
 # Description   : Verify embedded SVG-rendered PNG in the Excalidraw editor
 # Context       : Agent Toolkit offline diagram rendering
 # Author        : Greg Tate & coding agent
-# Last Modified : 2026-12-06
+# Last Modified : 2026-12-07
 # Revision History:
+#   2026-12-07 - Check native crop and scale records after editor import
 #   2026-12-06 - Verify standalone and PNG imports with editable image assets
 #   2026-12-06 - Verify a supplied hosted PNG and decoded source in the editor
 #   2026-12-06 - Initial version
@@ -114,6 +115,10 @@ def verify_import(page: object, path: Path, mime: str, expected: dict) -> None:
         current = loaded[image["id"]]
         for key in ("x", "y", "width", "height", "angle", "fileId", "frameId", "opacity"):
             assert current[key] == image[key], f"{image['id']}: changed {key}"
+        assert current.get("crop") == image.get("crop"), f"{image['id']}: changed crop"
+        assert current.get("scale", [1, 1]) == image.get("scale", [1, 1]), (
+            f"{image['id']}: changed scale"
+        )
         data_url = imported_files[image["fileId"]]["dataURL"]
         assert data_url == expected["files"][image["fileId"]]["dataURL"]
         width, height = page.evaluate("""async (url) => {

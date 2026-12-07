@@ -1,5 +1,18 @@
 # Agent Toolkit bundle changelog
 
+## 1.3.60 - 2026-12-07
+
+- Add source-image cropping and horizontal and vertical flips to Excalidraw
+  SVG 1.4.0. Apply the crop and display sizing before reflection and rotation.
+- Preserve original PNG and JPEG bytes, editable scene metadata, and rounded
+  frame and selected-frame clipping. Visual cropping does not redact assets.
+- Bundle the approved crop and flip scenes and pixel oracle as text so hosted
+  tests don't need attachments or separate image files.
+- Record 1.3.60 as the known-good hosted Chromium Word publication baseline.
+  The targeted crop and flip matrix passed on Chromium and CairoSVG.
+  Complete cross-backend release acceptance remains open. See the
+  [scoped acceptance record](../../../docs/excalidraw-svg/acceptance-record.md#scoped-hosted-acceptance-agent-toolkit-1360).
+
 ## 1.3.59 - 2026-12-06
 
 - Measure visible frame labels with the requested family and weight in
@@ -7,8 +20,10 @@
   outline without the prior excess right-side canvas.
 - Report when font or glyph metrics are unavailable and use conservative
   estimates. Keep selected-frame output and Word profile selection unchanged.
-- Require separate hosted bounds and accessible Word recap tests for
-  acceptance.
+- Hosted Chromium Word publication passed. Complete cross-backend acceptance
+  remains open for CairoSVG 1× whitespace and Unicode glyphs. The automated
+  editorial checker did not run. See the
+  [acceptance record](../../../docs/excalidraw-svg/acceptance-record.md#hosted-chromium-word-publication-agent-toolkit-1359).
 
 ## 1.3.58 - 2026-12-06
 

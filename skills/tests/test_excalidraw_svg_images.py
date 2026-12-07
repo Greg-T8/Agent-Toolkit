@@ -2,8 +2,9 @@
 # Description   : Verify embedded raster assets and image validation
 # Context       : Agent Toolkit offline diagram rendering
 # Author        : Greg Tate & coding agent
-# Last Modified : 2026-12-06
+# Last Modified : 2026-12-07
 # Revision History:
+#   2026-12-07 - Keep invalid scale and crop CLI coverage after adding signed flips
 #   2026-12-06 - Initial version
 # ---------------------------------------------------------------------------
 """Check image pixels, offline validation, and exact source recovery."""
@@ -173,8 +174,8 @@ class ImageTests(unittest.TestCase):
                 self.assertIn("Duplicate JSON key", result.stderr)
             for changes, diagnostic in (
                 ({"width": 0}, "positive width and height"),
-                ({"scale": [-1, 1]}, "flipping"),
-                ({"crop": {}}, "cropping"),
+                ({"scale": [2, 1]}, "image scale"),
+                ({"crop": {}}, "image crop"),
                 ({"status": "pending"}, "status is not saved"),
             ):
                 original = scene["elements"][1]

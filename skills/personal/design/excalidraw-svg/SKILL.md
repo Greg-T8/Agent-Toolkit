@@ -1,8 +1,8 @@
 ---
 name: excalidraw-svg
-description: Create or render editable Excalidraw scenes as offline SVG and PNG using an independent, non-native renderer. Supports clean diagrams with curves, stored elbow routes, patterns, transparency, and inline PNG or JPEG images.
+description: Create or render editable Excalidraw scenes as offline SVG and PNG using an independent, non-native renderer. Supports curves, stored elbow routes, patterns, transparency, and inline PNG or JPEG images with crop and flip.
 metadata:
-  version: "1.3.2"
+  version: "1.4.0"
 ---
 
 # Render Excalidraw scenes as SVG
@@ -46,8 +46,10 @@ approximations and can differ from Excalidraw.
 
 The 1.2.0 vector, alpha, axis-aligned frame, and Word recap baseline passed
 hosted acceptance. Embedded PNG and JPEG rendering passed hosted acceptance
-in 1.3.0 on Chromium and CairoSVG. The 1.3.0 hosted Word recap passed
-functionally, with a contrast defect in the original frame styling.
+in 1.3.0 on Chromium and CairoSVG. Agent Toolkit 1.3.59 / Excalidraw SVG
+1.3.2 is the accepted Chromium-based Word publication baseline, including
+accessible frame styling. The CairoSVG 1× whitespace and Unicode glyph
+checks remain open. Hosted acceptance of crop and flip is separate.
 
 ## Frame styling
 
@@ -90,15 +92,22 @@ Each referenced entry must contain a canonical Base64
 the entry's `id` and `mimeType` must agree with the key and URL. Images must
 be saved, single-frame rasters with upright pixels. Use RGB or grayscale
 JPEG or ordinary SDR PNG. Animated files, nondefault EXIF orientation,
-image cropping, flipping, and rounded image corners are unsupported.
+and rounded image corners are unsupported.
 
-The full raster fills the stored element rectangle, as in the editor. A
-proportional rectangle preserves the intrinsic aspect ratio; a nonproportional
-rectangle scales the axes independently. Source alpha and element opacity
-combine once. Rotation uses the stored element center. Frame clipping uses
-the same rounded scene-space clip as other elements. The standalone SVG
-embeds original raster bytes without re-encoding. Color management and
-resampling can differ between viewers and backends.
+The full raster fills the stored element rectangle unless the scene specifies
+a source `crop`. A crop uses source-pixel coordinates and the decoded
+intrinsic dimensions. Fractional coordinates are supported. The stored
+element width and height scale the cropped viewport independently.
+Each `scale` component is `1` or `-1` for the corresponding horizontal or
+vertical axis. The exporter crops and sizes the source first, reflects the
+displayed crop, then rotates it about the stored element center. Frame
+clipping uses the same rounded scene-space clip as other elements.
+
+Source alpha and element opacity combine once, in scene order. The standalone
+SVG embeds original raster bytes without re-encoding. Color management and
+resampling can differ between viewers and backends. **Cropping and clipping
+do not redact content.** Standalone SVG can expose the full raster and
+`--embed-scene` can expose the full scene and all assets.
 
 The compiler validates every nondeleted image, including off-frame images,
 before writing output. It ignores unreferenced assets for rendering. Images
@@ -111,6 +120,7 @@ Diagnostics identify the element or file reference and the reason for failure.
 | UTF-8 scene input | 8 MiB |
 | Base64 payload per asset; decoded asset bytes | 5,592,408 characters; 4 MiB |
 | Intrinsic raster size | 8,192 px per edge and 16 million pixels |
+| Projected full raster behind a crop | 10 million scene units per edge |
 | Visible image references | 128, including repeated assets |
 | Total referenced raster size | 32 million pixels and 16 MiB of inline URLs, counting repeated references |
 | Serialized SVG | 24 MiB |
@@ -129,6 +139,10 @@ fontconfig match is evidence of system resolution, not proof of editor metrics
 or that every SVG viewer will choose the same font.
 
 ## Render and inspect
+
+For release validation, use the [crop and flip pixel oracle](references/crop-flip/expected.json)
+and its three bundled `.excalidraw` scenes. Their PNG and JPEG assets are
+inline. No fixture attachment or separate binary asset is required.
 
 Use Python 3.11 or later. Vector-only SVG compilation uses the standard library.
 Pillow, when already installed with a discoverable font file, measures text

@@ -1,12 +1,114 @@
 # Excalidraw SVG Hosted Acceptance Record
 
-Agent Toolkit 1.3.57 / Excalidraw SVG 1.3.0 is the known-good functional
-baseline for hosted inline PNG and JPEG rendering and embedded-image Word
-recaps. Both suites passed functionally on December 6, 2026. The Word
-recap recorded a nonblocking frame contrast defect. Neither suite accepts
-image cropping or flipping.
+Agent Toolkit 1.3.60 / Excalidraw SVG 1.4.0 is the known-good hosted
+Chromium-based Word publication baseline. The targeted crop and flip matrix
+passed on Chromium and CairoSVG. Complete cross-backend release acceptance
+remains open. The earlier 1.3.0 results remain the baseline for the full
+embedded-image matrix.
 
-## Release and evidence
+## Scoped hosted acceptance, Agent Toolkit 1.3.60
+
+The December 7, 2026 hosted runs establish separate renderer, Word
+publication, and editorial results. See the [regression evidence inventory](./regression-evidence.md)
+for archive hashes, verification scope, and source provenance.
+
+| Gate | Disposition | Evidence |
+| --- | --- | --- |
+| Targeted crop and flip matrix | Accepted on Chromium and CairoSVG | 54/54 exports (27 per backend), 994/994 sampled pixel comparisons, 23/23 expected rejections, and 54/54 byte-exact editable scene recoveries. |
+| Automatic Word publication | Accepted on Chromium | Automatic selection of Excalidraw SVG 1.4.0, Chromium, and the accessible frame profile. Seven-page recap with two byte-identical PNG embeddings, fully opaque backgrounds, and 18/18 additional publication pixel measurements. |
+| Publication scene and assets | Accepted within the tested scope | Four original assets preserved. The architecture scene contains three actual Excalidraw frames, 20 member elements, five embedded image elements, and four native crop records. |
+| Accessible frame contrast | Accepted against white | 4.76:1 border and 7.58:1 label. No contrast claim for arbitrary adjacent artwork. |
+| Editorial checker | Accepted for final Markdown prose | Zero enforced issues, zero advisory findings, and exit code 0. |
+
+Independent ChatGPT verification confirmed archive integrity, compiler
+identity, original image asset hashes, and inline SVG image payloads.
+It also confirmed all 18 publication pixel measurements, PNG opacity,
+and exact Word image embedding. The Word publication run did not rerun
+CairoSVG. Exact scene recovery does not establish native editor import.
+
+### Compiler delivery
+
+The Word run recovered the previously verified compiler from a generated
+artifact bundle in the ChatGPT Library. The compiler matched the installed
+manifest: 72,872 bytes and SHA-256
+`dc6326982e0b85ce597e0cd3a3ad17db9bcd1f4ef90957dff99cbc7bae26a81c`.
+The run made zero additional compiler transcription attempts. Archive
+extraction and integrity verification took 5.3 milliseconds. This interval
+does not include complete Library retrieval or measure end-to-end cold
+start.
+
+The prior cold staging interval was 288.752 seconds from first write
+to verification. The prior run succeeded on the third attempt.
+
+Evaluate Library-based verified reuse in the
+[shared script delivery pilot](./compiler-delivery.md). Reuse across fresh
+conversations is not established.
+
+### Editorial checker delivery
+
+The installed checker was manually staged in 84.775 seconds from first
+write to integrity verification. The staged script measured 34,604 bytes,
+with Adler-32 `1603433420` and SHA-256
+`607bd9a55f79244a0e861720bd691b161b0b95782ca9ef9a55cf7e2335a3b0bd`.
+
+The byte count and Adler-32 verified source transfer. No published checker
+release SHA-256 was available to the hosted run for independent comparison.
+The recorded SHA-256 identifies the staged bytes, not a release-manifest
+verification. Checker release provenance remains a delivery requirement.
+
+### Open acceptance gates
+
+The successful Word workflow does not close these gates:
+
+- Complete cross-backend release acceptance.
+- CairoSVG Unicode glyph fallback and 1× Latin frame-label whitespace.
+- Remaining aggregate resource-limit boundaries.
+- Crosshatch regression.
+- Hosted native Excalidraw editor import.
+- Cold script staging performance and first-attempt staging reliability.
+- Verified script reuse across fresh conversations.
+
+## Hosted Chromium Word publication, Agent Toolkit 1.3.59
+
+The [67-file Word evidence archive](../../skills/tests/fixtures/excalidraw-svg-word-recap-1.3.2.zip)
+contains the DOCX, editable scenes, original PNG and JPEG assets, renderer
+outputs, seven rendered Word pages, execution logs, and both reports.
+The archive SHA-256 is
+`d9a089172979a46c5099c473421e2cde413da6026f6f7d08310fbf7f840fe119`.
+The archive preserves evidence after execution; it was not a renderer input.
+
+| Check | Hosted result |
+| --- | --- |
+| Automatic selection | Excalidraw SVG 1.3.2, Chromium, and the accessible frame profile |
+| Execution and integrity | Eight successful compiler invocations. The warm copy matched the installed manifest at 65,905 bytes and SHA-256 `410ae785fddee6477810cf8ffeb7a284cfa54ab0845375e36cd930ad0faeac58`. Zero additional staging attempts. |
+| Diagrams and Word embedding | Two fully opaque PNGs: 2,208 × 789 px and 2,352 × 1,106 px. Effective resolution: 339.69 and 361.85 ppi at 6.5 in. Word embeds both PNGs byte for byte. |
+| Scene and original assets | Three actual frames and four embedded image elements. The two original PNG and JPEG asset files retained their bytes in the scene and SVG. |
+| Frame styling | 4.76:1 boundary contrast and 7.58:1 label contrast on white. These ratios apply to the canvas, not every adjacent color. |
+| Viewport | At most 2.67 additional scene units beyond the requested padding. No visible ink from the padded references fell outside the tight viewports. |
+| Final pages | The hosted run visually inspected all seven final Word pages. |
+| Automated editorial checker | Unverified. The script resource was readable as text but not staged to the execution filesystem. No checker run or exit code was recorded. Manual review does not close this criterion. |
+
+Independent ChatGPT verification confirmed archive integrity, the compiler
+digest and byte count, frame styling, original asset integrity, PNG opacity,
+exact Word embedding, and canvas margins. A local recheck confirmed all 67
+ZIP entries and the nested DOCX CRCs, the compiler and fixture digests, SVG
+asset references, the two Word image parts, opacity, canvas contrast, and
+the tight-versus-padded viewport measurements. It also reviewed the seven
+supplied page images as a contact sheet. This was not a rerun of Word or
+the hosted workflow.
+
+The preceding focused bounds report in the same archive is a separate
+gate: 35 passed, two failed, and six unverified. Chromium passed the
+controlled Latin whitespace check at 1× and 3×. CairoSVG passed at 3×
+(1.33 scene units right margin), but at 1× it measured 10 scene units
+against an 8-unit limit. CairoSVG also drew boxes for six wide Unicode
+characters.
+
+The descender stress case exposed spacing against the border, not
+clipping at the canvas edge. Track those issues independently of the
+Chromium publication baseline.
+
+## Embedded-image release and evidence, Agent Toolkit 1.3.57
 
 The [permanent hosted evidence ZIP](../../skills/tests/fixtures/excalidraw-svg-hosted-1.3.0.zip)
 is a byte-for-byte copy of the supplied archive. Its SHA-256 is
@@ -137,9 +239,9 @@ and 7.58:1. On the light canvas, they measured 4.34:1 and 6.92:1.
 The dark label measured 2.36:1. These are canvas measurements, not
 compliance claims for arbitrary artwork or unknown backdrops.
 
-Agent Toolkit 1.3.59 is a local candidate. Do not mark it hosted accepted
-until both the [focused frame bounds test](./hosted-frame-label-bounds-prompt.md)
-and [automatic Word recap test](./hosted-word-recap-prompt.md) pass.
+Agent Toolkit 1.3.59 supersedes this result for
+[Chromium Word publication](#hosted-chromium-word-publication-agent-toolkit-1359).
+It does not close the cross-backend [focused frame bounds test](./hosted-frame-label-bounds-prompt.md).
 
 ## Open checks from the earlier rendering report
 
