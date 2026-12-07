@@ -7,6 +7,10 @@ Generate a single verified text distribution at build time if the source is
 split. Separately retrieved executable modules are not the first choice.
 This recommendation does not authorize or implement a delivery refactor.
 
+The [1.3.61 local pilot](./shared-script-delivery-pilot.md) implements the
+two-consumer protocol below without changing either executable. The
+historical proposal and measurements remain for comparison.
+
 ## Hosted evidence from Agent Toolkit 1.3.60
 
 The [Word recap](./acceptance-record.md#compiler-delivery) reused a verified

@@ -12,7 +12,7 @@ complete cross-backend release acceptance.
 | 2a | Accessible SVG frame styling | [Hosted Chromium Word publication accepted in 1.3.2](./acceptance-record.md#hosted-chromium-word-publication-agent-toolkit-1359). |
 | 3 | Native source crop and signed flips | [Scoped hosted acceptance in 1.4.0](./acceptance-record.md#scoped-hosted-acceptance-agent-toolkit-1360): targeted matrix on both backends and Chromium Word publication. |
 | Separate | CairoSVG frame typography | [Investigate scale-dependent whitespace, Unicode fallback, glyph diagnostics, and descender spacing](./cairosvg-frame-text-investigation.md). Keep cross-backend acceptance open. |
-| Next | Shared script delivery | [Pilot verified delivery](./compiler-delivery.md#validation-strategy-for-the-shared-protocol) for both consumers. Measure cold staging and first-attempt reliability, test Library reuse across fresh conversations, and establish checker release provenance. |
+| Next | Shared script delivery | [Test the local 1.3.61 pilot in ChatGPT](./hosted-script-delivery-prompt.md). Verify resource access and both consumers before benchmarking cold staging, warm reuse, and authorized Library recovery. Keep 1.3.60 as the publication baseline. |
 | Separate | Remaining release regressions | Cover crosshatch and remaining aggregate resource-limit boundaries. Verify native Excalidraw editor import in the hosted environment as a separate gate. |
 | Separate | Optional publication-safe output | Evaluate as an explicit, noneditable derivative. Do not delay or change the default editable export contract. |
 | 4 | Rounded elbow joins | Preserve stored routes, endpoints, and tangent directions. Test short segments, consecutive turns, dashes, rotation, and bounds against Full. |
@@ -20,9 +20,10 @@ complete cross-backend release acceptance.
 | 6 | Additional patterned fills | Compare spacing, opacity, rotation, and clipping on both backends. Document non-native differences. |
 | 7 | Connector and text fidelity | Improve curve interpolation, font metrics, and fallback diagnostics with native references. No packaged font requirement. |
 
-The [compiler delivery evaluation](./compiler-delivery.md) runs independently
-of the feature roadmap. Benchmark deterministic staging before changing
-the shipped format. Keep Lite, SVG, Full, and the PNG backends independently
+The [script delivery pilot](./shared-script-delivery-pilot.md) runs independently
+of the feature roadmap. Do not adopt the format more widely before hosted
+measurement. If transcription still dominates, test compact text separately.
+Keep Lite, SVG, Full, and the PNG backends independently
 selectable. Keep the optional SVG-only frame styling profile separate;
 styling may change chrome bounds but must not change the frame clip,
 membership, or selected-frame geometry.

@@ -1,4 +1,5 @@
 skills/personal/design/excalidraw-svg/scripts/render_scene.py text eol=lf
+skills/pilots/shared-script-delivery/* text eol=lf
 skills/tests/fixtures/excalidraw-svg-hosted-1.2.0/** -text
 skills/tests/fixtures/excalidraw-svg-hosted-1.3.52.excalidraw text eol=lf
 skills/tests/fixtures/excalidraw-svg-images.excalidraw text eol=lf
