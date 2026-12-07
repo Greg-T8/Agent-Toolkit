@@ -6,6 +6,22 @@ passed on Chromium and CairoSVG. Complete cross-backend release acceptance
 remains open. The earlier 1.3.0 results remain the baseline for the full
 embedded-image matrix.
 
+## Shared distribution diagnostics, Agent Toolkit 1.3.61 and 1.3.62
+
+Task 04B recovered the 1.3.61 compiler, checker, and verifier in one
+fresh conversation through authorized Library materialization. It staged
+12,283 bytes of full manifests from current installed resources and
+executed both consumers. This confirms one authorized Library recovery,
+not repeatability. The original Task 04A and Task 04B archives were not
+available for direct replay during final local verification.
+
+The [Task 04C local candidate](./manifest-delivery-optimization.md) adds
+an installed compact record that authenticates full manifests recovered
+from Library. It preserves the consumers, verifier, and source block
+index. The [next hosted diagnostic](./hosted-manifest-delivery-diagnostic.md)
+separates first cache creation from a fresh compatible-cache run. Neither
+that mechanism nor its hosted timing targets are accepted yet.
+
 ## Scoped hosted acceptance, Agent Toolkit 1.3.60
 
 The December 7, 2026 hosted runs establish separate renderer, Word

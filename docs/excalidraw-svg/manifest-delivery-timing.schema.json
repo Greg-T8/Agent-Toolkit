@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Task 04C manifest delivery diagnostic",
+  "description": "One record per phase. A null measurement means unknown or not observed.",
+  "type": "object",
+  "required": ["phase", "release", "environment_id", "clock", "start_before_discovery",
+    "identities", "events", "transfers", "elapsed_to", "invocations", "verdict"],
+  "properties": {
+    "phase": {"enum": ["bootstrap", "fresh_compatible_cache", "warm", "negative_probe"]},
+    "release": {"type": "string"},
+    "environment_id": {"type": "string"},
+    "clock": {"type": "string", "description": "Clock and measurement scope."},
+    "start_before_discovery": {"type": ["string", "null"], "format": "date-time"},
+    "cache_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+    "cache_disposition": {"type": ["string", "null"]},
+    "identities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["role", "installed_locator", "expected_bytes", "expected_sha256",
+          "observed_bytes", "observed_sha256", "status"],
+        "properties": {
+          "role": {"enum": ["compiler", "checker", "verifier", "host_helper",
+            "compiler_manifest", "checker_manifest", "trust_record"]},
+          "installed_locator": {"type": "string"},
+          "expected_bytes": {"$ref": "#/$defs/bytes"},
+          "expected_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+          "observed_bytes": {"$ref": "#/$defs/bytes"},
+          "observed_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+          "status": {"$ref": "#/$defs/status"}
+        }
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "start", "end", "elapsed_ms", "scope", "status"],
+        "properties": {
+          "name": {"enum": ["catalog_discovery", "installed_resource_read",
+            "compact_record_staging", "bootstrap_code_staging", "local_probe",
+            "library_title_search", "library_zip_metadata_listing",
+            "library_materialization", "archive_inspection", "restricted_member_read",
+            "manifest_verification", "executable_verification", "helper_verification",
+            "fallback_staging", "block_recovery", "consumer_execution", "cache_creation",
+            "cache_retention", "other"]},
+          "start": {"type": ["string", "null"], "format": "date-time"},
+          "end": {"type": ["string", "null"], "format": "date-time"},
+          "elapsed_ms": {"$ref": "#/$defs/ms"},
+          "scope": {"enum": ["service", "local", "orchestration_inclusive", "unknown"]},
+          "status": {"$ref": "#/$defs/status"},
+          "bytes": {"$ref": "#/$defs/bytes"},
+          "locator": {"type": ["string", "null"]},
+          "notes": {"type": "string"}
+        }
+      }
+    },
+    "transfers": {
+      "type": "object",
+      "required": ["unique_trust_metadata_bytes", "trust_metadata_bytes_staged",
+        "bootstrap_code_bytes_staged", "full_manifest_transcription_bytes",
+        "consumer_transcription_bytes", "verifier_transcription_bytes",
+        "host_helper_transcription_bytes", "warm_additional_executable_staging_bytes",
+        "total_staged_bytes"],
+      "properties": {
+        "unique_trust_metadata_bytes": {"$ref": "#/$defs/bytes"},
+        "trust_metadata_bytes_staged": {"$ref": "#/$defs/bytes"},
+        "bootstrap_code_bytes_staged": {"$ref": "#/$defs/bytes"},
+        "full_manifest_transcription_bytes": {"$ref": "#/$defs/bytes"},
+        "consumer_transcription_bytes": {"$ref": "#/$defs/bytes"},
+        "verifier_transcription_bytes": {"$ref": "#/$defs/bytes"},
+        "host_helper_transcription_bytes": {"$ref": "#/$defs/bytes"},
+        "warm_additional_executable_staging_bytes": {"$ref": "#/$defs/bytes"},
+        "total_staged_bytes": {"$ref": "#/$defs/bytes"}
+      }
+    },
+    "elapsed_to": {
+      "type": "object",
+      "description": "All measured from start_before_discovery, not the sum of service durations.",
+      "required": ["both_executables_verified_ms", "all_inputs_verified_ms",
+        "both_consumers_executed_ms"],
+      "properties": {
+        "both_executables_verified_ms": {"$ref": "#/$defs/ms"},
+        "all_inputs_verified_ms": {"$ref": "#/$defs/ms"},
+        "both_consumers_executed_ms": {"$ref": "#/$defs/ms"}
+      }
+    },
+    "invocations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["skill", "command", "exit_code", "delivery_path",
+          "verified_before_execution", "execution_ms"],
+        "properties": {
+          "skill": {"enum": ["excalidraw-svg", "editorial-style"]},
+          "command": {"type": ["array", "null"], "items": {"type": "string"}},
+          "cwd": {"type": ["string", "null"]},
+          "exit_code": {"type": ["integer", "null"]},
+          "delivery_path": {"type": ["string", "null"]},
+          "verified_before_execution": {"type": ["boolean", "null"]},
+          "execution_ms": {"$ref": "#/$defs/ms"}
+        }
+      }
+    },
+    "unverified_invocation_count": {"type": ["integer", "null"], "minimum": 0},
+    "verdict": {"$ref": "#/$defs/status"},
+    "limitations": {"type": "array", "items": {"type": "string"}}
+  },
+  "$defs": {
+    "status": {"enum": ["passed", "failed", "unverified", "blocked", "not_applicable"]},
+    "bytes": {"type": ["integer", "null"], "minimum": 0},
+    "ms": {"type": ["number", "null"], "minimum": 0}
+  }
+}

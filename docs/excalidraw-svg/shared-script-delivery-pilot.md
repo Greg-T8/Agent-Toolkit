@@ -1,9 +1,13 @@
 # Agent Toolkit Shared Script Delivery Pilot
 
-**Recommendation:** Run the [hosted capability check and acceptance prompt](./hosted-script-delivery-prompt.md)
-against the local 1.3.61 candidate. Keep 1.3.60 as the accepted Chromium
-Word publication baseline. No hosted delivery or performance gate has
-passed for the candidate.
+For the next hosted check, use the [1.3.62 manifest recovery diagnostic](./hosted-manifest-delivery-diagnostic.md).
+The results below describe the original 1.3.61 pilot. See the
+[acceptance record](./acceptance-record.md#shared-distribution-diagnostics-agent-toolkit-1361-and-1362)
+for what Task 04B verified after this pilot was built.
+
+Keep 1.3.60 as the accepted Chromium Word publication baseline.
+Task 04B demonstrated one authorized recovery, not repeatability or a
+performance gate.
 
 ## Candidate provenance
 
@@ -81,11 +85,10 @@ hashes the verifier bytes before loading them. The verifier is an extra
 10,709-byte transfer if the host cannot reuse it. Include that cost in
 any end-to-end comparison.
 
-Local ZIP entries are independently addressable. The historical hosted
-evidence proves a complete compiler text read and a later authorized
-Library reuse. It does not prove independent block reads or a portable
-handoff from Library to execution. The candidate has not been installed
-in ChatGPT.
+Local ZIP entries are independently addressable. The hosted evidence
+includes a complete compiler text read and one authorized Library
+materialization and execution. It does not establish independent hosted
+block reads or a repeatable handoff from Library to execution.
 
 When only complete text is readable, aligned line ranges can identify
 some failed blocks, but they cannot make the host fetch only those
@@ -176,13 +179,15 @@ the consumers.
 The initial Chromium-only regression run skipped eight
 CairoSVG cases before the existing native libraries were located.
 
-## Hosted decision
+## Original pilot benchmark plan
 
-Run the [hosted prompt](./hosted-script-delivery-prompt.md) and capture the
-[benchmark record](./script-delivery-measurements.md). Start by confirming
-that installed manifests and verifier text can reach the execution
-filesystem. Independent block access and authorized Library
-materialization must each be observed, not assumed.
+The original [hosted prompt](./hosted-script-delivery-prompt.md) and
+[benchmark record](./script-delivery-measurements.md) remain historical.
+Defer the five-session benchmark until the 1.3.62 recovery mechanism has
+its own hosted diagnostic. The original plan starts by confirming that
+installed manifests and verifier text can reach the execution filesystem.
+Independent block access and authorized Library materialization must each
+be observed, not assumed.
 
 Require verified first-pass staging in five fresh sessions, zero
 unverified executions, and zero retranscription on verified warm runs.
