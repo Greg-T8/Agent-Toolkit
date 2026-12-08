@@ -14,13 +14,13 @@ release and delivery gates.
 | `SVG-A5` | Hosted frame clipping suite | Hosted accepted, 1.2.0 | 24 positive frame exports and eight expected rejections. |
 | `SVG-I1` | Inline PNG and JPEG rendering | Hosted accepted, 1.3.0 | 48 successful renders, 64 expected rejections, and verified assets, pixels, and metadata. |
 | `SVG-A6` | Embedded-image Word recap | Hosted functional pass, 1.3.0 | Eight pages, two byte-identical opaque PNGs, and one nonblocking frame contrast defect. See the [Word gate](#embedded-image-word-gate). |
-| `SVG-D1` | Shared script delivery | 1.3.62 local candidate; hosted diagnostic pending | [Task 04B](./manifest-delivery-optimization.md#prior-diagnostic-evidence) established one 1.3.61 Library recovery. Verify the current compact record, full manifest reuse, and bootstrap cost before testing repeatability. |
+| `SVG-D1` | Shared script delivery | 1.3.63 scoped hosted functional pass; package designation blocked | [Task 04J closeout](./acceptance-record.md#scoped-shared-delivery-acceptance-agent-toolkit-1363): two consumers with an existing compatible ChatGPT Library cache. Exact hosted package provenance remains open. The benchmark is deferred. |
 | `SVG-D2` | Frame accessibility and presentation | 1.4.0 hosted Chromium Word accepted | The [publication evidence](./acceptance-record.md#scoped-hosted-acceptance-agent-toolkit-1360) covers automatic profile selection, contrast against white, and publication pixels. |
 | `SVG-D3` | Cross-backend frame typography | Open | [CairoSVG text investigation](./cairosvg-frame-text-investigation.md): 1× whitespace, Unicode fallback, missing-glyph diagnostics, and descender spacing. |
 | `SVG-I2` | Native image cropping and flipping | Scoped hosted acceptance, 1.4.0 | Targeted Chromium and CairoSVG matrix plus Chromium Word publication passed. See the [regression evidence inventory](./regression-evidence.md). |
 | `SVG-R1` | Complete cross-backend release acceptance | Open | Retest CairoSVG text, crosshatch, and remaining aggregate resource-limit boundaries. |
 | `SVG-E1` | Hosted native Excalidraw editor import | Open | Verify import and editing in the hosted native editor. Exact scene recovery and local editor tests do not close this gate. |
-| `SVG-P1` | Publication-safe export | Evaluated; not implemented | Review the [separate publication profile](./image-crop-and-flip.md#publication-safe-export). Do not change default editable exports. |
+| `SVG-P1` | Publication-safe export | Next proposed feature; not implemented | Review the [feature decision gate](./roadmap.md#next-feature-decision) for an opt-in flattened PNG. Keep default editable outputs unchanged. |
 
 ## Embedded-image Word gate
 

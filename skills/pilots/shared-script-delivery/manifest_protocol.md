@@ -1,95 +1,97 @@
-# Verified Script Delivery: Compact Manifest Recovery
+# Verified Script Delivery: Independent Loader
 
-This procedure is for the installed Agent Toolkit `@BUNDLE@` candidate.
-It runs the unchanged compiler or checker through the genuine shared
-verifier. Trust the selected installed skill resources, not a cache, a
-Library record, or a hash printed by a staged executable.
+Use this procedure to run Excalidraw SVG or the editorial checker from the
+installed Agent Toolkit `@BUNDLE@` pilot. Select the intended installed
+release before reading any cache. Never take the loader or trust record from
+Library, a tool-generated hash, or a previous conversation.
 
-## Select the inputs
+## Select a route
 
-1. Read [the compact trust record](release-trust.json) from the current
-   installed skill. Check its schema and requested bundle release. If both
-   pilot skills are used, confirm their installed records agree. Copy the
-   record to the execution tool without substituting values from Library.
-2. Set a short private execution root. Probe only the expected release
-   metadata and executable paths beneath that root. Check each exact
-   file against the installed byte count and SHA-256, including cached
-   full manifests and the shared verifier. Run one attempt at a time
-   under this root. Do not share it with other processes or place it in an
-   import directory. If the root contains links or unexpected files next
-   to a consumer, use a fresh private root without deleting prior files.
-3. For remaining files, use an authorized Library artifact if the host
-   supports raw byte materialization into this execution environment.
-   Search for the release cache first. If title search misses, use a
-   bounded ZIP-filtered metadata listing for the authorized cache or
-   artifact. Do not require a historical filename or item ID. Never read
-   unrelated Library contents. Inspect the archive, then read only the
-   named members that the installed record can authenticate.
-4. If a full manifest is missing or invalid, read the current installed
-   `scripts/release-manifest.json` for that skill and stage its exact bytes.
-   Independently check it against the compact record. A first install or
-   release upgrade may require this extra work even if the executable
-   bytes match a prior artifact. Keep verified executable candidates
-   while replacing missing manifests. Stage the installed verifier from
-   `references/verify-and-run.py.txt` only if no matching copy exists.
-5. If a consumer executable is unavailable or invalid, fetch its exact
-   installed source or recover indexed blocks. Preserve UTF-8 bytes,
-   including final line feeds. A current full manifest is required for
-   every route. If installed content cannot be transferred and verified,
-   stop before invoking the consumer.
+1. Read [the installed loader](manifest-host.md) once per execution
+   environment. Run its exact Python block with a trusted interpreter and
+   standard-library import environment. It pins this release and the complete
+   installed trust record. You can keep the loader in that environment for
+   subsequent launches. Inline code still counts as transfer.
+2. Before each launch, read [the current installed record](release-trust.json)
+   as exact UTF-8 bytes, including its final line feed. If both skills are in
+   use, confirm that their installed records agree. Reuse a staged copy only
+   after a fresh installed read matches it. Do not rewrite matching bytes.
+3. Use an absolute path beneath a trusted parent for a private execution
+   root. Run one launch at a time. Do not share the root or put it on the
+   interpreter's import path. If a path contains links, reparse points,
+   special files, or unexpected executable neighbors, switch to a fresh
+   private root without deleting the old one.
+4. If the local cache is missing inputs, look for the exact authorized
+   `agent-toolkit-@BUNDLE@-delivery-cache.zip` filename in Library. If search
+   misses, use ZIP-filtered metadata listing and paginate within a fixed
+   budget of up to three pages per release. Record any host-imposed lower
+   limit. Select one exact release-compatible artifact using its reported
+   filename and available provenance. Do not download unrelated or
+   ambiguous archives to inspect them. If current lookup fails and migration
+   is authorized, apply the same lookup to one prior release.
+
+If the host cannot list or materialize the authorized archive as raw bytes,
+record that limit. Use installed resources without a manual attachment or
+runtime download.
+
+Stage exact installed resources, not recalled content. Start with the
+missing host helper, manifests, or verifier. Use the exact cache member
+paths in the table to stage them separately. Use installed source or indexed
+blocks only for consumers that lack a verified copy. Stop if an exact
+fallback cannot be verified.
 
 ## Authenticate and invoke
 
-Use the [independent bootstrap](manifest-host.md) as trusted execution-tool
-code. Do not load the bootstrap from an artifact. It verifies the exact
-host helper bytes against the installed record before loading them. Use
-`load_host(raw, "@BUNDLE@", root, archive=archive_path, installed=staged_dir)`
-to get the helper's functions. Supply only optional locations that exist.
-The helper itself can come from the cache, Library, or the installed
-`references/manifest-host.py.txt` resource. The first install or upgrade
-may require staging that extra resource. Record bootstrap transfer and
-helper materialization separately.
+Call `load_host(raw, "@BUNDLE@", root, archive=archive_path, installed=staged_dir)`.
+Pass `Path` objects for available locations and exact installed record
+bytes as `raw`. Omit unavailable locations.
 
-The functions below are the matching keys in the namespace returned by
-`load_host`. They recheck the current trust record, then authenticate
-the unchanged verifier and original full manifest before invoking the
-verifier. This requires only the existing Python execution environment.
+The loader checks this release and the record digest, then checks the selected
+helper's complete byte count and SHA-256. It compiles those same in-memory
+bytes. Do not retry by loading an archive prefix, running a cached file, or
+dropping an integrity check.
 
-- If `load_host` cannot authenticate a local helper, try it again with
-  the authorized archive or an exact installed helper staged separately.
-- Use `collect(raw, "@BUNDLE@", root)` for the local probe. `raw` is the
-  fresh installed compact record as bytes. `root` is the private execution
-  path. Inspect the returned events and list the missing or rejected files.
-- For a supported Library materialization, rerun `collect` with
-  `archive=archive_path`. If Library is unavailable, record the reason
-  and use the installed fallback. Pass `installed=staged_dir` for any
-  exact installed manifests or verifier staged separately from the cache.
-  Name staged files by the cache members in the table below.
-- Call `run_verified(raw, "@BUNDLE@", skill, root, values, args)` with the
-  verified mapping returned by `collect`. Use `excalidraw-svg` or
-  `editorial-style` as the skill and the original consumer arguments as
-  `args`. Reread the installed record and recheck the inputs for every
-  launch. Retain the host gate record and the genuine verifier's JSON
-  command, final integrity check, and consumer exit. If the gate refuses
-  a launch, record a null consumer command and exit.
-- For installed source, supply `source=source_path` for complete text or
-  `blocks=block_dir` for indexed files. Name blocks exactly as listed in
-  the full manifest. Replace only the failed ordinals when separate reads
-  work. If the host exposes only complete text, retry that resource when
-  the existing copy cannot be aligned with the block index. Never fill
-  missing source by inference.
+Use the matching keys in the returned namespace:
 
-The host checks the staged manifest before it invokes the verifier.
-The verifier validates the block index and every block used in fallback,
-checks the complete executable immediately before invoking it, and gives
-the compiler the authenticated full manifest as its sidecar. A sidecar
-is never a trust source. Cache digests check byte identity against trusted
-installed resources. They are not signatures.
+- Call `launch(raw, "@BUNDLE@", skill, root, args, archive=archive_path, installed=staged_dir)`
+  when all inputs are present. Select `excalidraw-svg` or `editorial-style` and
+  pass the original consumer arguments. To avoid a separate tool round trip,
+  call it in the same instrumented action as `load_host`.
+- For a diagnostic or incremental fallback, call
+  `collect(raw, "@BUNDLE@", root, archive=archive_path, installed=staged_dir)`.
+  Inspect the recorded local, Library, and installed results. Pass the verified
+  mapping to `run_verified(raw, "@BUNDLE@", skill, root, values, args)`.
+- Both invocation functions accept `source=source_path` for exact installed
+  source or `blocks=block_dir` for indexed source. Use the names in the
+  installed full manifest. Replace only rejected ordinals when indexed reads
+  are available. Do not infer missing text.
 
-## Cache artifact
+The loader checks allowlisted ZIP paths, duplicate names, special-file flags,
+compression, encryption, and size bounds before reading the helper member.
+It reads a bounded archive snapshot and only the exact named member, with
+Python's ZIP cyclic redundancy check (CRC). The authenticated helper uses the
+same inspected snapshot for the initial selection, avoiding a second read.
 
-The format is a versioned ZIP named `agent-toolkit-@BUNDLE@-delivery-cache.zip`.
-Its executable and metadata members have these exact names:
+The authenticated helper checks the full installed-record schema and
+authenticates each resource before use. The unchanged verifier checks the full manifest,
+the block index, each recovered block, and the final executable before
+invoking the consumer. The compiler sidecar is output metadata, not a trust
+source.
+
+Record the loader result, host gate, genuine verifier command, final integrity
+check, and exit code. If the gate blocks, record a null consumer command
+and exit code.
+
+The record pin detects a wrong release or changed bytes. It does not sign
+the archive or establish fresh host retrieval cryptographically. Correct
+installed-source selection and exact record retrieval are host-mediated.
+Never reuse a historical record in place of that retrieval.
+
+## Cache contract and migration
+
+A dedicated ZIP may contain only these exact paths. Missing members require
+a verified fallback. Diagnostic ZIPs with extra files are not delivery
+inputs.
 
 | Role | Cache member |
 | --- | --- |
@@ -98,26 +100,19 @@ Its executable and metadata members have these exact names:
 | Compiler | `verified/excalidraw-svg/render_scene.py` |
 | Checker | `verified/editorial-style/editorial_check.py` |
 | Shared verifier | `evidence/verify-and-run.py.txt` |
-| Authenticated host helper | `evidence/manifest-host.py.txt` |
+| Host helper | `evidence/manifest-host.py.txt` |
 
-Do not include the trust record, user data, test outputs, or logs in a new
-cache. The reader can use matching members from an authorized diagnostic
-ZIP using these same names. It checks all member metadata for unsafe paths,
-special files, duplicate names, unsupported compression, and size limits.
-It reads only needed members and does not extract a directory tree.
-The current installed record decides whether each member can be reused.
+Only after the installed identities match may a prior artifact supply
+individual resources. A 1.3.62 dedicated cache can supply the compiler,
+checker, and verifier if their exact bytes match. It cannot supply either
+current manifest or the current helper. Stage those three resources from the
+current installation before invoking either consumer. Do not relabel or
+modify the prior cache.
 
-The helper allows a populated cache to avoid staging its full source as
-well as the manifests. A prior cache without the helper can still supply
-matching members after the installed helper is staged and authenticated.
-
-If authorized to create a cache artifact, call
-`create_cache(raw, "@BUNDLE@", values, output)` with all six verified
-current byte strings and a new output `Path` with the release cache name.
-After fallback, use `collect` again to verify the recovered script from
-the private cache, not the staged source. Creation does not establish that
-the host saves or exposes the ZIP
-to a later conversation. Use only supported artifact and Library
-operations. Do not require an upload, attachment, or persistent local disk
-across conversations. If discovery or direct byte materialization is
-unsupported, report that limit and use installed resources.
+After both consumers are recovered, collect their resources again from the
+private cache. If authorized to retain all six verified resources, call
+`create_cache(raw, "@BUNDLE@", values, output)` with a new output `Path`
+named `agent-toolkit-@BUNDLE@-delivery-cache.zip`. Do not include the trust
+record, outputs, user data, or logs. Archive creation does not prove that
+the host displays it in Library in another conversation. Record that
+separate discovery and byte-materialization result when it occurs.

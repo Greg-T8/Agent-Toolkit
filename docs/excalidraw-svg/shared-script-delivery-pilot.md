@@ -1,6 +1,6 @@
 # Agent Toolkit Shared Script Delivery Pilot
 
-For the next hosted check, use the [1.3.62 manifest recovery diagnostic](./hosted-manifest-delivery-diagnostic.md).
+For the next hosted check, use the [1.3.63 independent loader diagnostic](./hosted-independent-loader-diagnostic.md).
 The results below describe the original 1.3.61 pilot. See the
 [acceptance record](./acceptance-record.md#shared-distribution-diagnostics-agent-toolkit-1361-and-1362)
 for what Task 04B verified after this pilot was built.
@@ -183,8 +183,8 @@ CairoSVG cases before the existing native libraries were located.
 
 The original [hosted prompt](./hosted-script-delivery-prompt.md) and
 [benchmark record](./script-delivery-measurements.md) remain historical.
-Defer the five-session benchmark until the 1.3.62 recovery mechanism has
-its own hosted diagnostic. The original plan starts by confirming that
+Defer the five-session benchmark until the 1.3.63 independent loader passes
+its focused hosted check. The original plan starts by confirming that
 installed manifests and verifier text can reach the execution filesystem.
 Independent block access and authorized Library materialization must each
 be observed, not assumed.

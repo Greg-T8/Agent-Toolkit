@@ -1,24 +1,25 @@
 # ---------------------------------------------------------------------------
 # Description   : Authenticate and recover release metadata before verification
-# Context       : Agent Toolkit 1.3.62 shared script delivery diagnostic
+# Context       : Agent Toolkit shared script delivery pilot
 # Author        : Greg Tate & coding agent
 # Last Modified : 2026-12-07
 # Revision History:
+#   2026-12-07 - Load after independent authentication and enforce the record pin
 #   2026-12-07 - Harden cache paths, ZIP inspection, and pre-launch audit
 #   2026-12-07 - Initial version
 # ---------------------------------------------------------------------------
 
-# This code runs in the host, not from the untrusted candidate archive.
+# The installed loader injects the verified helper and its archive/path guards.
 import hashlib
 import json
+import os
 import re
-import stat
 import sys
 import tempfile
-import zlib
 from pathlib import Path
 from time import perf_counter
-from zipfile import ZIP_DEFLATED, ZIP_STORED, BadZipFile, ZipFile, ZipInfo
+from typing import Callable
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 # Accept only the two pilot consumers and their known cache member aliases.
 CONSUMERS = {
@@ -31,12 +32,20 @@ HOST = "evidence/manifest-host.py.txt"
 HOST_PATH = "references/manifest-host.py.txt"
 LIMIT = 1024 * 1024
 AUTHENTICATED_HOST: bytes
+TRUST_SHA256: str
+CACHE_SNAPSHOT: tuple[Path, ZipFile] | None
+CANDIDATE_ERRORS: tuple[type[Exception], ...]
+open_cache: Callable[[Path], ZipFile]
+private_path: Callable[[Path, Path], None]
 
 
 # Parse the independently retrieved installed trust anchor.
 def inventory(raw: bytes, release: str) -> dict:
     """Return the pinned identities, keyed by exact archive member name."""
-    if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", release) or len(raw) > 2048:
+    if (
+        not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", release) or len(raw) > 2048
+        or hashlib.sha256(raw).hexdigest() != TRUST_SHA256
+    ):
         raise ValueError("invalid release identity or trust record size")
     record = json.loads(raw.decode("utf-8"), object_pairs_hook=unique_object)
     if (
@@ -111,103 +120,6 @@ def read_file(path: Path, item: dict) -> bytes:
         return stream.read(item["bytes"] + 1)
 
 
-# Inspect a bounded materialized ZIP before reading any payload.
-def inspect_archive(archive: ZipFile) -> dict:
-    """Reject ambiguous names, special members, and excessive expansion."""
-    members, seen = {}, {}
-    listing = archive.infolist()
-    if len(listing) > 256 or sum(item.file_size for item in listing) > 4 * LIMIT:
-        raise ValueError("archive exceeds metadata bounds")
-    for item in listing:
-        name = item.orig_filename
-        parts = name.rstrip("/").split("/")
-        kind = stat.S_IFMT(item.external_attr >> 16)
-        key = "/".join(parts).casefold()
-        if (
-            not re.fullmatch(r"[A-Za-z0-9 ._()-]+(?:/[A-Za-z0-9 ._()-]+)*/?", name)
-            or any(part in ("", ".", "..") or part.endswith((".", " ")) for part in parts)
-            or key in seen or name != item.filename
-            or kind not in (0, stat.S_IFREG, stat.S_IFDIR)
-            or (kind != 0 and item.is_dir() != (kind == stat.S_IFDIR))
-            or (item.is_dir() and item.file_size)
-            or item.file_size > LIMIT or item.flag_bits & 1
-            or item.compress_type not in (ZIP_STORED, ZIP_DEFLATED)
-        ):
-            raise ValueError(f"unsafe or duplicate ZIP member: {name!r}")
-        seen[key] = item.is_dir()
-        if not item.is_dir():
-            members[name] = item
-    for name in seen:
-        parent = name.rpartition("/")[0]
-        while parent:
-            if seen.get(parent) is False:
-                raise ValueError(f"ZIP file is also a parent directory: {parent!r}")
-            parent = parent.rpartition("/")[0]
-    return members
-
-
-# Keep local cache reads and replacements inside the session-owned root.
-def private_path(root: Path, path: Path, directory: bool = False) -> None:
-    """Refuse links, reparse points, and non-regular entries inside the cache."""
-    parts = path.relative_to(root).parts
-    current = root
-    for index in range(len(parts) + 1):
-        try:
-            info = current.lstat()
-        except FileNotFoundError:
-            return
-        allowed = stat.S_ISDIR if index < len(parts) or directory else stat.S_ISREG
-        if not allowed(info.st_mode) or getattr(info, "st_file_attributes", 0) & 0x400:
-            raise ValueError(f"unexpected entry in private cache: {current}")
-        if index < len(parts):
-            current = current / parts[index]
-
-
-# Verify the optional reusable helper before interpreting any of its bytes.
-def load_host(
-    raw: bytes, release: str, root: Path, archive: Path | None = None,
-    installed: Path | None = None,
-) -> dict:
-    """Load only the independently verified helper into a new namespace."""
-    item = inventory(raw, release)[HOST]
-    start = perf_counter()
-    local = root / "meta" / release / HOST
-    private_path(root, local)
-    payload, route = b"", "local"
-    try:
-        payload = read_file(local, item)
-    except OSError:
-        pass
-    if not checked(payload, item) and archive is not None:
-        route = "library"
-        try:
-            with archive.open("rb") as stream:
-                if stream.seek(0, 2) > 2 * LIMIT:
-                    raise ValueError("ZIP exceeds materialization limit")
-                with ZipFile(stream) as source:
-                    member = inspect_archive(source).get(HOST)
-                    if member is not None and member.file_size == item["bytes"]:
-                        payload = source.read(member)
-        except (OSError, RuntimeError, ValueError, BadZipFile, zlib.error):
-            route = "library_rejected"
-    if not checked(payload, item) and installed is not None:
-        route = "installed"
-        try:
-            payload = read_file(installed / HOST, item)
-        except OSError:
-            route = "installed_unavailable"
-    if not checked(payload, item):
-        raise ValueError(f"no authenticated host helper: {route}")
-    print(json.dumps({
-        "phase": "host_bootstrap", "path": route, "identity": item,
-        "elapsed_ms": (perf_counter() - start) * 1000,
-    }), file=sys.stderr, flush=True)
-    namespace = {"__name__": "manifest_host", "AUTHENTICATED_HOST": payload}
-    exec(compile(payload, HOST, "exec"), namespace)
-    return namespace
-
-
-# BEGIN INSTALLED HOST HELPER
 # Locate the original verifier cache without promoting unverified sidecars.
 def script_cache(root: Path, release: str, skill: str, item: dict) -> Path:
     """Return the unchanged verifier's digest-keyed executable path."""
@@ -239,7 +151,7 @@ def collect(
             matches = (len(data), digest) == (item["bytes"], item["sha256"])
             status = "verified" if matches else "mismatch"
             verification_ms = (perf_counter() - read_end) * 1000
-        except (OSError, RuntimeError, ValueError, BadZipFile, zlib.error):
+        except CANDIDATE_ERRORS:
             data, digest, status = b"", None, "unavailable"
             read_end, verification_ms = perf_counter(), None
         if status == "verified":
@@ -258,27 +170,26 @@ def collect(
     # Use metadata-only inspection, then read only exact missing allowlisted members.
     if archive is not None and files.keys() - values.keys():
         start = perf_counter()
+        reuse_snapshot = CACHE_SNAPSHOT is not None and CACHE_SNAPSHOT[0] == archive
         try:
-            with archive.open("rb") as stream:
-                if stream.seek(0, 2) > 2 * LIMIT:
-                    raise ValueError("ZIP exceeds materialization limit")
-                with ZipFile(stream) as source:
-                    members = inspect_archive(source)
-                    events.append({
-                        "path": "library_inspection", "status": "verified_metadata",
-                        "elapsed_ms": (perf_counter() - start) * 1000,
-                    })
-                    for name, item in files.items():
-                        if name not in values:
-                            member = members.get(name)
-                            if member is not None and member.file_size == item["bytes"]:
-                                consider(name, "library", lambda: source.read(member))
-                            else:
-                                events.append({
-                                    "member": name, "path": "library",
-                                    "status": "missing_or_size_mismatch",
-                                })
-        except (OSError, RuntimeError, ValueError, BadZipFile) as error:
+            with get_cache(archive) as source:
+                members = {item.filename: item for item in source.infolist()}
+                events.append({
+                    "path": "library_inspection", "status": "verified_metadata",
+                    "loader_snapshot_reused": reuse_snapshot,
+                    "elapsed_ms": (perf_counter() - start) * 1000,
+                })
+                for name, item in files.items():
+                    if name not in values:
+                        member = members.get(name)
+                        if member is not None and member.file_size == item["bytes"]:
+                            consider(name, "library", lambda: source.read(member))
+                        else:
+                            events.append({
+                                "member": name, "path": "library",
+                                "status": "missing_or_size_mismatch",
+                            })
+        except CANDIDATE_ERRORS as error:
             events.append({
                 "path": "library_inspection", "status": "rejected", "reason": str(error),
                 "elapsed_ms": (perf_counter() - start) * 1000,
@@ -288,8 +199,21 @@ def collect(
     if installed is not None:
         for name, item in files.items():
             if name not in values:
-                consider(name, "installed", lambda: read_file(installed / name, item))
+                path = installed / name
+                private_path(installed, path)
+                consider(name, "installed", lambda: read_file(path, item))
     return values, events
+
+
+# Consume the loader's inspected snapshot once, without rereading the archive.
+def get_cache(path: Path) -> ZipFile:
+    """Return the snapshot for this selection or inspect a separately supplied ZIP."""
+    global CACHE_SNAPSHOT
+    if CACHE_SNAPSHOT is not None and CACHE_SNAPSHOT[0] == path:
+        _, archive = CACHE_SNAPSHOT
+        CACHE_SNAPSHOT = None
+        return archive
+    return open_cache(path)
 
 
 # Write authenticated metadata atomically in the private invocation environment.
@@ -308,6 +232,19 @@ def matches_local(path: Path, expected: bytes) -> bool:
         return read_file(path, {"bytes": len(expected)}) == expected
     except OSError:
         return False
+
+
+# Select and invoke in the same tool call when all inputs are present.
+def launch(
+    raw: bytes, release: str, skill: str, root: Path, args: list[str],
+    archive: Path | None = None, installed: Path | None = None,
+    source: Path | None = None, blocks: Path | None = None,
+) -> int:
+    """Collect candidates, emit their selection evidence, and invoke the verifier."""
+    values, events = collect(raw, release, root, archive, installed)
+    print(json.dumps({"phase": "host_selection", "events": events}),
+          file=sys.stderr, flush=True)
+    return run_verified(raw, release, skill, root, values, args, source, blocks)
 
 
 # Authenticate the full manifest and in-memory verifier before calling either.
@@ -346,7 +283,7 @@ def run_verified(
         raise ValueError("unexpected files beside the consumer; use a fresh private cache")
 
     # Keep exact full bytes for the existing block validator and compiler sidecar.
-    root.mkdir(parents=True, exist_ok=True)
+    root.mkdir(mode=0o700, parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=root) as directory:
         scratch = Path(directory)
         keep(manifest, values[meta], scratch)
@@ -392,6 +329,12 @@ def create_cache(raw: bytes, release: str, values: dict, output: Path) -> None:
             raise ValueError(f"cannot cache unverified or missing member: {name}")
     if output.name != f"agent-toolkit-{release}-delivery-cache.zip":
         raise ValueError("cache filename does not match release")
-    with ZipFile(output, "x") as archive:
-        for name in sorted(files):
-            archive.writestr(ZipInfo(name), values[name], compress_type=ZIP_DEFLATED)
+    with tempfile.TemporaryDirectory(dir=output.parent) as directory:
+        staged = Path(directory) / output.name
+        with ZipFile(staged, "x") as archive:
+            for name in sorted(files):
+                archive.writestr(ZipInfo(name), values[name], compress_type=ZIP_DEFLATED)
+        if os.name == "nt":
+            os.rename(staged, output)
+        else:
+            os.link(staged, output)

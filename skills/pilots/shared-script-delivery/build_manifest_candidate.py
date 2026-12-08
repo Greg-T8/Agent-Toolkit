@@ -1,9 +1,10 @@
 # ---------------------------------------------------------------------------
-# Description   : Build the compact-manifest candidate from the 1.3.61 pilot
-# Context       : Agent Toolkit shared script delivery pilot, Task 04C
+# Description   : Build the independent-loader candidate from the 1.3.62 pilot
+# Context       : Agent Toolkit shared script delivery pilot
 # Author        : Greg Tate & coding agent
 # Last Modified : 2026-12-07
 # Revision History:
+#   2026-12-07 - Pin the 1.3.62 baseline and distribute a release-bound loader
 #   2026-12-07 - Validate and overlay the same pinned baseline byte snapshot
 #   2026-12-07 - Initial version
 # ---------------------------------------------------------------------------
@@ -20,13 +21,14 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 from build_candidate import (
     HOST_MANIFESTS, PILOT_DIR, canonical, integrity, json_bytes, sha256,
 )
-from manifest_host import CONSUMERS, HOST_PATH, VERIFIER_PATH, inventory
+import manifest_host
 
-# Accept only the validated 1.3.61 pilot archive as the overlay input.
-BASE_VERSION = "1.3.61"
-BASE_HASH = "6ecc0c72f91a9e60ea7b32be33d0a8e0e122fc9ef8990dae0243904f526c62f7"
-VERSION = "1.3.62"
+# Accept only the final validated 1.3.62 pilot archive as the overlay input.
+BASE_VERSION = "1.3.62"
+BASE_HASH = "e421169c1e479aa0d1557c3e6dbfa4d8ee8551c4f729ddf540f43d9e924b6f11"
+VERSION = "1.3.63"
 TRUST_PATH = "references/release-trust.json"
+LOADER_PATH = "references/manifest-host.md"
 
 
 # Publish only after readback and do not replace either pilot archive.
@@ -67,7 +69,7 @@ def create_entries(baseline: Path) -> dict[str, bytes]:
     """Overlay release identities and instructions without altering the source blocks."""
     baseline_bytes = baseline.read_bytes()
     if sha256(baseline_bytes) != BASE_HASH:
-        raise ValueError("baseline is not the validated Agent Toolkit 1.3.61 pilot ZIP")
+        raise ValueError(f"baseline is not the validated Agent Toolkit {BASE_VERSION} ZIP")
     with ZipFile(BytesIO(baseline_bytes)) as archive:
         entries = {name: archive.read(name) for name in archive.namelist()}
     bundle = json.loads(entries["bundle-manifest.json"])
@@ -78,22 +80,12 @@ def create_entries(baseline: Path) -> dict[str, bytes]:
         if sha256(entries[item["path"]]) != item["sha256"]:
             raise ValueError(f'baseline file digest mismatch: {item["path"]}')
     guide = canonical((PILOT_DIR / "manifest_protocol.md").read_bytes())
-    host = canonical((PILOT_DIR / "manifest_host.py").read_bytes())
-    bootstrap, marker, _ = host.partition("# BEGIN INSTALLED HOST HELPER\n")
-    if not marker:
-        raise ValueError("the host source lacks the bootstrap boundary")
-    host_bytes = host.encode("utf-8")
-    host_page = (
-        "# Host-Side Release Authentication\n\n"
-        "Run this independent check in a trusted Python execution tool. "
-        "It must come from the installed skill, not from Library.\n\n"
-        "```python\n" + bootstrap + "```\n"
-    ).encode("utf-8")
+    host = canonical((PILOT_DIR / "manifest_host.py").read_bytes()).encode("utf-8")
     trust = {
         "schema": 1, "release": VERSION, "skills": {},
-        "host": {"path": HOST_PATH, **integrity(host_bytes)},
+        "host": {"path": manifest_host.HOST_PATH, **integrity(host)},
     }
-    for skill, (version, name) in CONSUMERS.items():
+    for skill, (version, name) in manifest_host.CONSUMERS.items():
         prefix = f"skills/{skill}/"
         manifest_path = prefix + "scripts/release-manifest.json"
         script_path = prefix + "scripts/" + name
@@ -112,25 +104,36 @@ def create_entries(baseline: Path) -> dict[str, bytes]:
             "manifest": {"path": manifest_path, **integrity(entries[manifest_path])},
             "script": payload,
         }
-        verifier = {"path": VERIFIER_PATH, **integrity(entries[prefix + VERIFIER_PATH])}
+        verifier_path = manifest_host.VERIFIER_PATH
+        verifier = {"path": verifier_path, **integrity(entries[prefix + verifier_path])}
         if "verifier" in trust and trust["verifier"] != verifier:
             raise ValueError("the two installed verifier copies differ")
         trust["verifier"] = verifier
         entries[prefix + "references/script-delivery.md"] = guide.replace(
             "@BUNDLE@", VERSION
         ).encode("utf-8")
-        entries[prefix + "references/manifest-host.md"] = host_page
-        entries[prefix + HOST_PATH] = host_bytes
-        paths.add(prefix + "references/manifest-host.md")
-        paths.add(prefix + HOST_PATH)
+        entries[prefix + manifest_host.HOST_PATH] = host
 
-    # Serialize once and distribute identical records under both installed skills.
+    # Pin the exact record in the separate installed loader without a hash cycle.
     compact = (json.dumps(trust, sort_keys=True, separators=(",", ":")) + "\n").encode()
-    inventory(compact, VERSION)
-    for skill in CONSUMERS:
-        path = f"skills/{skill}/{TRUST_PATH}"
-        entries[path] = compact
-        paths.add(path)
+    manifest_host.TRUST_SHA256 = sha256(compact)
+    files = manifest_host.inventory(compact, VERSION)
+    loader = canonical((PILOT_DIR / "manifest_loader.py").read_bytes())
+    loader = loader.replace("@RELEASE@", VERSION).replace("@TRUST_SHA256@", sha256(compact))
+    namespace = {}
+    exec(compile(loader, LOADER_PATH, "exec"), namespace)
+    if namespace["MEMBERS"] != set(files):
+        raise ValueError("installed loader and trust record disagree on cache members")
+    host_page = (
+        "# Host-Side Release Authentication\n\n"
+        "Run this loader in a trusted Python tool. Read it from the installed skill, "
+        "not from Library.\n\n"
+        "```python\n" + loader + "```\n"
+    ).encode("utf-8")
+    for skill in manifest_host.CONSUMERS:
+        prefix = f"skills/{skill}/"
+        entries[prefix + TRUST_PATH] = compact
+        entries[prefix + LOADER_PATH] = host_page
 
     # Preserve baseline provenance while describing the versioned overlay.
     for path in HOST_MANIFESTS:
@@ -142,9 +145,14 @@ def create_entries(baseline: Path) -> dict[str, bytes]:
         "base_version": BASE_VERSION,
         "base_sha256": BASE_HASH,
         "status": "local-candidate",
+        "loader": integrity(loader.encode("utf-8")),
+        "trust_record": integrity(compact),
         "inputs": {
             name: integrity((PILOT_DIR / name).read_bytes())
-            for name in ("build_manifest_candidate.py", "manifest_host.py", "manifest_protocol.md")
+            for name in (
+                "build_manifest_candidate.py", "manifest_host.py",
+                "manifest_loader.py", "manifest_protocol.md",
+            )
         },
     }
     bundle["files"] = [{"path": path, "sha256": sha256(entries[path])} for path in sorted(paths)]

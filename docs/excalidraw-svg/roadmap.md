@@ -12,17 +12,16 @@ complete cross-backend release acceptance.
 | 2a | Accessible SVG frame styling | [Hosted Chromium Word publication accepted in 1.3.2](./acceptance-record.md#hosted-chromium-word-publication-agent-toolkit-1359). |
 | 3 | Native source crop and signed flips | [Scoped hosted acceptance in 1.4.0](./acceptance-record.md#scoped-hosted-acceptance-agent-toolkit-1360): targeted matrix on both backends and Chromium Word publication. |
 | Separate | CairoSVG frame typography | [Investigate scale-dependent whitespace, Unicode fallback, glyph diagnostics, and descender spacing](./cairosvg-frame-text-investigation.md). Keep cross-backend acceptance open. |
-| Next | Shared script delivery | [Run one 1.3.62 manifest recovery diagnostic](./hosted-manifest-delivery-diagnostic.md). Task 04B recovered all executables in one 1.3.61 conversation but staged both full manifests. Test first cache creation and fresh recovery separately. Defer repeatability testing and keep 1.3.60 as the publication baseline. |
+| Pilot | Shared script delivery | [1.3.63 hosted functional pass](./acceptance-record.md#scoped-shared-delivery-acceptance-agent-toolkit-1363) for the two consumers with an existing compatible cache. Exact package and source designation is provenance-blocked. |
 | Separate | Remaining release regressions | Cover crosshatch and remaining aggregate resource-limit boundaries. Verify native Excalidraw editor import in the hosted environment as a separate gate. |
-| Separate | Optional publication-safe output | Evaluate as an explicit, noneditable derivative. Do not delay or change the default editable export contract. |
+| Next proposed | Opt-in publication-safe flattened PNG | Investigate a separate noneditable derivative. Keep ordinary editable outputs unchanged. See the [feature decision gate](#next-feature-decision). |
 | 4 | Rounded elbow joins | Preserve stored routes, endpoints, and tangent directions. Test short segments, consecutive turns, dashes, rotation, and bounds against Full. |
 | 5 | Additional arrowheads | Inventory native scene values. Verify open, filled, and cardinality shapes on both ends and on curves. |
 | 6 | Additional patterned fills | Compare spacing, opacity, rotation, and clipping on both backends. Document non-native differences. |
 | 7 | Connector and text fidelity | Improve curve interpolation, font metrics, and fallback diagnostics with native references. No packaged font requirement. |
 
-The [script delivery pilot](./shared-script-delivery-pilot.md) runs independently
-of the feature roadmap. Do not adopt the format more widely before hosted
-measurement. If transcription still dominates, test compact text separately.
+The shared delivery pilot and rendering roadmap have separate acceptance
+gates. The pilot result does not authorize broader adoption.
 Keep Lite, SVG, Full, and the PNG backends independently
 selectable. Keep the optional SVG-only frame styling profile separate;
 styling may change chrome bounds but must not change the frame clip,
@@ -50,3 +49,32 @@ renderers or backends silently, or change the official Full exporter.
 The [implementation tracker](./implementation-tracker.md) records gate
 status. The [supported feature inventory](./supported-features.md)
 distinguishes shipped behavior from hosted verification.
+
+## Next feature decision
+
+Investigate [publication-safe export](./image-crop-and-flip.md#publication-safe-export)
+before approving implementation. The proposed opt-in PNG derivative must
+strip source scene and image metadata so clipped, cropped, or off-frame image
+bytes cannot be recovered from PNG metadata. Verify that flattening preserves
+visible pixels and the requested alpha or background.
+
+Keep editable outputs separate and unchanged. Do not claim that flattening redacts visible content.
+Use those checks to decide whether to approve a separate implementation task.
+
+## Follow-up priorities
+
+Keep these items separate from shared delivery acceptance:
+
+1. **Recap quality:** Check pagination and sparse final pages. Keep
+   attempt-specific logs. Record the final checked Markdown SHA-256 and how
+   that input relates to the delivered content. Investigate checker `--help`
+   exit 2 and report font fallbacks.
+2. **Delivery maintenance:** Define automatic cache lifecycle and upgrades,
+   including missing-cache behavior beyond the tested migration. Run a clean
+   benchmark only if it informs an operational decision. Defer further
+   loader or compiler size optimization until measurements show a need.
+3. **Rendering:** Cover aggregate resource limits and the crosshatch
+   regression. Resolve CairoSVG Unicode fallback, 1× whitespace, and frame
+   label spacing. Keep rounded elbows, a dark-background profile, additional
+   arrowheads and fills, native fidelity, and native editor import on the
+   backlog.

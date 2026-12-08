@@ -1,5 +1,10 @@
 # Verified Manifest Delivery Optimization
 
+This document records the 1.3.62 candidate from commit `3b117d6`. Use that
+revision for the historical build commands. For the current pilot, see the
+[Task 04F findings](./independent-loader-optimization.md) and
+[Task 04G diagnostic](./hosted-independent-loader-diagnostic.md).
+
 Agent Toolkit 1.3.62 authenticates recovered full manifests against a
 1,046-byte installed trust record. The compiler, checker, and shared
 verifier remain byte-identical to 1.3.61. Run the

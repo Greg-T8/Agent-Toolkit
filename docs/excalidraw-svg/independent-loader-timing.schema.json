@@ -1,0 +1,465 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Task 04G independent loader diagnostic",
+  "description": "One record per phase. Null means unobserved, not zero. Elapsed milestones share the first instrumented checkpoint. Event durations may use a different clock and must not be summed as total elapsed.",
+  "type": "object",
+  "required": [
+    "phase",
+    "release",
+    "environment_id",
+    "clock",
+    "artifact",
+    "fixtures",
+    "identities",
+    "events",
+    "transfers",
+    "elapsed_to",
+    "invocations",
+    "verdict",
+    "limitations"
+  ],
+  "properties": {
+    "phase": {
+      "enum": ["initialization", "migration", "fresh_compatible_cache", "warm", "negative_probe"]
+    },
+    "release": {
+      "const": "1.3.63"
+    },
+    "environment_id": {
+      "type": ["string", "null"]
+    },
+    "clock": {
+      "type": "object",
+      "required": ["source", "start_utc", "start_before_discovery", "first_checkpoint", "exclusions"],
+      "properties": {
+        "source": {
+          "type": ["string", "null"]
+        },
+        "start_utc": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "start_before_discovery": {
+          "type": ["boolean", "null"]
+        },
+        "first_checkpoint": {
+          "type": ["string", "null"]
+        },
+        "exclusions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "artifact": {
+      "type": "object",
+      "required": ["name", "sha256", "source", "discovery_path", "bytes"],
+      "properties": {
+        "name": {
+          "type": ["string", "null"]
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "source": {
+          "type": ["string", "null"]
+        },
+        "discovery_path": {
+          "type": ["string", "null"]
+        },
+        "bytes": {
+          "$ref": "#/$defs/count"
+        }
+      },
+      "additionalProperties": false
+    },
+    "fixtures": {
+      "type": "object",
+      "required": [
+        "scene_sha256",
+        "draft_sha256",
+        "cold_svg_sha256",
+        "warm_svg_sha256",
+        "cold_png_sha256",
+        "warm_png_sha256",
+        "png_backend"
+      ],
+      "properties": {
+        "scene_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "draft_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "cold_svg_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "warm_svg_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "cold_png_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "warm_png_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "png_backend": {
+          "type": ["string", "null"]
+        }
+      },
+      "additionalProperties": false
+    },
+    "identities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "role",
+          "installed_locator",
+          "observed_route",
+          "expected_bytes",
+          "observed_bytes",
+          "expected_sha256",
+          "observed_sha256",
+          "status"
+        ],
+        "properties": {
+          "role": {
+            "enum": [
+              "loader",
+              "trust_record",
+              "compiler",
+              "checker",
+              "verifier",
+              "host_helper",
+              "compiler_manifest",
+              "checker_manifest"
+            ]
+          },
+          "installed_locator": {
+            "type": ["string", "null"]
+          },
+          "observed_route": {
+            "type": ["string", "null"]
+          },
+          "expected_bytes": {
+            "$ref": "#/$defs/count"
+          },
+          "observed_bytes": {
+            "$ref": "#/$defs/count"
+          },
+          "expected_sha256": {
+            "$ref": "#/$defs/sha256"
+          },
+          "observed_sha256": {
+            "$ref": "#/$defs/sha256"
+          },
+          "status": {
+            "$ref": "#/$defs/status"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "start_offset_ms", "elapsed_ms", "scope", "tool", "status", "notes"],
+        "properties": {
+          "name": {
+            "enum": [
+              "installed_discovery",
+              "installed_record_read",
+              "loader_read",
+              "loader_transfer",
+              "inline_execution",
+              "local_probe",
+              "library_filename_search",
+              "library_metadata_page",
+              "library_materialization",
+              "archive_hash",
+              "archive_preflight",
+              "helper_authentication",
+              "resource_authentication",
+              "fallback_staging",
+              "block_recovery",
+              "consumer_invocation",
+              "fixture_retry",
+              "warm_reuse",
+              "first_useful_output",
+              "cache_retention",
+              "diagnostics",
+              "packaging",
+              "other"
+            ]
+          },
+          "start_offset_ms": {
+            "$ref": "#/$defs/ms"
+          },
+          "elapsed_ms": {
+            "$ref": "#/$defs/ms"
+          },
+          "scope": {
+            "enum": ["orchestration_inclusive", "service", "local", "unknown"]
+          },
+          "tool": {
+            "type": ["string", "null"]
+          },
+          "status": {
+            "$ref": "#/$defs/status"
+          },
+          "notes": {
+            "type": ["string", "null"]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "transfers": {
+      "description": "Counts are bytes except the explicitly named counts and page tally. Unique transfer includes file staging and inline text without double-counting equal bytes. Cumulative fields include repeated retrieval or transmission. Archive materialization is not model-mediated transcription.",
+      "type": "object",
+      "required": [
+        "unique_trust_record_bytes",
+        "cumulative_trust_record_read_bytes",
+        "trust_record_bytes_written",
+        "trust_record_read_count",
+        "unique_loader_bytes",
+        "loader_file_write_bytes",
+        "inline_loader_bytes",
+        "inline_orchestration_bytes",
+        "cumulative_loader_read_bytes",
+        "cumulative_model_mediated_execution_bytes",
+        "cumulative_model_mediated_resource_bytes",
+        "retransmitted_bytes",
+        "unique_independent_staged_bytes_including_inline",
+        "library_archive_bytes",
+        "library_materialization_count",
+        "library_metadata_pages",
+        "compiler_transcription_bytes",
+        "checker_transcription_bytes",
+        "verifier_transcription_bytes",
+        "host_helper_transcription_bytes",
+        "full_manifest_transcription_bytes",
+        "warm_additional_executable_staging_bytes",
+        "retry_count",
+        "failed_fixture_attempts",
+        "tool_call_count",
+        "attachment_count",
+        "unverified_execution_count"
+      ],
+      "properties": {
+        "unique_trust_record_bytes": {
+          "$ref": "#/$defs/count"
+        },
+        "cumulative_trust_record_read_bytes": {
+          "$ref": "#/$defs/count"
+        },
+        "trust_record_bytes_written": {
+          "$ref": "#/$defs/count"
+        },
+        "trust_record_read_count": {
+          "$ref": "#/$defs/count"
+        },
+        "unique_loader_bytes": {
+          "$ref": "#/$defs/count"
+        },
+        "loader_file_write_bytes": {
+          "$ref": "#/$defs/count"
+        },
+        "inline_loader_bytes": {
+          "$ref": "#/$defs/count"
+        },
+        "inline_orchestration_bytes": {
+          "$ref": "#/$defs/count"
+        },
+        "cumulative_loader_read_bytes": {
+          "$ref": "#/$defs/count"
+        },
+        "cumulative_model_mediated_execution_bytes": {
+          "$ref": "#/$defs/count"
+        },
+        "cumulative_model_mediated_resource_bytes": {
+          "$ref": "#/$defs/count"
+        },
+        "retransmitted_bytes": {
+          "$ref": "#/$defs/count"
+        },
+        "unique_independent_staged_bytes_including_inline": {
+          "$ref": "#/$defs/count"
+        },
+        "library_archive_bytes": {
+          "$ref": "#/$defs/count"
+        },
+        "library_materialization_count": {
+          "$ref": "#/$defs/count"
+        },
+        "library_metadata_pages": {
+          "$ref": "#/$defs/count"
+        },
+        "compiler_transcription_bytes": {
+          "$ref": "#/$defs/count"
+        },
+        "checker_transcription_bytes": {
+          "$ref": "#/$defs/count"
+        },
+        "verifier_transcription_bytes": {
+          "$ref": "#/$defs/count"
+        },
+        "host_helper_transcription_bytes": {
+          "$ref": "#/$defs/count"
+        },
+        "full_manifest_transcription_bytes": {
+          "$ref": "#/$defs/count"
+        },
+        "warm_additional_executable_staging_bytes": {
+          "$ref": "#/$defs/count"
+        },
+        "retry_count": {
+          "$ref": "#/$defs/count"
+        },
+        "failed_fixture_attempts": {
+          "$ref": "#/$defs/count"
+        },
+        "tool_call_count": {
+          "$ref": "#/$defs/count"
+        },
+        "attachment_count": {
+          "$ref": "#/$defs/count"
+        },
+        "unverified_execution_count": {
+          "$ref": "#/$defs/count"
+        }
+      },
+      "additionalProperties": false
+    },
+    "elapsed_to": {
+      "type": "object",
+      "required": [
+        "discovery_ms",
+        "materialization_ms",
+        "archive_hash_ms",
+        "transfer_ready_ms",
+        "helper_authenticated_ms",
+        "all_resources_verified_ms",
+        "first_renderer_success_ms",
+        "first_checker_success_ms",
+        "first_useful_output_ms",
+        "both_consumers_completed_ms",
+        "warm_completed_ms",
+        "diagnostics_completed_ms",
+        "packaging_completed_ms",
+        "total_elapsed_ms"
+      ],
+      "properties": {
+        "discovery_ms": {
+          "$ref": "#/$defs/ms"
+        },
+        "materialization_ms": {
+          "$ref": "#/$defs/ms"
+        },
+        "archive_hash_ms": {
+          "$ref": "#/$defs/ms"
+        },
+        "transfer_ready_ms": {
+          "$ref": "#/$defs/ms"
+        },
+        "helper_authenticated_ms": {
+          "$ref": "#/$defs/ms"
+        },
+        "all_resources_verified_ms": {
+          "$ref": "#/$defs/ms"
+        },
+        "first_renderer_success_ms": {
+          "$ref": "#/$defs/ms"
+        },
+        "first_checker_success_ms": {
+          "$ref": "#/$defs/ms"
+        },
+        "first_useful_output_ms": {
+          "$ref": "#/$defs/ms"
+        },
+        "both_consumers_completed_ms": {
+          "$ref": "#/$defs/ms"
+        },
+        "warm_completed_ms": {
+          "$ref": "#/$defs/ms"
+        },
+        "diagnostics_completed_ms": {
+          "$ref": "#/$defs/ms"
+        },
+        "packaging_completed_ms": {
+          "$ref": "#/$defs/ms"
+        },
+        "total_elapsed_ms": {
+          "$ref": "#/$defs/ms"
+        }
+      },
+      "additionalProperties": false
+    },
+    "invocations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["skill", "command", "exit_code", "delivery_path", "verified_before_execution", "execution_ms"],
+        "properties": {
+          "skill": {
+            "enum": ["excalidraw-svg", "editorial-style"]
+          },
+          "command": {
+            "type": ["array", "null"],
+            "items": {
+              "type": "string"
+            }
+          },
+          "exit_code": {
+            "type": ["integer", "null"]
+          },
+          "delivery_path": {
+            "type": ["string", "null"]
+          },
+          "verified_before_execution": {
+            "type": ["boolean", "null"]
+          },
+          "execution_ms": {
+            "$ref": "#/$defs/ms"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "verdict": {
+      "$ref": "#/$defs/status"
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "count": {
+      "type": ["integer", "null"],
+      "minimum": 0
+    },
+    "ms": {
+      "type": ["number", "null"],
+      "minimum": 0
+    },
+    "timestamp": {
+      "type": ["string", "null"],
+      "format": "date-time"
+    },
+    "sha256": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "status": {
+      "enum": ["passed", "failed", "blocked", "unverified", "not_applicable"]
+    }
+  }
+}

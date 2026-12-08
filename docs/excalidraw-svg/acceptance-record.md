@@ -6,21 +6,190 @@ passed on Chromium and CairoSVG. Complete cross-backend release acceptance
 remains open. The earlier 1.3.0 results remain the baseline for the full
 embedded-image matrix.
 
-## Shared distribution diagnostics, Agent Toolkit 1.3.61 and 1.3.62
+## Scoped shared delivery acceptance, Agent Toolkit 1.3.63
 
-Task 04B recovered the 1.3.61 compiler, checker, and verifier in one
-fresh conversation through authorized Library materialization. It staged
-12,283 bytes of full manifests from current installed resources and
-executed both consumers. This confirms one authorized Library recovery,
-not repeatability. The original Task 04A and Task 04B archives were not
-available for direct replay during final local verification.
+The hosted reports functionally accept Agent Toolkit 1.3.63 for the
+two-consumer ChatGPT pilot with an existing compatible Library cache:
+Excalidraw SVG and the editorial checker. This finding does not supersede
+the 1.3.60 Chromium Word publication baseline. It does not cover the full
+plugin, all renderers or hosts, universal Library retention, or arbitrary
+document layouts. Exact hosted package and source commit designation remains
+blocked on provenance.
 
-The [Task 04C local candidate](./manifest-delivery-optimization.md) adds
-an installed compact record that authenticates full manifests recovered
-from Library. It preserves the consumers, verifier, and source block
-index. The [next hosted diagnostic](./hosted-manifest-delivery-diagnostic.md)
-separates first cache creation from a fresh compatible-cache run. Neither
-that mechanism nor its hosted timing targets are accepted yet.
+### Hosted evidence
+
+The Task 04J management summary supplied on December 8, 2026 is the source
+for the hosted findings. The linked repository records describe the pilot,
+local builds, and diagnostic protocols. They do not replace the original
+hosted run artifacts. The 04G through 04I archives, logs, and outputs were
+not found in the checked local evidence locations and were not replayed.
+
+| Task | Reported result | Boundary |
+| --- | --- | --- |
+| 04A / 1.3.61 | Attachment-free installed block recovery, whole-file verification, fail-closed behavior, targeted repair, and warm reuse. | Initial model-mediated staging remained expensive. See the [1.3.61 pilot](./shared-script-delivery-pilot.md). |
+| 04B | An independent conversation listed Library metadata and materialized the prior diagnostic archive as raw bytes. It staged 12,283 bytes of full manifests and transcribed neither consumer nor the shared verifier. | One authorized recovery. See the [04B evidence intake](./manifest-delivery-optimization.md). The original 04A and 04B archives were unavailable for this review. |
+| 04C through 04E / 1.3.62 | Compact installed trust and an authenticated helper. Dedicated cache initialization and independent Library reuse succeeded. | 04E staged 7,397 bytes of independent bootstrap and 1,046 bytes of trust record: 8,443 bytes total. Independent bootstrap provenance was mandatory. See the [04E findings](./independent-loader-optimization.md#hosted-evidence-from-task-04e). |
+| 04F and 04G / 1.3.63 | The loader decreased to 5,368 bytes, with a 1,046-byte trust record. Migration from 1.3.62 and fresh-conversation reuse of the original model-generated cache succeeded. 04G-2 passed 11 of 11 functional gates. | Authentication took 71.789 seconds and both initial consumers finished at 111.376 seconds. A retained diagnostic error disqualifies the run as a clean benchmark. See the [04G protocol](./hosted-independent-loader-diagnostic.md). |
+| 04H and 04H-R | Three functional and security passes. Initial-consumer elapsed observations: 103.667, 101.014, and 129.379 seconds. | Zero eligible clean latency samples. Protocol revisions, orchestration errors, unavailable instrumentation, and hosted Python startup warnings prevent a qualifying five-trial median. |
+
+The benchmark is deferred, not passed. The proposed 120-second median is
+unverified. Do not pool observations from unlike protocols. The original
+3 KiB staging objective was not met by the retained loader and trust record
+alone. Neither zero bootstrap staging nor exact cumulative transfer was
+established.
+
+### Ordinary recap invocation, Task 04I
+
+The December 8, 2026 review reports a functional pass. An ordinary recap
+request asked for an opening visual overview and a technical architecture
+diagram. It supplied no cache names, attachments, special delivery
+instructions, renderer, backend, or profile overrides, and required no
+manual intervention. The run found a compatible cache through native
+Library ZIP-filtered metadata listing. Installed release trust and the
+genuine packaged verifier authenticated the resources, and both genuine
+consumers ran.
+
+The six-page Word recap embedded both rendered diagrams byte for byte and
+preserved editable source. The renderer used Chromium with the accessible
+frame profile and an opaque white background at 3×. The final Markdown
+check exited 0 with zero enforced and zero advisory findings. The checker
+validates Markdown, not Word, and the original log does not bind the checked
+input to a SHA-256 digest.
+
+The checker `--help` probe exited 2. The final page was sparse, and the run
+substituted Noto Sans and DejaVu Sans Mono. The retained loader and trust
+record totaled 6,414 bytes, separate from a 366-byte authored launch wrapper.
+Cumulative transfer, earlier retries, and end-to-end timing are unverified.
+This was neither a defect-free layout result nor a clean latency benchmark.
+
+### Candidate provenance and identity
+
+The assigned worktree started dirty on `agents/manifest-delivery-optimization`
+at `3b117d6f670eb46d2e26c8c58a0233a8f8fa0366`, the committed 1.3.62 pilot.
+The existing 1.3.63 builder, helper, loader template, and delivery guide
+matched the final local ZIP's four recorded overlay inputs. Those inputs
+also match Git blobs at local checkpoints `3ead002` and `8446ccd`. Neither
+checkpoint is linked to the hosted import. The [production bundle configuration](../../skills/bundles/agent-toolkit/agent-toolkit.json)
+and [version history](../../skills/bundles/agent-toolkit/agent-toolkit.changelog.md)
+remain at 1.3.60.
+
+The [final local 04F candidate](../../skills/_bundles/loader-04f-final/agent-toolkit-1.3.63.plugin.zip)
+is 21,354,365 bytes with SHA-256
+`6c7cba1add5243c61115f66e69ef4fabd1a3442db1e665a29bd139d622654f77`.
+The existing `loader-04f-final-rebuild` archive matches byte for byte.
+Both are local artifacts, not proof of which ZIP was imported in ChatGPT.
+
+The final ZIP contains 190 entries across a bundle of 12 skills. Its three
+host manifests and bundle manifest report 1.3.63. The bundle manifest retains
+underlying per-skill provenance, including dirty sources, and identifies its
+pinned 1.3.62 overlay base. It does not identify a single clean 1.3.63 build
+commit. The final ZIP's file entries match the local installed-plugin cache.
+
+The table lists measured sizes and digests from the final ZIP. All seven
+match the 04J supplied identities, the local installed-plugin cache, and the
+[04F identity record](../../skills/_bundles/loader-04f-final/release-records/release-identities.json).
+Both packaged copies of the helper, verifier, and trust record match.
+
+| Resource | Bytes | SHA-256 |
+| --- | ---: | --- |
+| Excalidraw SVG compiler 1.4.0 | 72,872 | `dc6326982e0b85ce597e0cd3a3ad17db9bcd1f4ef90957dff99cbc7bae26a81c` |
+| Editorial checker 1.2.1 | 34,604 | `607bd9a55f79244a0e861720bd691b161b0b95782ca9ef9a55cf7e2335a3b0bd` |
+| Shared verifier | 10,709 | `dff8fde8d5844f43b1bfc5e8855bc106809141df775882e8cb5a668f024b877e` |
+| Host helper | 15,160 | `541f4355b481ba7420a160b50d83ef5b54be627a69a5ca9f8c8d19a1be3b46a8` |
+| Compiler manifest | 8,178 | `dfb13466fb9a421efb90d96d82b700d4a239074c8a721dfd7fb0e42c35b0c47b` |
+| Editorial manifest | 4,105 | `6e943168284ded4ed3b4e90a4bde5b74bde58b3caf0ae7f5e0db77a3dc54365b` |
+| Compact trust record | 1,046 | `2cfdd647a6cce0c303fc0976c2bfec593d888e3cf11f83d6b1b096958c3dc02c` |
+
+The checkout checker has CRLF line endings and matches the packaged
+identity only after the packager's LF normalization. The final package and
+installed copies matched as raw bytes. The separate `loader-check` and
+`loader-draft` ZIPs differ in helper, trust record, and loader. The earlier
+`loader-04f` and `loader-04f-rebuild` ZIPs match the seven table entries but
+contain a 5,414-byte loader block, not the measured 5,368-byte block.
+None of these variants is designated as the accepted package.
+
+The reported original `agent-toolkit-1.3.63-delivery-cache.zip` is 45,290
+bytes with SHA-256
+`0b1927e978bb3299ef81f9c000c6d4483164794fd6bf8a952e9dc004d38abe08`.
+It contained only the six resources other than the trust record, totaling
+145,628 uncompressed bytes. The original cache ZIP was not available in the
+checked local evidence locations. Its reported digest identifies the archive,
+not the trust anchor.
+
+The 5,368-byte loader retained in 04I had a reported
+SHA-256 of `7b261c29272d73850a69fa9c886483d86ef41947e7b904a7daa9ee3003115c76`.
+The extracted final local loader block matches that measurement, but 04I did
+not retain an exact installed-block comparison. The observation is not an
+independently published loader checksum.
+
+### Operational boundary
+
+An ordinary recap follows the [packaged delivery workflow](../../skills/pilots/shared-script-delivery/manifest_protocol.md)
+without user-supplied cache instructions. Select the installed release
+before using a cache. Use the exact installed loader and read the current
+installed trust record before each launch. When both skills are in use,
+their installed records must agree.
+
+Reuse verified resources in the private execution root after rechecking
+identities. The cache must never supply the loader or trust record.
+
+When verified inputs are missing, look for the exact authorized Library ZIP.
+If filename search misses, use ZIP-filtered metadata listing within the
+packaged limit of three pages per release or a lower host limit. Materialize
+only an authorized compatible match as raw bytes.
+
+Initialization builds a new cache from verified inputs. Migration can reuse
+exact matching 1.3.62
+compiler, checker, and verifier bytes, but must obtain the 1.3.63 helper and
+both manifests from the current installation. Do not relabel an old cache.
+
+Follow the packaged fallback when Library cannot supply verified inputs.
+Recover exact installed resources or indexed blocks only as the installed
+guide authorizes. Check exact byte counts and SHA-256 values. Enforce bounded
+ZIP reads, allowlisted paths, and safe member rules, including duplicate,
+special-file, encryption, compression, and size checks.
+
+Authenticate the complete helper before executing its checked bytes. Require the genuine
+verifier to check the manifest, any recovered blocks, and the entire consumer
+before execution. If verification cannot succeed, stop without invoking the
+consumer.
+
+Manual attachments are not a routine runtime dependency. Do not introduce an
+external server, download runtime code, install dependencies, substitute a
+renderer or checker, or switch backends silently. Same-session discovery after
+cache creation was not reliably demonstrated. Subsequent independent recovery
+succeeded for specific caches. First-ever installation latency, recovery
+after arbitrary cache loss or release changes, universal Library availability,
+and repeatability beyond the tested runs are not guaranteed.
+
+### Closeout decision
+
+Record the scoped hosted functional acceptance. Withhold a package or source
+designation until the original hosted import can be tied to an exact ZIP by
+size and SHA-256, and that package can be tied to a verified source checkpoint.
+If the original import matches the measured final 04F ZIP, the proposed
+annotated tag `agent-toolkit-1.3.63-shared-delivery-known-good` should name that
+ZIP's exact identity in its annotation and point to the verified source
+checkpoint for those bytes. Do not use the review HEAD, the local overlay-input
+checkpoints alone, or the Library cache digest in place of that link.
+
+No tag was created. See the [roadmap](./roadmap.md) for work outside this
+acceptance.
+
+### Closeout validation
+
+`git diff --check` passed. All 44 local file and heading links across the
+three edited documents resolved. The repository editorial checker exited
+0 for all three, with three pre-existing advisory notes in the roadmap.
+The final local ZIP passed its CRC check and all 183 recorded inventory
+hashes matched. These were static checks, not another hosted run.
+
+Task 04J changed only this record, the [roadmap](./roadmap.md), and the
+[implementation tracker](./implementation-tracker.md). Before-and-after
+`Get-FileHash` snapshots matched for all 112 tracked or nonignored files
+under `skills/`, including the existing dirty pilot files and untracked
+loader and test. The worktree remains dirty with those pre-existing changes
+and the closeout edits. No build, hosted replay, or promotion was performed.
 
 ## Scoped hosted acceptance, Agent Toolkit 1.3.60
 
@@ -57,8 +226,9 @@ The prior cold staging interval was 288.752 seconds from first write
 to verification. The prior run succeeded on the third attempt.
 
 Evaluate Library-based verified reuse in the
-[shared script delivery pilot](./compiler-delivery.md). Reuse across fresh
-conversations is not established.
+[shared script delivery pilot](./compiler-delivery.md). This 1.3.60 run
+did not establish reuse across fresh conversations. See the shared
+script delivery diagnostics for the later 1.3.62 result.
 
 ### Editorial checker delivery
 
@@ -82,7 +252,7 @@ The successful Word workflow does not close these gates:
 - Crosshatch regression.
 - Hosted native Excalidraw editor import.
 - Cold script staging performance and first-attempt staging reliability.
-- Verified script reuse across fresh conversations.
+- Repeatability of verified script reuse across fresh conversations.
 
 ## Hosted Chromium Word publication, Agent Toolkit 1.3.59
 
