@@ -2,7 +2,7 @@
 name: excalidraw-svg
 description: Create or render editable Excalidraw scenes as offline SVG and PNG using an independent, non-native renderer. Supports curves, stored elbow routes, patterns, transparency, and inline PNG or JPEG images with crop and flip.
 metadata:
-  version: "1.4.0"
+  version: "1.5.0"
 ---
 
 # Render Excalidraw scenes as SVG
@@ -151,7 +151,8 @@ substitution can still cause overflow, so inspect the output. Bounds include
 rotated geometry, curve extrema, strokes, and arrowheads.
 PNG export requires the selected backend to already be installed: Python
 Playwright and a runnable Chromium for `chromium`, or CairoSVG and native
-Cairo for `cairosvg`. Do not install or download dependencies at runtime.
+Cairo for `cairosvg`. Flattened PNG also requires installed Pillow.
+Do not install or download dependencies at runtime.
 The default is Chromium; choose CairoSVG explicitly when desired. No server,
 network access, or browser navigation is needed.
 
@@ -197,12 +198,44 @@ The default background comes from the scene, or white if unspecified. Use
 requires another color. Use `--transparent` only when transparency is intended.
 
 Use `--embed-scene` with `--png` only when recipients should receive the full
-editable scene. Selected-frame PNGs can contain images and scene elements
-outside the visible frame, plus unreferenced assets. An SVG can expose the
-full original bytes of any image it embeds, even if the image is partially
-clipped. Visual clipping and cropping do not constitute redaction. Leave
-metadata off for Word unless the recipients should receive the editable
-source. Keep the separate
-`.excalidraw` file. Metadata compatibility must be verified by
-opening the PNG in the actual Excalidraw editor; an extractor round trip is
-not proof of editor import.
+editable scene. It includes off-frame elements and original asset bytes,
+even for images that don't appear in the PNG. Without either PNG mode
+flag, the compiler writes the backend PNG as before, without adding scene
+metadata. Keep the separate `.excalidraw` file. Recovering scene bytes from
+the text chunk does not verify import in the native Excalidraw editor.
+
+### Export a flattened PNG
+
+Use `--flatten-png` with `--png` to produce a publication derivative. Don't
+combine it with `--embed-scene`. Choose the backend, frame, scale, and
+background as you would for any PNG:
+
+```shell
+# Render only the selected frame to a flattened PNG using installed Chromium.
+python scripts/render_scene.py diagram.excalidraw --frame FRAME_ID --png figure.png --flatten-png --scale 3
+```
+
+Replace `FRAME_ID` with the selected frame's scene ID, or omit `--frame` to
+export the whole scene.
+
+The compiler re-encodes the rendered pixels as 8-bit RGBA. It preserves
+dimensions and alpha. For pixels with nonzero alpha, it keeps the RGB
+samples. Where alpha is zero, it clears RGB.
+
+Only `IHDR`, `IDAT`, `IEND`, and a
+standard `sRGB` intent if present are allowed in the result. Untagged backend
+samples stay untagged. The compiler discards Cairo's suggested background
+chunk, not the rendered background. It rejects unexpected chunks such as
+arbitrary color profiles rather than silently altering the color encoding.
+If encoding, validation, or replacement fails, the previous PNG, if any,
+remains in place.
+
+Cropping, clipping, and flattening do not redact visible or partially
+transparent content or steganographic data in the rendered pixels. The
+option does not change the original scene or separately requested SVG.
+An SVG may still contain the complete original images behind clips. An
+editable PNG or scene remains source-bearing. Share only the artifacts you
+intend to disclose. The standalone CLI default is unchanged. When the
+`recap` skill uses this renderer for Word, its publication policy selects
+`--flatten-png` for every generated diagram and keeps editable sources out
+of the document.

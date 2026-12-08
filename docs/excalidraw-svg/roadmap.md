@@ -14,7 +14,10 @@ complete cross-backend release acceptance.
 | Separate | CairoSVG frame typography | [Investigate scale-dependent whitespace, Unicode fallback, glyph diagnostics, and descender spacing](./cairosvg-frame-text-investigation.md). Keep cross-backend acceptance open. |
 | Pilot | Shared script delivery | [1.3.63 hosted functional pass](./acceptance-record.md#scoped-shared-delivery-acceptance-agent-toolkit-1363) for the two consumers with an existing compatible cache. Exact package and source designation is provenance-blocked. |
 | Separate | Remaining release regressions | Cover crosshatch and remaining aggregate resource-limit boundaries. Verify native Excalidraw editor import in the hosted environment as a separate gate. |
-| Next proposed | Opt-in publication-safe flattened PNG | Investigate a separate noneditable derivative. Keep ordinary editable outputs unchanged. See the [feature decision gate](#next-feature-decision). |
+| 05 through 05C | Opt-in flattened PNG | [Scoped acceptance](./acceptance-record.md#scoped-flattened-png-acceptance-agent-toolkit-1364) for the exact authenticated Excalidraw SVG 1.5.0 compiler. |
+| 05D | Flattened PNGs in Word recaps | [Local implementation](./task05d-local-word-verification.md) in Agent Toolkit 1.3.65. |
+| 05E-3 | Ordinary delivery audit | [Publication passed and ordinary delivery failed](./acceptance-record.md#task-05e-3-publication-passed-and-ordinary-delivery-failed). |
+| 05E-4 | Corrected Word and source delivery | [Local verification](./task05e4-local-delivery-verification.md) in Agent Toolkit 1.3.66. [Hosted delivery and publication-only regression](./hosted-recap-delivery-follow-up.md) remain pending. |
 | 4 | Rounded elbow joins | Preserve stored routes, endpoints, and tangent directions. Test short segments, consecutive turns, dashes, rotation, and bounds against Full. |
 | 5 | Additional arrowheads | Inventory native scene values. Verify open, filled, and cardinality shapes on both ends and on curves. |
 | 6 | Additional patterned fills | Compare spacing, opacity, rotation, and clipping on both backends. Document non-native differences. |
@@ -50,16 +53,18 @@ The [implementation tracker](./implementation-tracker.md) records gate
 status. The [supported feature inventory](./supported-features.md)
 distinguishes shipped behavior from hosted verification.
 
-## Next feature decision
+## Flattened PNG acceptance
 
-Investigate [publication-safe export](./image-crop-and-flip.md#publication-safe-export)
-before approving implementation. The proposed opt-in PNG derivative must
-strip source scene and image metadata so clipped, cropped, or off-frame image
-bytes cannot be recovered from PNG metadata. Verify that flattening preserves
-visible pixels and the requested alpha or background.
+Keep unflagged PNGs, editable PNGs, and SVGs unchanged. The accepted
+`--flatten-png` path keeps the rasterized samples and alpha and clears
+RGB where alpha is zero. It doesn't redact visible or partially transparent
+content. Share the flattened PNG separately from source-bearing artifacts.
 
-Keep editable outputs separate and unchanged. Do not claim that flattening redacts visible content.
-Use those checks to decide whether to approve a separate implementation task.
+Use the [proposed hosted follow-up](./hosted-recap-delivery-follow-up.md)
+for the 1.3.66 candidate. Test migration, ordinary Word and source delivery,
+and explicit publication-only delivery separately. Don't repeat the renderer
+matrix unless compiler bytes change. Keep release provenance and promotion
+separate from functional acceptance.
 
 ## Follow-up priorities
 

@@ -6,6 +6,48 @@ passed on Chromium and CairoSVG. Complete cross-backend release acceptance
 remains open. The earlier 1.3.0 results remain the baseline for the full
 embedded-image matrix.
 
+## Scoped flattened PNG acceptance, Agent Toolkit 1.3.64
+
+Tasks 05 through 05C accept opt-in flattened PNG export for the exact
+authenticated Excalidraw SVG 1.5.0 compiler. It is 80,103 bytes, with SHA-256
+`f4ceb052364f3e13239b1a8856b85ce262abc9f378f7dad7aedfa944f717eb50`.
+
+| Task | Accepted scope |
+| --- | --- |
+| 05 | Local candidate, independent pixel and PNG checks, and the existing standalone export contracts. See the [local verification](./flattened-png-verification.md). |
+| 05A and 05B | Reported hosted Chromium and CairoSVG rendering, authenticated cache migration, and fresh-conversation reuse with the genuine compiler and checker. The retained installed-record and compiler pins match the local candidate. |
+| 05C | All 12 [local sanitizer gates](./task05c-local-sanitizer-verification.md), including hidden RGB normalization and six injected publication faults. The renderer suite passed 61 tests in the full run and the unchanged hard-link test on a separate native run. |
+
+The local ZIP matches the retained local release record. The exact full
+hosted ZIP is unverified. This scope does not include automatic Word
+integration, native editor import, or promotion.
+
+Task 05D implements the Word publication policy in the local 1.3.65 candidate.
+See the [local integration report](./task05d-local-word-verification.md) and
+the [hosted acceptance prompt](./hosted-flattened-word-recap-prompt.md).
+The scoped 1.3.60 Word and 1.3.63 shared-delivery decisions, the deferred
+benchmark, and previously recorded defects are unchanged.
+
+## Task 05E-3: Publication passed and ordinary delivery failed
+
+The supplied inspection-only audit found that the original ordinary Word
+recap delivered only the Word document. The user did not request
+publication-only delivery. Both original scenes existed and produced the
+flattened PNGs with the genuine compiler. The audit found no delivery
+restriction or authorized exception. Separate editable-source delivery
+and labeling failed. The exact reason for the omission was not established.
+
+The publication-only scope of acceptance covers the Word artifact: both
+embedded PNGs matched their flattened renders byte for byte, and the
+document package passed the source exclusion checks. This does not make
+the original request publication-only or establish ordinary delivery
+acceptance. No original files or missing downloads were recreated.
+
+[Task 05E-4](./task05e4-local-delivery-verification.md) corrects the local
+delivery policy. Hosted ordinary delivery and a separate explicit
+publication-only regression remain pending. Exact hosted ZIP provenance
+is unresolved.
+
 ## Scoped shared delivery acceptance, Agent Toolkit 1.3.63
 
 The hosted reports functionally accept Agent Toolkit 1.3.63 for the

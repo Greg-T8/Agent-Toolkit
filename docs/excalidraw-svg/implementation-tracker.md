@@ -20,7 +20,12 @@ release and delivery gates.
 | `SVG-I2` | Native image cropping and flipping | Scoped hosted acceptance, 1.4.0 | Targeted Chromium and CairoSVG matrix plus Chromium Word publication passed. See the [regression evidence inventory](./regression-evidence.md). |
 | `SVG-R1` | Complete cross-backend release acceptance | Open | Retest CairoSVG text, crosshatch, and remaining aggregate resource-limit boundaries. |
 | `SVG-E1` | Hosted native Excalidraw editor import | Open | Verify import and editing in the hosted native editor. Exact scene recovery and local editor tests do not close this gate. |
-| `SVG-P1` | Publication-safe export | Next proposed feature; not implemented | Review the [feature decision gate](./roadmap.md#next-feature-decision) for an opt-in flattened PNG. Keep default editable outputs unchanged. |
+| `SVG-P1` | Opt-in flattened PNG | 1.5.0 scoped acceptance | [Tasks 05 through 05C](./acceptance-record.md#scoped-flattened-png-acceptance-agent-toolkit-1364) cover the exact authenticated compiler. Full hosted ZIP provenance remains open. |
+| `SVG-P2` | Default flattened PNGs in Word recaps | Scoped publication acceptance | [Task 05D](./task05d-local-word-verification.md) covers the local integration. [Task 05E-3](./acceptance-record.md#task-05e-3-publication-passed-and-ordinary-delivery-failed) passed Word publication but failed ordinary source delivery. |
+| `SVG-P3` | Ordinary and publication-only delivery | Local correction, 1.3.66 | [Task 05E-4](./task05e4-local-delivery-verification.md) checks both delivery sets locally. [Hosted ordinary and publication-only tests](./hosted-recap-delivery-follow-up.md) remain pending. |
+| `SVG-P4` | Editorial input binding and date-title rule | Open | Bind the exact checked source to delivered prose. Reconcile the dated Word title with the existing dash rule without changing it in this task. |
+| `SVG-P5` | Per-launch trust and evidence retention | Open | Retain distinct evidence of fresh installed reads, verifier exits, and original outputs for each attempt. Exact hosted ZIP provenance is unresolved. |
+| `SVG-P6` | Word presentation review | Open | Check typography and font fallback, pagination and sparse final pages, and full-resolution media and layout separately. |
 
 ## Embedded-image Word gate
 

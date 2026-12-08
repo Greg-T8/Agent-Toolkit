@@ -17,7 +17,7 @@ plans from completed work.
 
 - **Word by default.** Create a downloadable Word document (`.docx`) unless
   the user requests another format. Do not ask for a Drive folder for
-  Word-only output.
+  a downloadable Word recap.
 - **Google Docs on request.** Create a native Google Doc in the user's
   specified Drive folder. If the destination is missing or ambiguous, ask for
   a folder link or unambiguous name rather than choosing a different location.
@@ -27,6 +27,25 @@ plans from completed work.
   selected format is unavailable, explain which capability is missing and
   offer a supported alternative without silently switching formats. Markdown
   can be a draft, not the final deliverable unless the user asks for it.
+
+### Choose Word delivery mode
+
+Word is the publication format, not a limit on separate deliverables.
+Use this decision table before preparing the files. Every mode keeps editable
+diagram sources out of the Word package.
+
+| Request | Required Word delivery |
+| --- | --- |
+| Ordinary or default Word recap | Deliver the Word document and separate editable sources for every generated Excalidraw figure. No explicit source request is needed. |
+| Explicit editable-source request | Deliver the Word document and the requested editable sources separately. A missing required source makes delivery incomplete. |
+| Explicit publication-only, Word-only, or no supporting files | Deliver only the requested publication artifact or artifacts. Retain sources privately as appropriate. Do not deliver source links, source ZIPs, or supporting or audit files unless separately authorized and consistent with the request. |
+| Ordinary Word recap with no generated diagrams | Deliver the Word document without a source bundle. Screenshots are not editable diagram sources. |
+
+Do not infer publication-only from a request for a downloadable Word recap,
+the Word format, or PNG flattening. Honor explicit delivery and
+confidentiality restrictions. If required sources cannot be delivered,
+establish the actual limitation and report incomplete delivery. Do not
+invent a link, silently change modes, or bypass a destination restriction.
 
 ## Choose the level of detail
 
@@ -122,9 +141,10 @@ export guidance.
   calls for another background. Check meaningful frame borders and labels
   against the final canvas and adjacent artwork. Use
   `--frame-profile native` only when the original SVG frame appearance is
-  requested. Use `--transparent` only when
-  transparency is intended. Leave `--embed-scene` off unless the recipients
-  should receive the complete editable source, including off-frame assets.
+  requested. Use `--transparent` only when transparency is intended. For Word
+  recaps, follow [the flattened PNG policy](#flattened-pngs-for-word). In
+  other formats, leave `--embed-scene` off unless the recipients should
+  receive the complete editable source, including off-frame assets.
 - **Use `excalidraw-full` when native rendering adds value.** Use it for
   editor fidelity or an explicit native export request. Choose it when a
   figure requires unsupported image operations, unsupported frame geometry,
@@ -142,8 +162,8 @@ export guidance.
   report the renderer and what changed. Do not switch rasterization backends
   silently.
 
-If preflight or rendering fails and an allowed fallback cannot meet the
-requirement, continue to write, save, verify, and deliver the requested Word
+Outside the flattened PNG policy, if preflight or rendering fails and an
+allowed fallback cannot meet the requirement, continue with the requested Word
 document without the diagram. Keep source screenshots and the editable scene
 when available. At the intended figure location, state that the diagram is
 not embedded, give the reason, and point to the editable scene if supplied.
@@ -154,9 +174,58 @@ Inspect each rendered figure at its intended document size. Check that the
 labels, connector meanings, and any embedded images or clipping survive the
 render. Embed the figure with a caption and alternative text.
 
-Record the renderer used and which editable `.excalidraw` scene produced each
-embedded image. Keep the editable scenes alongside the recap when the
-destination permits it.
+Record the renderer and exact final scene and asset versions that produced
+each image. Preserve original bytes. Do not reconstruct sources from a
+flattened image or substitute a superseded scene. For Word, use the
+[selected delivery mode](#choose-word-delivery-mode). For other recap
+formats, keep the editable scenes alongside the recap when the destination
+permits it and the request allows it.
+
+### Flattened PNGs for Word
+
+Use `--png` with `--flatten-png` on the genuine packaged `excalidraw-svg`
+compiler for every generated diagram embedded in Word. This includes the
+opening overview, architecture figures, and any other generated diagrams
+using this renderer, at every recap detail level. Apply the default without
+waiting for the user to request flattening. Never combine `--flatten-png` and
+`--embed-scene`. Keep the chosen frame, background, and sizing or scale rules.
+Follow the renderer's verified script delivery instructions before each
+installed invocation. Local source runs use the repository's verified copy.
+
+Before inserting a diagram, require a successful compiler exit, the genuine
+flattened PNG success record for that output, and the actual file. Check the
+PNG independently with a read-only inspection where practical: verify the
+signature, chunk boundaries and CRCs, terminal `IEND` with no trailing bytes,
+and 8-bit RGBA samples. Allow only `IHDR`, `IDAT`, `IEND`, and an optional
+valid standard `sRGB` chunk. Check that all pixels with alpha zero have zero
+RGB. If independent inspection is unavailable, report that limit. Do not
+rewrite, recompress, or substitute the render to make it pass.
+
+Keep each PNG's SHA-256 and compare it with the internal Word media part
+referenced by the corresponding inline figure. Check every generated figure
+in the saved document and preserve its alternative text. Do not include
+source-bearing SVG, scene metadata, original diagram assets, or source ZIPs
+as hidden objects, attachments, or alternate representations. Inspect the
+saved package parts and relationships for these payloads, including
+alternate media or embedded objects not referenced by the inline figures.
+
+If rendering, validation, or embedding fails, this policy takes precedence
+over the usual missing-diagram workflow. Report the specific failure. Do not
+publish an incomplete Word document or switch to another renderer, backend,
+image generation, or an unflattened PNG as a substitute. Keep existing
+successful deliverables unchanged until the new document passes verification.
+Honor an explicitly selected non-SVG renderer outside this policy. Do not
+claim that it, a non-Word recap, or a screenshot meets this PNG contract.
+Original screenshots and other user-provided images keep their own rules.
+
+This policy controls the Word package, not the delivery mode. For ordinary
+or explicit editable-source delivery, deliver them separately from Word.
+For publication-only delivery, keep them private. Apply the
+[final delivery gate](#required-word-delivery-gate) in either case.
+
+Flattening minimizes diagram data. It doesn't redact visible or partially
+transparent pixels, surrounding prose, Word metadata, user-provided
+screenshots, or separately shared source files.
 
 ## Organize the recap
 
@@ -230,15 +299,61 @@ fit the page without clipping.
   and inspect the saved native document's layout, links, and images when
   supported. Deliver the native document link and audit results.
 - For Word, reopen the `.docx` and check its styles, image relationships, and
-  page setup. Render and inspect each page when supported, checking diagram
+  page setup. Apply the flattened PNG gate before releasing an eligible
+  document. Render and inspect each page when supported, checking diagram
   legibility, tables and code for clipping, and unintended blank or largely
   empty pages. Fix defects and rerender after layout changes. Report a page
-  count only from the final render. Then attach or link
-  the actual downloadable `YYYY-MM-DD - <document name>.docx`. Do not deliver
+  count only from the final render. Use the required gate below before
+  linking the downloadable `YYYY-MM-DD - <document name>.docx`. Do not deliver
   intermediate Markdown or claim visual verification from package checks.
 - Report missing source material, insertion failures, and checks that could
   not run. Distinguish passed checks, failures, and unverified checks. Deliver
-  useful work with its incomplete or unverified status explicit rather than
+  useful work where the publication gate permits it. Make incomplete or
+  unverified status explicit rather than
   silently substituting evidence or claiming a visual check passed. If no
   in-scope screenshots were available, say so rather than counting the
   overview diagram as a screenshot.
+
+### Required Word delivery gate
+
+Keep a compact register for this invocation. Record the selected mode and
+the Word file's destination and identity. For each figure, record its ID,
+the final scene and required assets, the final PNG, and the embedded media
+part. Record file paths and SHA-256 identities, each deliverable's
+destination and link, its status, and any disclosed exception. Update the
+register from the actual outputs, not the plan. It is a working check, not
+an extra file to deliver.
+
+Before sending the final response or claiming completion:
+
+1. **Verify publication.** Check the actual saved Word package against the
+   publication gate. Do not link an unsafe document or replace an existing
+   valid one with a failed attempt.
+2. **Verify required sources.** For multiple figures, prefer a separate,
+   source-only ZIP. Individual downloads are fine if they cover every
+   required scene and asset. Reopen the outputs. Match the delivered
+   scene and asset bytes to the register for each final figure. Include
+   assets already embedded in the original scene unchanged. Include
+   required separate assets at their expected paths. For a ZIP, check
+   the exact member list, SHA-256 hashes, and archive integrity. Reject
+   duplicate or colliding names, unsafe paths, and links or non-file
+   members. Do not include the Word document, drafts, private caches,
+   logs, or unrelated files.
+3. **Verify the final response.** Check the actual artifacts and targets
+   in the response you are about to send. The Word link must resolve to
+   the verified document. Each required source must be accessible through
+   its own verified link or the verified source ZIP, distinct from the Word
+   link. Label these downloads **Editable Excalidraw sources (source-bearing)**.
+   Describe what they contain and any sensitivity, such as off-frame content
+   or original assets. Do not share sources externally without authorization.
+   For publication-only delivery, inspect both response links and attachments
+   for prohibited files. For ordinary delivery with no generated diagrams,
+   omit the source link.
+
+Use the verified Word link first, then the labeled source download or
+downloads when required. If a required source, validation, or accessible link
+is missing, preserve the valid Word document and report **Delivery incomplete**
+with the missing item and the actual reason. Link only verified, permitted
+artifacts. A safe Word document is not proof of complete delivery. Local
+file checks do not establish host access. Use the destination's available
+artifact or attachment evidence to verify access before marking it delivered.

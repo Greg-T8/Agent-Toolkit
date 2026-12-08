@@ -2,8 +2,9 @@
 # Description   : Render supported Excalidraw scenes as SVG and PNG
 # Context       : Agent Toolkit offline diagram rendering
 # Author        : Greg Tate & coding agent
-# Last Modified : 2026-12-07
+# Last Modified : 2026-12-08
 # Revision History:
+#   2026-12-08 - Add opt-in validated, flattened PNG publication
 #   2026-12-07 - Render native image crops and signed flips with bounded geometry
 #   2026-12-06 - Measure frame label bounds against the resolved font face
 #   2026-12-06 - Add export-only frame contrast profiles and styling controls
@@ -33,7 +34,8 @@ import shutil
 import struct
 import subprocess
 import sys
-from typing import NamedTuple
+import tempfile
+from typing import Iterator, NamedTuple
 import unicodedata
 import xml.etree.ElementTree as xml
 import zlib
@@ -148,7 +150,14 @@ def main() -> None:
     parser.add_argument("--padding", type=float, default=24.0)
     parser.add_argument("--transparent", action="store_true")
     parser.add_argument("--background", help="Override the scene background color")
-    parser.add_argument("--embed-scene", action="store_true")
+    png_mode = parser.add_mutually_exclusive_group()
+    png_mode.add_argument(
+        "--embed-scene", action="store_true", help="Embed the full editable scene in --png",
+    )
+    png_mode.add_argument(
+        "--flatten-png", action="store_true",
+        help="Re-encode --png as pixels only; clear RGB where alpha is zero",
+    )
     parser.add_argument("--frame", help="Export only the specified frame")
     parser.add_argument(
         "--frame-profile", choices=tuple(FRAME_STYLES), default="native",
@@ -170,6 +179,8 @@ def main() -> None:
 
 def run(args: argparse.Namespace) -> None:
     """Validate output paths and render the original, unmodified scene."""
+    if args.flatten_png and not args.png:
+        raise ValueError("--flatten-png requires --png")
     if not args.svg and not args.png:
         raise ValueError("Specify --svg, --png, or both")
     if args.embed_scene and not args.png:
@@ -185,6 +196,9 @@ def run(args: argparse.Namespace) -> None:
     destinations = [path.resolve() for path in (args.svg, args.png) if path]
     if args.scene.resolve() in destinations or len(set(destinations)) != len(destinations):
         raise ValueError("Source, SVG, and PNG paths must be distinct")
+    if args.flatten_png and args.svg and args.svg.exists():
+        if any(path.exists() and args.svg.samefile(path) for path in (args.scene, args.png)):
+            raise ValueError("Source, SVG, and flattened PNG must not share a file")
     # Limit the read itself, before JSON or Base64 can allocate more memory.
     with args.scene.open("rb") as stream:
         source = stream.read(MAX_SCENE_BYTES + 1)
@@ -215,6 +229,8 @@ def run(args: argparse.Namespace) -> None:
     if args.svg:
         args.svg.write_bytes(markup)
         print(f"Non-native SVG: {args.svg}")
+        if args.flatten_png:
+            print("The separate SVG is not flattened and may contain original image bytes")
     if args.png:
         pixel_width = math.ceil(width * args.scale)
         pixel_height = math.ceil(height * args.scale)
@@ -224,11 +240,16 @@ def run(args: argparse.Namespace) -> None:
         image, version = rasterize(
             markup, pixel_width, pixel_height, args, background, image_data,
         )
-        if metadata:
-            image = insert_scene_chunk(image, metadata)
-        args.png.write_bytes(image)
+        if args.flatten_png:
+            publish_flattened_png(args.png, image, (pixel_width, pixel_height))
+        else:
+            if metadata:
+                image = insert_scene_chunk(image, metadata)
+            args.png.write_bytes(image)
         print(f"PNG backend: {args.backend} ({version})")
         print(f"Non-native PNG: {args.png} ({pixel_width} x {pixel_height})")
+        if args.flatten_png:
+            print("Flattened PNG: no editable scene data; zero-alpha RGB cleared")
         if args.embed_scene:
             print("Full editable scene embedded, including off-frame elements and assets")
 #endregion
@@ -1484,6 +1505,141 @@ def insert_scene_chunk(image: bytes, chunk: bytes) -> bytes:
 def embed_scene(image: bytes, source: bytes) -> bytes:
     """Insert an Excalidraw-compatible PNG text chunk before image data."""
     return insert_scene_chunk(image, scene_chunk(source))
+#endregion
+
+#region FLATTENED PNG
+def raster_png_chunks(image: bytes) -> Iterator[tuple[bytes, memoryview]]:
+    """Read exact chunks through IEND, checking all boundaries and CRCs."""
+    if not image.startswith(PNG_SIGNATURE):
+        raise ValueError("Flattened PNG: invalid PNG signature")
+    raw = memoryview(image)
+    offset = len(PNG_SIGNATURE)
+    while offset + 12 <= len(raw):
+        length, kind = struct.unpack_from(">I4s", raw, offset)
+        end = offset + 12 + length
+        if length > 0x7fffffff or end > len(raw):
+            raise ValueError("Flattened PNG: invalid PNG chunk length")
+        payload = raw[offset + 8:end - 4]
+        crc = struct.unpack_from(">I", raw, end - 4)[0]
+        if zlib.crc32(payload, zlib.crc32(kind)) != crc:
+            raise ValueError("Flattened PNG: invalid PNG chunk CRC")
+        if kind == b"IEND":
+            if length or end != len(raw):
+                raise ValueError("Flattened PNG: invalid IEND or trailing data")
+            yield kind, payload
+            return
+        yield kind, payload
+        offset = end
+    raise ValueError("Flattened PNG: missing or truncated IEND")
+
+
+def validate_idat(parts: list[memoryview], stride: int, height: int) -> None:
+    """Require exactly one complete zlib stream of legal PNG scanlines."""
+    decoder = zlib.decompressobj()
+    decoded = 0
+    try:
+        for part in parts:
+            for start in range(0, len(part), 65536):
+                pending = part[start:start + 65536]
+                while pending:
+                    rows = decoder.decompress(pending, 65536)
+                    pending = decoder.unconsumed_tail
+                    if decoder.unused_data:
+                        raise ValueError("Flattened PNG: extra data in IDAT")
+                    if any(value > 4 for value in rows[(-decoded) % stride::stride]):
+                        raise ValueError("Flattened PNG: invalid scanline filter")
+                    decoded += len(rows)
+                    if decoded > stride * height:
+                        raise ValueError("Flattened PNG: excess decompressed image data")
+    except zlib.error as error:
+        raise ValueError("Flattened PNG: invalid compressed image data") from error
+    if not decoder.eof or decoded != stride * height:
+        raise ValueError("Flattened PNG: incomplete image data")
+
+
+def validate_raster_png(
+    image: bytes, size: tuple[int, int], *, publication: bool = False,
+) -> bytes | None:
+    """Validate the narrow raster format and return only a standard sRGB intent."""
+    chunks = raster_png_chunks(image)
+    kind, header = next(chunks)
+    if kind != b"IHDR" or len(header) != 13:
+        raise ValueError("Flattened PNG: expected one initial IHDR")
+    width, height, depth, color, compression, filtering, interlace = (
+        struct.unpack(">IIBBBBB", header)
+    )
+    if (
+        (width, height) != size or not width or not height or depth != 8
+        or color not in ((6,) if publication else (2, 6))
+        or compression or filtering or interlace
+    ):
+        raise ValueError("Flattened PNG: expected noninterlaced 8-bit RGB or RGBA")
+
+    # Accept only known backend metadata; never guess at a color conversion.
+    intent, background, parts = None, False, []
+    for kind, payload in chunks:
+        if kind == b"IDAT":
+            parts.append(payload)
+        elif kind == b"IEND":
+            break
+        elif kind == b"sRGB" and not parts and intent is None and not background:
+            if len(payload) != 1 or payload[0] > 3:
+                raise ValueError("Flattened PNG: invalid sRGB rendering intent")
+            intent = bytes(payload)
+        elif kind == b"bKGD" and not publication and not parts and not background:
+            if len(payload) != 6 or any(payload[::2]):
+                raise ValueError("Flattened PNG: invalid suggested background")
+            background = True
+        else:
+            raise ValueError(f"Flattened PNG: unsupported or misplaced chunk {kind!r}")
+    validate_idat(parts, width * (4 if color == 6 else 3) + 1, height)
+    return intent
+
+
+def publish_flattened_png(destination: Path, image: bytes, size: tuple[int, int]) -> None:
+    """Publish only a fresh pixel encoding verified from the staged file."""
+    from PIL import Image, PngImagePlugin
+
+    # Copy pixels into an image with no inherited metadata or image containers.
+    intent = validate_raster_png(image, size)
+    with Image.open(io.BytesIO(image)) as original:
+        pixels = Image.new("RGBA", size)
+        pixels.paste(original.convert("RGBA"))
+    alpha = pixels.getchannel("A")
+    if alpha.getextrema()[0] == 0:
+        pixels.paste((0, 0, 0, 0), mask=alpha.point([255] + [0] * 255))
+    pnginfo = PngImagePlugin.PngInfo()
+    if intent is not None:
+        pnginfo.add(b"sRGB", intent)
+
+    # Replace the destination only after encoding and independent staged readback.
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            dir=destination.parent, prefix=".flatten-png-", suffix=".tmp", delete=False,
+        ) as stream:
+            temporary = Path(stream.name)
+            pixels.save(stream, format="PNG", pnginfo=pnginfo)
+        check_flattened_png(temporary, pixels, intent)
+        os.replace(temporary, destination)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+
+
+def check_flattened_png(path: Path, expected, intent: bytes | None) -> None:
+    """Confirm the final chunk policy, color intent, and decoded pixel values."""
+    from PIL import Image
+
+    # Verify and decode the same bytes, comparing pixel strips to bound copies.
+    raw = path.read_bytes()
+    if validate_raster_png(raw, expected.size, publication=True) != intent:
+        raise ValueError("Flattened PNG: sRGB rendering intent changed")
+    with Image.open(io.BytesIO(raw)) as actual:
+        for top in range(0, actual.height, 64):
+            box = (0, top, actual.width, min(top + 64, actual.height))
+            if actual.crop(box).tobytes() != expected.crop(box).tobytes():
+                raise ValueError("Flattened PNG: encoded pixels differ from expected pixels")
 #endregion
 
 #region ENTRY POINT

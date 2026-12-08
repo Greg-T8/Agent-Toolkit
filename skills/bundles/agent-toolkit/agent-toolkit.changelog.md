@@ -1,5 +1,35 @@
 # Agent Toolkit bundle changelog
 
+## 1.3.66 - 2026-12-08
+
+- Deliver editable Excalidraw sources separately from the Word document for
+  ordinary recaps. Honor explicit publication-only requests.
+- Verify the final figure sources, archive contents, and response links before
+  claiming complete delivery. Keep the flattened Word publication gate and
+  both authenticated consumers unchanged.
+- Regenerate the release-bound records from the pinned local 1.3.65 candidate.
+  Hosted delivery verification remains pending.
+
+## 1.3.65 - 2026-12-08
+
+- Default to flattened PNGs for every Excalidraw SVG diagram in Word recaps.
+  Verify the saved inline media matches the validated render. Keep editable
+  sources separate and exclude them from publication-only deliveries.
+- Keep Excalidraw SVG 1.5.0, Editorial Style 1.2.1, and the shared verifier
+  unchanged. Regenerate the release-bound delivery records from the pinned
+  local 1.3.64 bundle. Hosted ordinary recap acceptance remains pending.
+
+## 1.3.64 - 2026-12-08
+
+- Local shared-delivery candidate, based on the pinned local 1.3.63 overlay.
+  Excalidraw SVG 1.5.0 adds `--flatten-png` for a pixels-only derivative.
+  Unflagged and editable PNG exports behave as before.
+- Authenticate the new compiler and manifests before running either consumer.
+  A prior cache can supply the unchanged checker and verifier after they
+  pass current identity checks. It can't supply the previous compiler.
+- Hosted acceptance is pending. Agent Toolkit 1.3.60 remains the known-good
+  Chromium Word publication baseline. Recap defaults are unchanged.
+
 ## 1.3.60 - 2026-12-07
 
 - Add source-image cropping and horizontal and vertical flips to Excalidraw
