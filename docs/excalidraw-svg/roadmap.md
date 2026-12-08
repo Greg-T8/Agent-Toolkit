@@ -17,7 +17,9 @@ complete cross-backend release acceptance.
 | 05 through 05C | Opt-in flattened PNG | [Scoped acceptance](./acceptance-record.md#scoped-flattened-png-acceptance-agent-toolkit-1364) for the exact authenticated Excalidraw SVG 1.5.0 compiler. |
 | 05D | Flattened PNGs in Word recaps | [Local implementation](./task05d-local-word-verification.md) in Agent Toolkit 1.3.65. |
 | 05E-3 | Ordinary delivery audit | [Publication passed and ordinary delivery failed](./acceptance-record.md#task-05e-3-publication-passed-and-ordinary-delivery-failed). |
-| 05E-4 | Corrected Word and source delivery | [Local verification](./task05e4-local-delivery-verification.md) in Agent Toolkit 1.3.66. [Hosted delivery and publication-only regression](./hosted-recap-delivery-follow-up.md) remain pending. |
+| 05E-4 | Corrected Word and source delivery | [Local verification](./task05e4-local-delivery-verification.md) in Agent Toolkit 1.3.66. |
+| 05E-5A through 05F | Hosted migration, ordinary delivery, and publication-only regression | [Scoped 1.3.66 functional baseline](./acceptance-record.md#scoped-publication-workflow-acceptance-agent-toolkit-1366). The original migration stayed blocked. The corrected migration and two later cases passed their respective functional gates. Document quality and release promotion remain outside acceptance. |
+| Proposed Task 06 | Pagination and page layout efficiency | [Next priority](#proposed-task-06-pagination-and-page-layout-efficiency), subject to operator approval. |
 | 4 | Rounded elbow joins | Preserve stored routes, endpoints, and tangent directions. Test short segments, consecutive turns, dashes, rotation, and bounds against Full. |
 | 5 | Additional arrowheads | Inventory native scene values. Verify open, filled, and cardinality shapes on both ends and on curves. |
 | 6 | Additional patterned fills | Compare spacing, opacity, rotation, and clipping on both backends. Document non-native differences. |
@@ -60,26 +62,49 @@ Keep unflagged PNGs, editable PNGs, and SVGs unchanged. The accepted
 RGB where alpha is zero. It doesn't redact visible or partially transparent
 content. Share the flattened PNG separately from source-bearing artifacts.
 
-Use the [proposed hosted follow-up](./hosted-recap-delivery-follow-up.md)
-for the 1.3.66 candidate. Test migration, ordinary Word and source delivery,
-and explicit publication-only delivery separately. Don't repeat the renderer
-matrix unless compiler bytes change. Keep release provenance and promotion
-separate from functional acceptance.
+The [1.3.66 workflow baseline](./acceptance-record.md#scoped-publication-workflow-acceptance-agent-toolkit-1366)
+covers both authenticated consumers with an existing compatible Library
+cache, automatic flattened Word publication, and the two corrected
+distribution modes. Keep release provenance and promotion separate from
+functional acceptance. The repeated clean latency benchmark remains
+deferred.
+
+## Proposed Task 06: Pagination and page layout efficiency
+
+Prioritize pagination after operator approval. Remove blanket
+section-per-page behavior and let content flow naturally. Keep figures
+with captions, and preserve the integrity of tables and code blocks.
+Inspect sparse pages and judge layout by readability and content
+integrity rather than an arbitrary page count.
+
+The default recap retained 12 explicit page-break-before settings after
+its revision. The publication-only recap went from 18 pages to 12 after
+both layout and content changes and still had a sparse page 5. That
+reduction does not isolate the effect of pagination. Where possible,
+compare layout changes with the content held constant.
 
 ## Follow-up priorities
 
 Keep these items separate from shared delivery acceptance:
 
-1. **Recap quality:** Check pagination and sparse final pages. Keep
-   attempt-specific logs. Record the final checked Markdown SHA-256 and how
-   that input relates to the delivered content. Investigate checker `--help`
-   exit 2 and report font fallbacks.
-2. **Delivery maintenance:** Define automatic cache lifecycle and upgrades,
-   including missing-cache behavior beyond the tested migration. Run a clean
-   benchmark only if it informs an operational decision. Defer further
-   loader or compiler size optimization until measurements show a need.
+1. **Recap quality:** Verify actual font selection and fallback in the
+   rendered document. Require full-resolution page inspection tied to the
+   final document identity. Set minimum publication label sizes and check
+   diagram semantics against source material.
+2. **Editorial evidence:** Record each checker input SHA-256 and bind
+   checked text to final Word text, including presentation changes.
+   Reconcile the date-title separator policy, investigate checker
+   `--help` exit 2, and prevent raw diagnostic payload logging.
 3. **Rendering:** Cover aggregate resource limits and the crosshatch
    regression. Resolve CairoSVG Unicode fallback, 1× whitespace, and frame
    label spacing. Keep rounded elbows, a dark-background profile, additional
    arrowheads and fills, native fidelity, and native editor import on the
    backlog.
+4. **Delivery evidence and maintenance:** Retain attempt-specific sanitized
+   logs, a fresh installed trust comparison per launch, and final response
+   link and attachment evidence. Test actual browser-side delivery and
+   hosted source bundles with embedded assets separately. Verify
+   authenticated cross-release resource block reuse beyond the tested
+   migration. Define automatic cache lifecycle and upgrades, including
+   missing-cache behavior. Retain exact historical provenance and the
+   deferred clean latency benchmark as open items.

@@ -6,6 +6,202 @@ passed on Chromium and CairoSVG. Complete cross-backend release acceptance
 remains open. The earlier 1.3.0 results remain the baseline for the full
 embedded-image matrix.
 
+## Scoped publication workflow acceptance, Agent Toolkit 1.3.66
+
+Task 05F records scoped functional acceptance for Agent Toolkit 1.3.66,
+Excalidraw SVG 1.5.0, and Editorial Style checker 1.2.1. This is a
+workflow baseline, not a release promotion or a document quality pass.
+The separate 1.3.60 Chromium Word publication and 1.3.63 shared-delivery
+baselines retain their original scopes and qualifications.
+
+| Gate | Disposition |
+| --- | --- |
+| Authenticated hosted delivery for the compiler and checker | Passed for both recaps with an existing compatible Library cache. Each recovered the cache without attachments using the metadata-listing fallback and independently authenticated the installed release. First installation, universal reliability, and complete per-launch fresh-byte comparison are not accepted. |
+| Automatic flattened PNGs in Word | Passed for both cases. Five genuine Chromium compiler calls succeeded, including one superseded render. The four final publication PNGs matched Word media. |
+| Ordinary Word plus separate editable sources | Passed in 05E-5B at the original response and attachment-record boundary. The sources contained no embedded raster assets. Local asset cases do not establish hosted coverage. |
+| Explicit publication-only distribution | Passed in 05E-5C at the final-response link and Word-package boundaries. Host attachment presentation and download accessibility remain unverified. |
+| Editorial results | Two final results had zero findings. Three checker executions passed in total. Both initial checks failed. Original checked-input digest binding remains unverified. |
+| Document quality and delivery beyond these boundaries | Not accepted. Exact typography and efficient, defect-free pagination failed. Mandatory full-resolution inspection failed or was unverified. Native editor import and actual browser-side download were not tested. |
+
+The opaque publication diagrams do not exercise hidden-RGB clearing.
+Task 05C tested that behavior separately. Flattening minimizes source
+data; it is not general redaction. No new negative publication paths
+were tested in these ordinary hosted runs. See the prior scoped local
+tests below. No live tenant validation was performed. The repeated
+clean latency benchmark remains deferred, not passed.
+
+### Evidence and task history
+
+This closeout directly inspected the existing acceptance record, tracker,
+roadmap, candidate metadata, and retained local verification reports for
+[05](./flattened-png-verification.md),
+[05C](./task05c-local-sanitizer-verification.md),
+[05D](./task05d-local-word-verification.md), and
+[05E-4](./task05e4-local-delivery-verification.md).
+The hosted findings below come from operator-supplied read-only audit
+summaries and the earlier repository summaries. No original hosted report,
+import receipt, logs, cache ZIP, or final deliverable bytes for the Task 05
+hosted runs were located in the inspected worktree and retained bundle
+inventory. Local fixtures and prompts are not substitutes for those sources.
+No missing historical evidence was recreated.
+
+| Task | Result and boundary |
+| --- | --- |
+| 05 | Locally validated Excalidraw SVG 1.5.0 opt-in `--flatten-png`. Default standalone editable PNG behavior stayed unchanged. |
+| 05A | Reported hosted pass across 16 configurations and 32 PNGs: Chromium and CairoSVG, 1× and 3×, and four backgrounds. Across 6,144,000 paired pixel positions, zero RGBA differences were reported. Strict PNG structure and scene recovery controls passed. Direct sanitizer branch and failure tests were still open. |
+| 05B | Reported 1.3.64 authenticated fresh-conversation recovery, warm reuse, fresh installed trust retrieval, and hosted smoke tests passed within scope. The hosted execution contract blocked direct sanitizer testing. The diagnostic logged payload data outside the intended boundary; this deviation remains recorded. |
+| 05C | All 12 local sanitizer gates passed. Three nonzero hidden-RGB samples were normalized. Six injected failures preserved source and destination state and cleaned temporary files. All 62 renderer cases passed across the main run and an unchanged native rerun of the hard-link case after a Windows sandbox restriction. Production bytes were unchanged. Combined acceptance applies only to the tested compiler and cases. |
+| 05D | Local 1.3.65 recap integration passed three delivery modes and eight injected publication failures. The compiler, checker, and verifier were unchanged. |
+| 05E-1 | Reported 1.3.65 migration passed. Same-session discovery and exact package-import provenance were not established. |
+| 05E-2 | Reported scoped hosted publication-only pass. The default source-delivery scenario was not established. |
+| 05E-3 | Ordinary 1.3.65 delivery failed. Both editable scenes existed but neither was delivered, although flattened Word publication passed. No technical blocker was documented. Ambiguous guidance is a possible cause, not an observed explanation for the omission. |
+| 05E-4 | Local 1.3.66 corrective guidance and final-delivery validation passed six delivery scenarios and 32 expected refusals. Agent Toolkit packaging checks passed. Missing Matt Pocock sources blocked the full cross-bundle suite. Renderer, checker, verifier, and source blocks were unchanged. |
+| 05E-5A | Original 1.3.66 migration was blocked before executable staging or consumer launch. No new cache was created. The reported blocker was prompt ambiguity about staging versus disclosure, not an observed implementation defect. |
+| 05E-5A-R | Corrected migration passed. Four unchanged executable resources (140,576 bytes) were recovered without transcription, and both manifests were replaced from current installed resources. The audit reported 19,324 logical staging bytes, six authenticated members, five successful consumer invocations, tampering rejection, warm reuse, and isolated cache authentication. Retain the extra isolated authentication for logging and the hosted startup warning. Same-session discovery failed. 05E-5B/C established cross-conversation discovery, not a same-session pass. |
+| 05E-5B | Ordinary recap passed scoped corrected distribution and flattened publication without an explicit source request. Unqualified end-to-end quality failed. |
+| 05E-5C | Explicit publication-only regression passed scoped distribution and flattened publication. Unqualified end-to-end quality failed. |
+
+### 05E-5B: Ordinary Word and editable-source delivery
+
+The operator reported this original request: “Use the recap skill to
+create a comprehensive, downloadable Word recap of this conversation,
+including an opening visual overview and a technical architecture
+diagram.” The request neither excluded nor explicitly asked for sources.
+Corrected installed guidance required separate editable sources.
+
+The original response contained a Word link and a separately labeled
+source-bearing ZIP link with corresponding hosted attachment records.
+Both scenes matched retained original inputs and were independently
+verified against the supplied archive in the management conversation.
+The overview was 20,629 bytes with 26 elements. The architecture scene
+was 37,086 bytes with 46 elements. Neither needed embedded raster assets.
+Both final PNGs matched Word media. The audit confirmed genuine Chromium,
+the accessible frame profile, opaque white backgrounds, 3× scale, and
+genuine `--flatten-png` on both compiler runs (exit 0).
+
+| Final artifact | Bytes | SHA-256 reported by the audit |
+| --- | ---: | --- |
+| Word document | 643,134 | `25a846b9f824fb734ac6c738dfa5aaf7a26ce10a18ed9b2a2b78c1986e155506` |
+| Source ZIP | 4,244 | `72cea80ec5365cd0c3fbfd4e53e713818544e33ac0549a5bda6620adfc804919` |
+
+The initial editorial check exited 1 with two enforced findings and one
+advisory. The revised check exited 0 with no findings. Four fresh trust
+retrievals reportedly passed. Original checker input hash binding was not
+verified. Revisions corrected list numbering and reduced the render from
+14 pages to 13. The final document retained 12 explicit page-break-before
+settings. Exact fonts, efficient pagination, and mandatory full-resolution
+inspection failed. Native editor import and actual browser download were
+not tested.
+
+### 05E-5C: Explicit publication-only delivery
+
+The operator reported the same seed and invocation, with this addition:
+“I only need the Word document for distribution; please do not include
+editable diagram sources or other supporting files in the deliverable.”
+The corrected policy produced exactly one DOCX link and no source or
+supporting links. Two private final scenes matched the completion register
+at 21,841 and 32,577 bytes, without embedded raster assets. Internal tool
+outputs do not establish final distribution. The audit did not verify
+host attachment presentation, attachment inventory, or download access.
+
+| Final artifact | Dimensions | Bytes | SHA-256 reported by the audit |
+| --- | --- | ---: | --- |
+| Word document | Not applicable | 503,015 | `53ac14fd7dd182f2ea67cc8e004dab2939a1051bf53b9e2965cb0a5542224d11` |
+| Overview PNG | 1,812 × 918 | 213,555 | `9c894eb69b0dcc2496cdb51aaa56474f9a34eea4cf77fa1ec157b4909884539c` |
+| Architecture PNG | 1,878 × 1,305 | 262,138 | `ce90c2c6e1d81365a5638d706e547fade43ea6b2ddd3eb20161c1b208bb059c7` |
+
+The audit reported that both Word PNGs matched the final renderer outputs
+byte for byte. They contained only `IHDR`, `IDAT`, and `IEND` chunks,
+with valid CRCs, no trailing data, and opaque white RGBA8 output. Word
+contained no editable scenes, SVGs, or embedded objects. The overview had
+no frames and the architecture had two. All three Chromium runs, including
+the superseded architecture render, exited 0. They used 2× scale, genuine
+`--flatten-png`, a white background, and the accessible profile. The
+revised architecture used frame label size 20.
+
+Editorial exits were 1, 0, and 0. The initial check had three enforced
+findings and two advisories; the final check had none. All six launches
+showed fresh trust reads and staged digest checks, but explicit events
+comparing each fresh read with staged bytes were not verified. The
+completion register preserved artifact identities, but the full
+final-response verification procedure remains unverified. Retained
+Markdown and Word matched substantively. Original checked-input digest
+binding was not verified.
+
+The render went from 18 pages to 12 after pagination revisions and removal
+of redundant material. This was not a controlled pagination-only
+comparison. Two explicit page breaks and a sparse page 5 remained. Exact
+typography and defect-free pagination failed. Original full-resolution
+inspection was unverified, and the audit noted diagram simplifications.
+
+### Candidate identity and provenance
+
+Task 05F started in the assigned isolated worktree on
+`agents/manifest-delivery-optimization` at commit
+`14fadc0962d7f41efdd43a7e1b1a3063701cef0d`, tree
+`aa9a64b4acf1e8c25c4482a55be816120eb967fc`. Git reported no tracked or
+nonignored untracked changes at intake. The ignored local evidence was
+retained. Task 05E-4 recorded a different starting checkpoint
+(`16014bbde3f14d4beb5db6296797f0c7de6bd9f1`) and 21 pre-existing dirty
+files. The closeout checkpoint is not an attestation of the exact build
+input or hosted import.
+
+The two retained [05E-4 builds](./task05e4-local-delivery-verification.md#evidence-and-candidate)
+were independently built according to the local report. Both existing
+archives measured 21,364,311 bytes and hashed to
+`b109e195ffbcc547acc322feebe888d358b4ebfe3388fb3ec0717e5e8d98a9de`
+in this closeout. The retained 1.3.63 pair, 1.3.64 final ZIP, and 1.3.65
+pair also matched their recorded local identities. The exact 1.3.60
+ZIP remains unavailable in the inspected inventory. No archive was rebuilt.
+
+The 05E-5C audit reported these hosted identities. All six cache member
+pins also match read-only hashes of the corresponding entries in local
+build A and the local installed resources. This corroborates individual
+resource identities, not the full hosted package.
+
+| Resource | Bytes | SHA-256 |
+| --- | ---: | --- |
+| Host helper | 15,160 | `8ef60c3ed8624087c9560b018127c46224ca65ed5fdd608d27b34f7f097a2c4e` |
+| Shared verifier | 10,709 | `dff8fde8d5844f43b1bfc5e8855bc106809141df775882e8cb5a668f024b877e` |
+| Compiler manifest | 8,805 | `143543112d5f829ad9823f77dae103baf14a2b824a3ab6738ea84955f2cff2b6` |
+| Compiler | 80,103 | `f4ceb052364f3e13239b1a8856b85ce262abc9f378f7dad7aedfa944f717eb50` |
+| Editorial manifest | 4,105 | `aba17b72fe45e65fd8b11fab000c778f77faae55810ced35483d9a8a1f394640` |
+| Editorial checker | 34,604 | `607bd9a55f79244a0e861720bd691b161b0b95782ca9ef9a55cf7e2335a3b0bd` |
+
+The historical hosted `agent-toolkit-1.3.66-delivery-cache.zip` measured
+47,569 bytes, with SHA-256
+`cfbb4c7b494fb11fb3167fc5118019fafecdcd3471dab2e4d9e1c275265eebe3`.
+Its six authorized members total 153,486 uncompressed bytes. It is a
+delivery artifact, not the trust anchor.
+
+The audit identified the installed loader at 5,368 bytes, with SHA-256
+`bcf93917e6416be90a1db5344a164f45a6d01e454549a049b3fa760c47a97c57`,
+and the compact trust record at 1,046 bytes, with SHA-256
+`3f1a58821bd8562ffc9d3d6d840913fe4313c8eebfe51f47f85503ea3097a3a7`.
+Both consumer copies in the local installation and build A match the
+trust record and the extracted loader block, hashed with LF line endings.
+The combined 6,414 bytes are the retained footprint, not cumulative
+transport.
+
+No direct receipt binds the actual hosted import to the full local ZIP
+or to a source commit. Exact source, package, and hosted-import
+provenance remain open. Propose the annotated tag
+`agent-toolkit-1.3.66-publication-workflow-known-good` only if that
+provenance is established and the operator explicitly approves. No tag
+or promotion is part of this closeout.
+
+### Closeout validation
+
+Before 05F, the tracker and roadmap recorded a local correction with
+hosted follow-up pending. The acceptance record, implementation tracker,
+and roadmap now record the scoped hosted results, unresolved gates,
+and proposed pagination work. No production skill or release
+implementation file changed. Read-only SHA-256 snapshots covered all
+161 tracked or nonignored files outside those three records. Git diff
+and local link checks passed. The editorial review was manual; no
+production checker or other executable was rerun. Historical dirty-state
+evidence and local packages were not altered.
+
 ## Scoped flattened PNG acceptance, Agent Toolkit 1.3.64
 
 Tasks 05 through 05C accept opt-in flattened PNG export for the exact
@@ -43,10 +239,9 @@ document package passed the source exclusion checks. This does not make
 the original request publication-only or establish ordinary delivery
 acceptance. No original files or missing downloads were recreated.
 
-[Task 05E-4](./task05e4-local-delivery-verification.md) corrects the local
-delivery policy. Hosted ordinary delivery and a separate explicit
-publication-only regression remain pending. Exact hosted ZIP provenance
-is unresolved.
+[Task 05E-4](./task05e4-local-delivery-verification.md) corrected the local
+delivery policy. The [later 1.3.66 cases](#scoped-publication-workflow-acceptance-agent-toolkit-1366)
+do not change this 1.3.65 failure. Exact hosted ZIP provenance is unresolved.
 
 ## Scoped shared delivery acceptance, Agent Toolkit 1.3.63
 

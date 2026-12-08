@@ -3,7 +3,8 @@
 Agent Toolkit 1.3.60 / Excalidraw SVG 1.4.0 is the known-good Chromium-based
 Word publication baseline. The [acceptance record](./acceptance-record.md)
 separates that result from the targeted two-backend matrix and the open
-release and delivery gates.
+release and delivery gates. Task 05F records a separate
+[1.3.66 scoped publication workflow baseline](./acceptance-record.md#scoped-publication-workflow-acceptance-agent-toolkit-1366).
 
 | ID | Work item | Status | Evidence or exit condition |
 | --- | --- | --- | --- |
@@ -21,11 +22,11 @@ release and delivery gates.
 | `SVG-R1` | Complete cross-backend release acceptance | Open | Retest CairoSVG text, crosshatch, and remaining aggregate resource-limit boundaries. |
 | `SVG-E1` | Hosted native Excalidraw editor import | Open | Verify import and editing in the hosted native editor. Exact scene recovery and local editor tests do not close this gate. |
 | `SVG-P1` | Opt-in flattened PNG | 1.5.0 scoped acceptance | [Tasks 05 through 05C](./acceptance-record.md#scoped-flattened-png-acceptance-agent-toolkit-1364) cover the exact authenticated compiler. Full hosted ZIP provenance remains open. |
-| `SVG-P2` | Default flattened PNGs in Word recaps | Scoped publication acceptance | [Task 05D](./task05d-local-word-verification.md) covers the local integration. [Task 05E-3](./acceptance-record.md#task-05e-3-publication-passed-and-ordinary-delivery-failed) passed Word publication but failed ordinary source delivery. |
-| `SVG-P3` | Ordinary and publication-only delivery | Local correction, 1.3.66 | [Task 05E-4](./task05e4-local-delivery-verification.md) checks both delivery sets locally. [Hosted ordinary and publication-only tests](./hosted-recap-delivery-follow-up.md) remain pending. |
-| `SVG-P4` | Editorial input binding and date-title rule | Open | Bind the exact checked source to delivered prose. Reconcile the dated Word title with the existing dash rule without changing it in this task. |
-| `SVG-P5` | Per-launch trust and evidence retention | Open | Retain distinct evidence of fresh installed reads, verifier exits, and original outputs for each attempt. Exact hosted ZIP provenance is unresolved. |
-| `SVG-P6` | Word presentation review | Open | Check typography and font fallback, pagination and sparse final pages, and full-resolution media and layout separately. |
+| `SVG-P2` | Automatic flattened PNGs in Word recaps | Scoped hosted pass, 1.3.66 | [Task 05D](./task05d-local-word-verification.md) covers local integration. [Task 05E-3](./acceptance-record.md#task-05e-3-publication-passed-and-ordinary-delivery-failed) passed Word publication but failed ordinary source delivery in 1.3.65. Both 1.3.66 hosted cases passed the automatic flattened publication gate. |
+| `SVG-P3` | Ordinary and publication-only delivery | Scoped hosted pass, 1.3.66 | [05E-5B and 05E-5C](./acceptance-record.md#scoped-publication-workflow-acceptance-agent-toolkit-1366) recovered and authenticated an existing compatible cache for both consumers. Default sources arrived separately in the observed response. The explicit publication-only response linked only Word. First installation, broader hosted asset cases, and actual browser delivery remain open. |
+| `SVG-P4` | Editorial input binding and date-title rule | Open | Record the input SHA-256 at every checker execution. Bind checked text to final Word text, including presentation changes. Reconcile the date-title separator with the editorial rule and review checker CLI behavior separately. |
+| `SVG-P5` | Per-launch trust and evidence retention | Open | Record a fresh installed trust-to-staged-byte comparison per launch. Retain attempt-specific sanitized logs, exits, and original outputs. Prevent raw diagnostic payload logging. Capture final-response links, host attachment inventory, and recipient access separately. Exact hosted ZIP provenance is unresolved. |
+| `SVG-P6` | Word presentation review | Open | [Proposed Task 06](./roadmap.md#proposed-task-06-pagination-and-page-layout-efficiency) addresses pagination only. Actual font selection, fallback, and rendered font checks remain separate from mandatory full-resolution inspection bound to the final document identity. |
 
 ## Embedded-image Word gate
 
