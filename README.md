@@ -5,14 +5,13 @@ Agent Toolkit is my collection of instructions, skills, and tools for coding age
 ## Find guidance
 
 - [Coding and Azure governance instructions](./instructions/) contain general standards and specialist guides for PowerShell, Python, Shell, Terraform, and Azure governance. Read the general guide and any applicable specialist guide before editing code.
-- [Personal skills](./skills/personal/) provide task guidance for coding, Azure infrastructure, diagrams, documents, planning, portable conversation handoffs, and writing. Each skill's `SKILL.md` describes when to use it and links to its supporting material.
-- [Conversation grounding prompts](./grounding/) provide standalone instructions for creating a context-transfer document. The [groundme skill](./skills/personal/productivity/groundme/SKILL.md) creates a concise, source-aware handoff for another AI provider.
+- [Personal skills](./skills/personal/) provide task guidance for coding, Azure infrastructure, diagrams, documents, planning, and writing. Each skill's `SKILL.md` describes when to use it and links to its supporting material.
 
 ## Package skills for ChatGPT
 
 The [skill packaging guide](./skills/README.md) explains prerequisites, build and preview commands, bundle configuration, import, and release checks. The repository has two configured bundles:
 
-- [Agent Toolkit](./skills/bundles/agent-toolkit/agent-toolkit.json) combines writing and documentation guidance with coding, planning, Google Workspace design, portable conversation handoffs, and Mermaid diagrams.
+- [Agent Toolkit](./skills/bundles/agent-toolkit/agent-toolkit.json) combines writing and documentation guidance with coding, planning, Google Workspace design, and Mermaid diagrams.
 - [Matt Pocock Skills](./skills/bundles/matt-pocock/matt-pocock.json) packages selected upstream interview and specification workflows through a personal adapter.
 
 Community skills are maintained as local checkouts under `skills/community/` and are excluded from this repository's Git tracking. The packager does not fetch them. Generated archives are written to `skills/_bundles/`, which is also excluded from Git. Local archive validation does not verify ChatGPT import or runtime behavior.
