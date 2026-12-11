@@ -24,6 +24,18 @@ To refresh the coding guidance and create the plugin archive, run:
 
 The build writes `_bundles/agent-toolkit-<version>.plugin.zip`. The `_bundles/` directory is excluded from Git. For another bundle or output format, use [New-SkillArchive.ps1](./New-SkillArchive.ps1) directly.
 
+## Retain release candidates
+
+Use `C:/Users/gregt/LocalCode/Agent-Toolkit.releases` for release artifacts. It sits outside the repository and its worktrees. Keep `_bundles/` for local builds that don't need to survive worktree cleanup.
+
+1. Choose a fresh directory for each run: `candidates/<version>/<worktree>-<short-commit>-<run-id>/` under the release root. Use it as `-OutputDirectory` for the wrapper or the lower-level packager. For a version-specific build procedure, pass the equivalent output path. Don't build directly into the retained release directory.
+2. If the wrapper needs a previous archive for comparison, copy the applicable verified baseline into the candidate directory before the build. Don't use an unrelated build as the baseline. If no baseline is available, record the limitation before using `-AllowMissingBaseline`.
+3. Verify the archive and record the source commit, input provenance, build command, size, SHA-256, and test results. Record any hosted import verification separately.
+4. After acceptance, copy the verified, versioned ZIP to `<version>/` under the release root. Store `SHA256SUMS.txt` and `build-provenance.md` beside it. Rehash the copy and compare it with the accepted candidate. Never replace a retained version with different bytes.
+5. Before removing a worktree, check ignored and untracked files for accepted archives, build inputs, and evidence required for reproduction. Verify that required files are stored outside that worktree before removing it.
+
+These steps change local storage only. Keep existing download links and distribution files until a replacement is approved.
+
 ## Agent Toolkit bundle
 
 The **Agent Toolkit** bundle combines technical documentation, editorial style, Google Workspace design, conversation recaps, and coding guidance. Its selected skills and version are defined in [agent-toolkit.json](./bundles/agent-toolkit/agent-toolkit.json); its release history is in [agent-toolkit.changelog.md](./bundles/agent-toolkit/agent-toolkit.changelog.md). The shared document-and-checkmark icon identifies the combined workflow.
