@@ -124,24 +124,20 @@ Choose the format using the reader's needs, destination, and user preference:
 
 - Use `mermaid-diagrams` for maintainable, text-based flows, sequences, and
   architecture diagrams, especially in Markdown that supports Mermaid.
-- Use `excalidraw-lite` for simple offline Pillow previews. Use
-  `excalidraw-svg` for non-native SVG or richer offline previews, and
-  `excalidraw-full` for official native export or editor fidelity. Do not
-  silently change renderers.
+- Use `excalidraw-svg` for non-native SVG and PNG from editable Excalidraw
+  scenes. It is the only Excalidraw renderer in Agent Toolkit.
 
 When a diagram is appropriate, read and follow the personal diagram design
 skill as well as the selected format skill. In the packaged bundle, the skills
 are siblings under `skills/`. Use [diagram-design](../diagram-design/SKILL.md)
-and the selected format skill: [`mermaid-diagrams`](../mermaid-diagrams/SKILL.md),
-[`excalidraw-lite`](../excalidraw-lite/SKILL.md),
-[`excalidraw-svg`](../excalidraw-svg/SKILL.md), or
-[`excalidraw-full`](../excalidraw-full/SKILL.md).
+and the selected format skill: [`mermaid-diagrams`](../mermaid-diagrams/SKILL.md)
+or [`excalidraw-svg`](../excalidraw-svg/SKILL.md).
 
-If the selected skill or its required capabilities are unavailable, use the
-other when it fits the destination and task. Otherwise use an appropriate
-supported format or describe the proposed visual, and report the limitation.
-Don't claim to have used an unavailable skill or install a skill or its
-dependencies as a side effect of writing a document.
+If the selected skill or capability is unavailable, report the limitation.
+Preserve any editable Excalidraw scene. Don't switch renderers or backends,
+or use Mermaid as a fallback. Use a different format only if the user
+requests or accepts it. Don't install a skill or its dependencies as a
+side effect of writing a document.
 
 Keep editable source with the document or its assets when the destination
 allows it. Introduce the diagram in the text and provide useful alternative

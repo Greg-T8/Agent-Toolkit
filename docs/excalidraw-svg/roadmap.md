@@ -49,7 +49,8 @@ already available dependencies, and local execution. No attachments,
 runtime downloads, dependency installation, MCP services, or hosted
 infrastructure are needed by the renderer. Do not require inaccessible
 binary payloads, substitute generated images for source assets, switch
-renderers or backends silently, or change the official Full exporter.
+renderers or backends silently. Excalidraw SVG is the only supported
+Excalidraw renderer.
 
 The [implementation tracker](./implementation-tracker.md) records gate
 status. The [supported feature inventory](./supported-features.md)

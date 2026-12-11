@@ -63,21 +63,19 @@ The compiler matches its [release manifest](../../skills/personal/design/excalid
 Every previously shipped skill resource outside Excalidraw SVG matches the
 1.3.59 archive byte for byte. This check predates scoped hosted acceptance.
 
-## Reproduce the local comparisons
+## Rerun the active SVG checks
 
 Use an environment with Pillow, Playwright, Chromium, CairoSVG, and native
-Cairo already available. For the local native reference, keep Node.js and the
-unmodified Full runtime available. Set `EXCALIDRAW_SVG_TEST_BROWSER` to the
-Chromium executable and `EXCALIDRAW_SVG_TEST_FULL` to `1`. From the repository
-root, run the renderer suites:
+Cairo already available. Set `EXCALIDRAW_SVG_TEST_BROWSER` to the Chromium
+executable. From the repository root, run the renderer suites:
 
 ```powershell
-# Run explicit backend checks and the optional Full reference comparison.
+# Run the active SVG checks on each available backend.
 python -m unittest discover -s skills/tests -p 'test_excalidraw_svg*.py' -v
 ```
 
-Report skipped backends separately. The native reference is a local test,
-not a dependency of the installed SVG renderer or hosted crop and flip tests.
+Report skipped backends separately. The native comparison recorded on
+this page is historical. It is no longer in the active suite.
 
 ## Hosted acceptance boundary
 

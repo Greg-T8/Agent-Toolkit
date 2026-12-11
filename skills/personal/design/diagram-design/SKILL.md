@@ -35,6 +35,10 @@ or visual styling. Follow that skill for format-specific construction.
 
 ## Deliver and verify
 
+- For Excalidraw in Agent Toolkit, use `excalidraw-svg`. It produces non-native
+  SVG and PNG. If it can't run or meet the request, report the limitation and
+  preserve the editable scene. Don't switch renderers or backends. Mermaid is
+  a separate format, not a fallback for an Excalidraw request.
 - Use labels, shapes, line styles, or other cues as well as color. Include a
   legend when the visual encoding is not clear from the diagram itself.
 - Supply useful alternative text or an equivalent description explaining the
@@ -48,6 +52,5 @@ or visual styling. Follow that skill for format-specific construction.
   and visually inspect legibility, layout, and connectors when possible. Report
   checks that could not be performed. A source or contrast check alone does not
   establish that the rendered diagram is correct or accessible.
-- If the requested format or its renderer is unavailable, explain the
-  limitation and use an appropriate supported alternative only when it fits the
-  request. Do not claim that an unavailable skill or renderer was used.
+- If another requested format or its renderer is unavailable, explain the
+  limitation. Use a different format only if the user requests or accepts it.

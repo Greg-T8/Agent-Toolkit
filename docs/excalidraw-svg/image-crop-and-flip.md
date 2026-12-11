@@ -8,8 +8,7 @@ baseline.
 
 ## Native reference and compatibility boundary
 
-The unchanged [Full exporter](../../skills/personal/design/excalidraw-full/scripts/export-scene.mjs)
-uses Excalidraw 0.18.1 to restore scenes and call its official PNG and SVG
+The former Full exporter used Excalidraw 0.18.1 to restore scenes and call its official PNG and SVG
 export APIs. Inspection of the locally packaged runtime confirmed that
 the native canvas path draws the stored source rectangle to the stored
 element width and height. The native SVG path offsets the full raster in a
@@ -27,8 +26,8 @@ SVG. Neither CairoSVG parity nor interactive editor import was tested.
 The local Full selected-frame PNG differed from the SVG contract at two
 control points: the native output painted the corner at `(1, 1)` and
 included the overlapping nonmember at `(94, 65)`. Keep the existing SVG
-rounded frame clip and membership-only selection. Use Full to establish
-image semantics, not to replace accepted SVG-specific frame behavior.
+rounded frame clip and membership-only selection. The Full comparison established image semantics. It did not replace
+SVG-specific frame behavior.
 
 ## Input and transformation design
 
@@ -127,8 +126,9 @@ editor-authored scenes when verifying editor compatibility.
 Use these checks for candidate acceptance. Run both Chromium
 and CairoSVG at 1× and 3×. Sample transparent, white, and translucent
 backgrounds where compositing is tested. Compare interior pixels with the
-independent oracle, native image behavior with Full, and crop edges with
-backend-specific tolerance. Do not compare whole PNGs byte-for-byte across
+independent oracle and crop edges with backend-specific tolerance. The
+native Full comparison was part of the original validation, not an active
+acceptance requirement. Do not compare whole PNGs byte-for-byte across
 backends. Fix tolerances before judging a candidate: up to four channel
 units for PNG interiors, 10 for decoded JPEG interiors, and at most one
 output pixel for an antialiased edge band. Require exact dimensions and
@@ -138,8 +138,8 @@ undefined at zero alpha.
 The one-pixel edge band is a coverage tolerance outside the viewport. It
 isn't a requirement to flatten colors inside the crop: the native renderer
 interpolates across the source crop boundary inside the visible viewport.
-Compare that interior ramp against Full so that the reference, not a flat
-edge assumption, controls the expected colors.
+The historical Full comparison verified that ramp. A flat edge would
+not match the measured native behavior.
 
 | ID | Case | Evidence required |
 | --- | --- | --- |

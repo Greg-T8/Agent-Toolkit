@@ -120,18 +120,11 @@ Place a source-grounded Excalidraw overview near the beginning, after the
 title and scope. Show the main relationships, decision branches, or sequence.
 Add figures later where they clarify the source. Do not invent connections.
 
-Choose the renderer for each figure, not for the recap as a whole. For new
-technical diagrams in ChatGPT, prefer `excalidraw-svg` with its Chromium
-backend unless the user selects another renderer or the figure requires
-native fidelity. Read and follow the selected skill's design, palette, and
-export guidance.
+Use `excalidraw-svg`, the only Excalidraw renderer in Agent Toolkit. Follow
+its export guidance and the diagram design palette.
 
-- **Use `excalidraw-lite` only when an alternative renderer is explicitly
-  authorized.** It suits overviews and simple flows made of basic shapes,
-  solid strokes, straight connectors, and text that doesn't need exact editor
-  metrics. Treat its Pillow output as a preview, not a native export.
-- **Use `excalidraw-svg` with Chromium by default for new technical diagrams
-  in ChatGPT recaps.** It provides non-native SVG and PNG
+- **Use Chromium by default for new technical diagrams in ChatGPT recaps.**
+  The renderer provides non-native SVG and PNG
   approximations with curves, stored elbow routes, arrowheads, patterned fills,
   dashed strokes, rotation, opacity, supported frame clipping, and validated
   inline PNG or JPEG images. Use original source assets for recap diagrams.
@@ -145,27 +138,14 @@ export guidance.
   recaps, follow [the flattened PNG policy](#flattened-pngs-for-word). In
   other formats, leave `--embed-scene` off unless the recipients should
   receive the complete editable source, including off-frame assets.
-- **Use `excalidraw-full` when native rendering adds value.** Use it for
-  editor fidelity or an explicit native export request. Choose it when a
-  figure requires unsupported image operations, unsupported frame geometry,
-  or native typography. Use it for rotation, partial opacity, patterned fills, or
-  freehand strokes when the source warrants them. It also supports native
-  export options such as SVG, transparent backgrounds, dark mode, and
-  embedded scene data. Run Full's native PNG preflight before relying on the
-  exporter. Check that the destination supports the chosen image format.
-- **Do not silently change renderers.** When Full is selected or native
-  rendering is required, execute its packaged native exporter. Honor an
-  explicitly selected renderer and backend. If the selected renderer cannot
-  run and an alternative renderer was not explicitly authorized, keep the
-  editable scene and omit the diagram from the document. Use a separate
-  Lite- or SVG-compatible version only with explicit user authorization, and
-  report the renderer and what changed. Do not switch rasterization backends
-  silently.
+- **Report unsupported requirements and rendering failures.** Explain why
+  this renderer can't meet a native-fidelity request. Report renderer or
+  backend failures and preserve the editable scene. Don't switch renderers
+  or rasterization backends. A separately requested format is not a fallback.
 
-Outside the flattened PNG policy, if preflight or rendering fails and an
-allowed fallback cannot meet the requirement, continue with the requested Word
-document without the diagram. Keep source screenshots and the editable scene
-when available. At the intended figure location, state that the diagram is
+Outside the flattened PNG policy, if preflight or rendering fails, continue
+with the requested Word document without the diagram. Keep source screenshots
+and the editable scene when available. At the intended figure location, state that the diagram is
 not embedded, give the reason, and point to the editable scene if supplied.
 Report the omission on delivery. Use a labeled non-Excalidraw substitute only
 if the user requests or accepts it.
@@ -214,8 +194,7 @@ over the usual missing-diagram workflow. Report the specific failure. Do not
 publish an incomplete Word document or switch to another renderer, backend,
 image generation, or an unflattened PNG as a substitute. Keep existing
 successful deliverables unchanged until the new document passes verification.
-Honor an explicitly selected non-SVG renderer outside this policy. Do not
-claim that it, a non-Word recap, or a screenshot meets this PNG contract.
+Do not claim that a non-Word recap or a screenshot meets this PNG contract.
 Original screenshots and other user-provided images keep their own rules.
 
 This policy controls the Word package, not the delivery mode. For ordinary

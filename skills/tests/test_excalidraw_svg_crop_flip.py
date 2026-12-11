@@ -2,11 +2,12 @@
 # Description   : Verify Excalidraw image crops and flips against fixed probes
 # Context       : Agent Toolkit offline diagram rendering
 # Author        : Greg Tate & coding agent
-# Last Modified : 2026-12-07
+# Last Modified : 2026-12-11
 # Revision History:
+#   2026-12-11 - Retire the native Full comparison; keep the SVG regressions
 #   2026-12-07 - Initial version
 # ---------------------------------------------------------------------------
-"""Compare crop and flip output with independent pixels and the Full exporter."""
+"""Verify crop and flip output against independent pixel expectations."""
 
 #region IMPORTS
 import base64
@@ -30,7 +31,6 @@ from test_excalidraw_svg_images import HAS_PILLOW, recover_scene
 FIXTURES = SCRIPT.parents[1] / "references/crop-flip"
 ASSETS = Path(__file__).parent / "fixtures/excalidraw-svg-crop-flip"
 ORACLE = json.loads((FIXTURES / "expected.json").read_bytes())
-FULL = SCRIPT.parents[2] / "excalidraw-full/scripts/render-excalidraw.mjs"
 BROWSER = os.environ.get("EXCALIDRAW_SVG_TEST_BROWSER")
 SVG = f"{{{renderer.SVG}}}"
 HREF = f"{{{renderer.XLINK}}}href"
@@ -209,62 +209,6 @@ class CropFlipTests(unittest.TestCase):
                         self.assert_pixel(sample(pixels, view, (40, 38)),
                                           (238, 221, 34, 255), 0, "shape above image")
 
-    @unittest.skipUnless(BROWSER and os.environ.get("EXCALIDRAW_SVG_TEST_FULL"),
-                         "Native Full comparison not enabled")
-    def test_native_reference(self) -> None:
-        """Use the unchanged Full exporter for the matrix and high-contrast edges."""
-        backends = ["chromium"]
-        if importlib.util.find_spec("cairosvg"):
-            backends.append("cairosvg")
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            matrix = FIXTURES / "transform-matrix.excalidraw"
-            native_matrix = self.render_full(root, matrix, 0)
-            tight = FIXTURES / "tight-bounds.excalidraw"
-            self.assertEqual(self.render_full(root, tight, 0).size, (296, 241))
-            # Use a source crop whose left and right edges border contrasting pixels.
-            edge = root / "edge.excalidraw"
-            scene = json.loads(matrix.read_bytes())
-            scene["elements"] = [scene["elements"][0] | {
-                "x": 0, "y": 0, "width": 48, "height": 48,
-                "crop": {"x": 11, "y": 12, "width": 11, "height": 8,
-                         "naturalWidth": 80, "naturalHeight": 56},
-            }]
-            edge.write_text(json.dumps(scene), encoding="utf-8")
-            native_edge = self.render_full(root, edge, 4)
-            # Require the same self-contained SVG regardless of PNG backend.
-            matrix_markup, edge_markup = None, None
-            svg = root / "candidate.svg"
-            for backend in backends:
-                with self.subTest(backend=backend):
-                    view, actual = self.render(root, matrix, backend, 3)
-                    markup = svg.read_bytes()
-                    if matrix_markup is not None:
-                        self.assertEqual(markup, matrix_markup)
-                    matrix_markup = markup
-                    self.assertEqual(actual.size, native_matrix.size)
-                    for probe in ORACLE["transform_matrix_probes"]:
-                        self.assert_pixel(
-                            sample(actual, view, probe["scene_xy"]),
-                            sample(native_matrix, view, probe["scene_xy"]),
-                            probe["channel_tolerance"], (probe["element"], probe["marker"]),
-                        )
-                    _, actual = self.render(root, edge, backend, 3, padding=4)
-                    markup = svg.read_bytes()
-                    if edge_markup is not None:
-                        self.assertEqual(markup, edge_markup)
-                    edge_markup = markup
-                    self.assertEqual(actual.size, native_edge.size)
-                    # Match both interpolation ramps and keep alpha inside the viewport.
-                    for x in range(actual.width):
-                        self.assert_pixel(
-                            actual.getpixel((x, 80)), native_edge.getpixel((x, 80)),
-                            4, ("crop edge", x),
-                        )
-                    self.assertEqual(
-                        actual.getchannel("A").getbbox(), (12, 12, 156, 156),
-                    )
-
     def render(
         self, root: Path, source: Path, backend: str, scale: int, *,
         padding: int = 0, frame: str | None = None, embed: bool = False,
@@ -295,21 +239,6 @@ class CropFlipTests(unittest.TestCase):
         view = tuple(map(float, xml.parse(svg).getroot().attrib["viewBox"].split()))
         with Image.open(png) as image:
             return view, image.convert("RGBA")
-
-    def render_full(self, root: Path, scene: Path, padding: int) -> object:
-        """Use the installed native exporter with the same Chromium executable."""
-        from PIL import Image
-
-        # Keep the official program and its input unchanged.
-        png = root / "native.png"
-        cmd = ["node", str(FULL), str(scene), "--output", str(png),
-               "--scale", "3", "--padding", str(padding), "--transparent",
-               "--browser", BROWSER]
-        result = subprocess.run(cmd, capture_output=True, text=True, check=False)
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("Native Excalidraw 0.18.1", result.stdout)
-        with Image.open(png) as image:
-            return image.convert("RGBA")
 
     def assert_pixel(self, actual: tuple, expected: tuple, tolerance: int, label: object) -> None:
         """Require clear alpha or compare channels within the stated tolerance."""

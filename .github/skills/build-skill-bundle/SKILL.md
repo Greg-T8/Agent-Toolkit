@@ -9,16 +9,28 @@ Use this project skill to build the requested local plugin bundle. Run commands 
 
 ## Choose the bundle
 
-- For the unified Agent Toolkit bundle, use `skills/New-AgentToolkitBundle.ps1`. If the user names no bundle, this remains the default.
+- For the unified Agent Toolkit bundle, use the version-specific authenticated build documented in [Skill packaging](../../../skills/README.md#build-the-authenticated-agent-toolkit-candidate). The PowerShell wrapper builds from source for packaging diagnostics. Its output does not include the authenticated delivery overlay.
 - For Matt Pocock's upstream bundle, use `skills/bundles/matt-pocock/matt-pocock.json` and `skills/bundles/matt-pocock/matt-pocock.changelog.md` with `skills/New-SkillArchive.ps1`. Do not run the Agent Toolkit wrapper for this bundle: it refreshes Agent Toolkit coding references and checks only the Agent Toolkit selection.
 - Use `New-SkillArchive.ps1` directly for another bundle only when the user names its configuration, output directory, or archive format.
 
-## Build the Agent Toolkit bundle
+## Build the authenticated Agent Toolkit candidate
+
+Use the documented pinned baseline and version-specific overlay for Agent Toolkit
+1.3.67. Build into two fresh candidate run directories. Check byte identity,
+the exact 10-skill inventory, three host manifests, the absence of retired
+payloads, and both consumers' installed authentication. Do not distribute a
+source-only PowerShell archive as this candidate. Local checks do not authorize
+installation, publication, or redistribution.
+
+## Check the source packaging path
 
 - For a preview, run `./skills/New-AgentToolkitBundle.ps1 -WhatIf`. This does not synchronize references or write an archive.
 - For a build, run `./skills/New-AgentToolkitBundle.ps1`. It refreshes the embedded general, PowerShell, and Shell coding references, then packages the skills selected in `skills/bundles/agent-toolkit/agent-toolkit.json`.
 
-The default output is `skills/_bundles/agent-toolkit-<version>.plugin.zip`. For release candidates, use `-OutputDirectory` with a fresh, worktree-specific run directory under the shared release root. Follow [Retain release candidates](../../../skills/README.md#retain-release-candidates) for the directory layout, baseline copy, and verification steps.
+The default output is `skills/_bundles/agent-toolkit-<version>.plugin.zip`.
+Use a distinct scratch output directory for source diagnostics, never the
+authenticated candidate directories. Follow [Retain release candidates](../../../skills/README.md#retain-release-candidates)
+for the authenticated output layout and verification steps.
 
 The wrapper reports selection additions, removals, and moves and checks their release notes. Before replacement, the packager compares the staged archive with the previous local archive, ignoring ZIP timestamps and the bundle manifest's generation time. Any content change requires a newer version and a matching changelog section. Review the notes for accuracy.
 
@@ -46,7 +58,7 @@ Before removing a worktree, check its ignored and untracked files for accepted Z
 
 ## Scope
 
-- Use `skills/New-AgentToolkitBundle.ps1` only for the unified Agent Toolkit bundle so its coding references are refreshed before packaging.
+- Use `skills/New-AgentToolkitBundle.ps1` only for unified Agent Toolkit source diagnostics. Use the release-specific authenticated build for the local engineering candidate.
 - Use `skills/New-SkillArchive.ps1 -ConfigPath ./skills/bundles/matt-pocock/matt-pocock.json` for the Matt Pocock bundle and apply its manual release checks above.
 - Preserve other bundles and source files. Do not commit, upload, or publish the archive unless the user asks.
 - Project-maintenance skills live under `.github/skills/`; the packager only accepts explicit selections under `skills/personal/` or `skills/community/`, so these maintenance skills are not included in distributable bundles.

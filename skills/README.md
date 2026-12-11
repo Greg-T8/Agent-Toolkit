@@ -6,7 +6,32 @@ If you maintain ChatGPT skills in this repository, use this guide to configure a
 
 Install PowerShell 7 and Git. Run the commands in this guide from the Agent-Toolkit repository root.
 
-## Build the Agent Toolkit bundle
+## Build the authenticated Agent Toolkit candidate
+
+For 1.3.67, use the [authenticated candidate builder](./pilots/shared-script-delivery/build_svg_retirement_candidate.py)
+with the retained 1.3.66 baseline. It verifies the baseline SHA-256, selects
+the 10 configured skills, overlays the maintained guidance, and regenerates
+the installed consumer manifests, trust records, and loader pins. Unchanged
+payloads and community notices come from that exact baseline. No community
+checkout, dependency install, or network download is needed for this overlay.
+
+Run with Python 3.14 from the repository root. Choose a fresh run directory
+and repeat the build with another run ID to verify byte equality.
+
+```powershell
+# Build the authenticated local candidate without changing the retained baseline.
+$releaseRoot = 'C:/Users/gregt/LocalCode/Agent-Toolkit.releases'
+$runId = 'retire-excalidraw-lite-full-338648a-' + [guid]::NewGuid().ToString('N')
+py -3.14 -B ./skills/pilots/shared-script-delivery/build_svg_retirement_candidate.py `
+    "$releaseRoot/1.3.66/agent-toolkit-1.3.66.plugin.zip" `
+    "$releaseRoot/candidates/1.3.67/$runId/agent-toolkit-1.3.67.plugin.zip"
+```
+
+Retain the checksums and build evidence beside the candidates. This produces
+an unpublished engineering candidate. Local verification does not establish
+host acceptance or permission to redistribute.
+
+## Check source packaging
 
 To preview the build without refreshing references or creating files, run:
 
@@ -22,7 +47,11 @@ To refresh the coding guidance and create the plugin archive, run:
 ./skills/New-AgentToolkitBundle.ps1
 ```
 
-The build writes `_bundles/agent-toolkit-<version>.plugin.zip`. The `_bundles/` directory is excluded from Git. For another bundle or output format, use [New-SkillArchive.ps1](./New-SkillArchive.ps1) directly.
+The source build writes `_bundles/agent-toolkit-<version>.plugin.zip`. It does
+not generate the authenticated overlay. Do not upload, install, or retain that
+source archive as the authenticated candidate. The `_bundles/` directory is
+excluded from Git. For another bundle or output format, use
+[New-SkillArchive.ps1](./New-SkillArchive.ps1) directly.
 
 ## Retain release candidates
 
@@ -40,13 +69,21 @@ These steps change local storage only. Keep existing download links and distribu
 
 The **Agent Toolkit** bundle combines technical documentation, editorial style, Google Workspace design, conversation recaps, and coding guidance. Its selected skills and version are defined in [agent-toolkit.json](./bundles/agent-toolkit/agent-toolkit.json); its release history is in [agent-toolkit.changelog.md](./bundles/agent-toolkit/agent-toolkit.changelog.md). The shared document-and-checkmark icon identifies the combined workflow.
 
+Excalidraw SVG is the only bundled Excalidraw renderer in the 1.3.67
+candidate. Mermaid remains available as a separate format. If SVG rendering
+can't run or meet the request, preserve the editable scene and report the
+limitation instead of substituting a renderer.
+
 The editorial-style skill is the house style for every piece of writing the bundle produces, including emails and messages. Its [decision register](./personal/writing/editorial-style/references/decision-register.md) resolves the Microsoft Writing Style Guide, Google developer documentation style, plain-language guidance, and the Chicago Manual of Style into one set of rules, ranks above the community writing skills, and adds Greg's house rules. Its [`editorial_check.py`](./personal/writing/editorial-style/scripts/editorial_check.py) checks Markdown and plain-text drafts, and the Google Docs audit runs the same checks.
 
 The Google Workspace design skill applies only to native Google Docs and Sheets. Its [shared palette](./personal/documents/google-workspace-design/references/palette.md), [Docs specification](./personal/documents/google-workspace-design/references/docs-spec.md), and [Sheets specification](./personal/documents/google-workspace-design/references/sheets-spec.md) define the fonts, colors, and components. The [master Doc](https://docs.google.com/document/d/1kIyDWS-94bJnd8DMOh0CyuT0KQCYLdX8f-RK_UPj5kY/edit) and [master tracker](https://docs.google.com/spreadsheets/d/1wqDjwWAfDV8x-0xfHKqttQSARyZORg2QpGeIzEgxdRw/edit) show the designs; both are in the [Agent Toolkit Templates folder](https://drive.google.com/drive/folders/1gm07fxx16bvRZuDfAH5idGONyFDXbZiw).
 
 ## Build and import the plugin
 
-Upload the current versioned archive, such as `_bundles/agent-toolkit-1.3.34.plugin.zip`, in ChatGPT's New Plugin dialog. After you verify the unified plugin, remove the three previous plugins to avoid duplicate guidance. Previous local archives remain under `_bundles/legacy/` as historical builds; they do not define the active configuration.
+For an authorized import, upload the verified versioned plugin archive in
+ChatGPT's New Plugin dialog. Don't use an Agent Toolkit source diagnostics
+archive or an unpublished candidate without separate authorization. Previous
+local archives do not define the active configuration.
 
 The Agent Toolkit archive contains a Copilot manifest at its root, OpenAI and Claude manifests in their respective plugin folders, and selected peer skills under `skills/`. Claude discovers skills in its default directory. Use Copilot's plugin publishing flow for this multi-skill archive: the separate skill upload flow requires exactly one `SKILL.md`. Test discovery and invocation in each app after packaging; local checks do not establish app compatibility.
 

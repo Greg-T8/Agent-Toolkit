@@ -9,15 +9,16 @@ metadata:
 
 This skill renders an editable `.excalidraw` scene with an independent Python
 compiler. Its SVG and PNG are **non-native approximations**, not Excalidraw
-exports. Keep the original scene. Use `excalidraw-full` when an official
-native export or exact editor fidelity is required. Use `excalidraw-lite` for
-its simpler Pillow preview. Do not silently substitute a renderer or backend.
+exports. Keep the original scene. This is the only Excalidraw renderer
+in Agent Toolkit. If it can't run or the request needs unsupported features
+or native fidelity, report the limitation and preserve the scene. Don't
+substitute another renderer or backend.
 
-Read the [shared palette](../excalidraw-lite/references/color-palette.md) and
-the [element templates](../excalidraw-lite/references/element-templates.md)
-when constructing a new scene. Use Nunito (`fontFamily: 6`) for prose and
-Cascadia (`fontFamily: 3`) for code. The renderer selects role-specific
-installed fallback families. Its monospace list includes Noto Sans Mono,
+When constructing a scene, use the
+[diagram design palette](../diagram-design/references/palette-and-formats.md)
+and keep the scene within the supported subset below. Use Nunito
+(`fontFamily: 6`) for prose and Cascadia (`fontFamily: 3`) for code. The
+renderer selects role-specific installed fallback families. Its monospace list includes Noto Sans Mono,
 DejaVu Sans Mono, Liberation Mono, and Consolas. Its sans-serif list includes
 Noto Sans, Arial, DejaVu Sans, and Liberation Sans. A generic monospace or
 sans-serif fallback is used when a concrete local family cannot be verified.
@@ -133,10 +134,9 @@ output scale as appropriate. Do not relax limits or switch backends silently.
 The standard SVG output names the selected families but does not embed font
 files. Locally accessible system fonts can supply exact families without
 attachments or downloads; verify their availability in the execution host.
-The Full skill's packaged font assets are not a dependency of this renderer
-because that binary runtime may be inaccessible in ChatGPT. A host's reported
-fontconfig match is evidence of system resolution, not proof of editor metrics
-or that every SVG viewer will choose the same font.
+The renderer doesn't ship font binaries. A host's reported fontconfig match
+is evidence of system resolution, not proof of editor metrics or that every
+SVG viewer will choose the same font.
 
 ## Render and inspect
 

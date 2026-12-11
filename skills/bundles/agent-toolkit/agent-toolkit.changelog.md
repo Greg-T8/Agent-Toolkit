@@ -1,5 +1,16 @@
 # Agent Toolkit bundle changelog
 
+## 1.3.67 - 2026-12-11
+
+- Remove `excalidraw-lite` and `excalidraw-full` from Agent Toolkit.
+  `excalidraw-svg` is the only bundled Excalidraw renderer. Keep Mermaid
+  available as a separate format, not as a renderer fallback.
+- Update recap and diagram routing without changing Word flattening or
+  editable-source delivery. Preserve both authenticated consumers and
+  regenerate the release-bound records from the verified 1.3.66 ZIP.
+- Local engineering candidate only. Hosted acceptance and redistribution
+  approval are pending. The accepted 1.3.66 package is unchanged.
+
 ## 1.3.66 - 2026-12-08
 
 - Deliver editable Excalidraw sources separately from the Word document for
