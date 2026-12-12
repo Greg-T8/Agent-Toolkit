@@ -25,7 +25,7 @@ The release notes reference in `skills/technical-documentation/references/releas
 
 ## Changes from upstream
 
-- `skills/avoid-ai-writing/SKILL.md`: three links to skills that this bundle doesn't include were removed from Related Skills.
+- `skills/avoid-ai-writing/SKILL.md`: three links to skills that this bundle doesn't include were removed from Related Skills. The packager moved the `version`, `last_updated`, and `tags` front-matter fields under `metadata`.
 - `skills/avoid-ai-writing/`: demo and social preview images, evaluation cases, tests, corpus and dataset tooling, and the generated `SKILL.full.md`, `dist/`, and `cursor-rules/` copies are omitted. The skill's instructions, pattern reference, detector, style checker, examples, command-line tools, README, and license files are unchanged.
 - `skills/writing-clearly-and-concisely/LICENSE.source.txt`: added by the bundle maintainer to record the upstream public-domain statement and text source. The upstream repository has no license file. That file names the upstream as `obra/elements-of-style` and the text as the 1918 edition. The upstream repository is `obra/the-elements-of-style`, and the text is the 1920 edition, as the table above shows.
 

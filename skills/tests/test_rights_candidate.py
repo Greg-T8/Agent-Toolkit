@@ -10,6 +10,7 @@
 # Check identities independently of the builder and archive-provided metadata.
 import json
 import os
+import re
 import struct
 import tempfile
 import unittest
@@ -112,6 +113,10 @@ class CandidateArchiveTests(unittest.TestCase):
             data = self.new.read(row["path"])
             self.assertEqual({**RECAP.identity(data), "path": row["path"]}, row)
             self.assertEqual(data, (REPO / NOTICES[row["path"]]).read_bytes())
+            for target in re.findall(r"\]\(([^)#\s]+)", data.decode("utf-8")):
+                # Relative links in a shipped notice must resolve in the package.
+                if not re.match(r"[a-z]+:", target):
+                    self.assertIn(PurePosixPath(target).as_posix(), names, row["path"])
         provenance = bundle["rights_candidate"]
         self.assertEqual(provenance["base_sha256"], PLAN["base"]["sha256"])
         self.assertEqual(provenance["base_version"], "1.3.67")

@@ -1,6 +1,6 @@
 # License scope
 
-The MIT License in [`LICENSE`](./LICENSE), packaged in the Agent Toolkit plugin as `LICENSE.txt`, applies only to the first-party material listed under [Covered material](#covered-material). Everything listed under [Not covered](#not-covered) keeps its own terms, or isn't licensed at all. The license doesn't apply to everything in this repository or in the Agent Toolkit plugin.
+The MIT License in `LICENSE`, packaged in the Agent Toolkit plugin as `LICENSE.txt`, applies only to the first-party material listed under [Covered material](#covered-material). Everything listed under [Not covered](#not-covered) keeps its own terms, or isn't licensed at all. The license doesn't apply to everything in this repository or in the Agent Toolkit plugin.
 
 The copyright holder, Greg Tate, confirms ownership of the covered material and authority to license it. Every commit in this repository's history is by Greg Tate. Some of the material was written with the help of coding agents under Greg Tate's direction.
 
