@@ -1,6 +1,6 @@
 {
-  "description": "Rights remediation overlay for the next Agent Toolkit candidate. Applied in memory by skills/pilots/shared-script-delivery/preview_rights_overlay.py. Not yet used by any builder.",
-  "status": "proposed; no candidate built",
+  "description": "Rights remediation overlay for Agent Toolkit 1.3.68. Applied by skills/pilots/shared-script-delivery/build_rights_candidate.py and previewed by preview_rights_overlay.py. The builder replaces the icons and binds the release only after this overlay passes its checks.",
+  "status": "approved for 1.3.68 (Task 05R, decision O3)",
   "base": {
     "version": "1.3.67",
     "bytes": 1066442,

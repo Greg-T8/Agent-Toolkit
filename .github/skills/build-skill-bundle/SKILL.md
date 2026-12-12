@@ -15,12 +15,14 @@ Use this project skill to build the requested local plugin bundle. Run commands 
 
 ## Build the authenticated Agent Toolkit candidate
 
-Use the documented pinned baseline and version-specific overlay for Agent Toolkit
-1.3.67. Build into two fresh candidate run directories. Check byte identity,
-the exact 10-skill inventory, three host manifests, the absence of retired
-payloads, and both consumers' installed authentication. Do not distribute a
-source-only PowerShell archive as this candidate. Local checks do not authorize
-installation, publication, or redistribution.
+Use the documented pinned 1.3.67 baseline and the rights overlay builder for
+Agent Toolkit 1.3.68. Build into two fresh candidate run directories. Check
+byte identity, the exact 10-skill inventory, three host manifests, the three
+generated icons, the root license and notices, the absence of retired
+payloads and omitted optional members, and both consumers' installed
+authentication. Do not distribute a source-only PowerShell archive as this
+candidate. Local checks do not authorize installation, publication, or
+redistribution.
 
 ## Check the source packaging path
 

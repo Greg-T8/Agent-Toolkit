@@ -41,7 +41,7 @@ flowchart LR
 
 ## License
 
-The first-party material in this repository is available under the [MIT License](./LICENSE). [License scope](./LICENSE-SCOPE.md) lists what the license covers and what it excludes, such as the plugin icons, hosted test evidence, and community skills. Community skills keep their own licenses.
+The first-party material in this repository is available under the [MIT License](./LICENSE). [License scope](./LICENSE-SCOPE.md) lists what the license covers and what it excludes, such as earlier plugin icons, hosted test evidence, and community skills. Community skills keep their own licenses.
 
 ## Use the workspace
 

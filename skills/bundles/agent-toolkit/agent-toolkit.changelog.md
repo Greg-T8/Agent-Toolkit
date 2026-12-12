@@ -1,5 +1,20 @@
 # Agent Toolkit bundle changelog
 
+## 1.3.68 - 2026-12-12
+
+- Add the first-party license, its scope, and a third-party notice index at
+  the package root. Index them in `bundle-manifest.json` under `notices`.
+- Replace the plugin icons with original artwork that a tracked script
+  draws from basic shapes. Sizes, transparency, and paths are unchanged.
+- Omit 40 optional Avoid AI Writing members: demo images, tests, evaluation
+  cases, corpus and dataset tooling, and generated copies. The skill's
+  instructions, references, detector, checker, examples, command-line
+  tools, and license files are unchanged.
+- Regenerate the release-bound delivery records from the pinned local
+  1.3.67 candidate. Skill guidance, executables, and the shared verifier
+  are unchanged. This is a local engineering candidate. Hosted acceptance
+  is pending, and public distribution isn't approved.
+
 ## 1.3.67 - 2026-12-11
 
 - Remove `excalidraw-lite` and `excalidraw-full` from Agent Toolkit.

@@ -8,24 +8,35 @@ Install PowerShell 7 and Git. Run the commands in this guide from the Agent-Tool
 
 ## Build the authenticated Agent Toolkit candidate
 
-For 1.3.67, use the [authenticated candidate builder](./pilots/shared-script-delivery/build_svg_retirement_candidate.py)
-with the retained 1.3.66 baseline. It verifies the baseline SHA-256, selects
-the 10 configured skills, overlays the maintained guidance, and regenerates
-the installed consumer manifests, trust records, and loader pins. Unchanged
-payloads and community notices come from that exact baseline. No community
-checkout, dependency install, or network download is needed for this overlay.
+For 1.3.68, use the [rights candidate builder](./pilots/shared-script-delivery/build_rights_candidate.py)
+with the retained final 1.3.67 candidate as its baseline. It verifies the
+baseline's bytes and SHA-256, then applies the reviewed
+[rights overlay](./bundles/agent-toolkit/rights-overlay.json): it adds the
+root license, license scope, and third-party notices, and omits the approved
+optional Avoid AI Writing members. It then replaces the plugin icons with the
+output of [generate_icons.py](./bundles/agent-toolkit/generate_icons.py) and
+regenerates the release-bound records: host manifest versions, both consumer
+manifests, trust records, loader pins, and delivery guides. The build fails
+if any other member would change. Skill guidance, executables, and community
+files come from the baseline. No community checkout, dependency install, or
+network download is needed.
 
-Run with Python 3.14 from the repository root. Choose a fresh run directory
-and repeat the build with another run ID to verify byte equality.
+Run with Python 3.14 from the repository root of a checkout with
+`core.autocrlf=true`, because the provenance records working-tree bytes.
+Choose a fresh run directory and repeat the build with another run ID to
+verify byte equality.
 
 ```powershell
 # Build the authenticated local candidate without changing the retained baseline.
 $releaseRoot = 'C:/Users/gregt/LocalCode/Agent-Toolkit.releases'
-$runId = 'retire-excalidraw-lite-full-338648a-' + [guid]::NewGuid().ToString('N')
-py -3.14 -B ./skills/pilots/shared-script-delivery/build_svg_retirement_candidate.py `
-    "$releaseRoot/1.3.66/agent-toolkit-1.3.66.plugin.zip" `
-    "$releaseRoot/candidates/1.3.67/$runId/agent-toolkit-1.3.67.plugin.zip"
+$baseline = "$releaseRoot/candidates/1.3.67/retire-excalidraw-lite-full-338648a-20261211T113257449Z-a/agent-toolkit-1.3.67.plugin.zip"
+$runId = 'r-' + [guid]::NewGuid().ToString('N').Substring(0, 8)
+py -3.14 -B ./skills/pilots/shared-script-delivery/build_rights_candidate.py `
+    $baseline "$releaseRoot/candidates/1.3.68/$runId/agent-toolkit-1.3.68.plugin.zip"
 ```
+
+To change the icons, edit the generator, run it to rewrite the three PNG
+files, and run it again with `--check` to confirm the tracked files match.
 
 Retain the checksums and build evidence beside the candidates. This produces
 an unpublished engineering candidate. Local verification does not establish
@@ -79,9 +90,9 @@ Leave these in place: accepted version folders such as `1.3.66/`, plus `candidat
 
 ## Agent Toolkit bundle
 
-The **Agent Toolkit** bundle combines technical documentation, editorial style, Google Workspace design, conversation recaps, and coding guidance. Its selected skills and version are defined in [agent-toolkit.json](./bundles/agent-toolkit/agent-toolkit.json); its release history is in [agent-toolkit.changelog.md](./bundles/agent-toolkit/agent-toolkit.changelog.md). The shared document-and-checkmark icon identifies the combined workflow.
+The **Agent Toolkit** bundle combines technical documentation, editorial style, Google Workspace design, conversation recaps, and coding guidance. Its selected skills and version are defined in [agent-toolkit.json](./bundles/agent-toolkit/agent-toolkit.json); its release history is in [agent-toolkit.changelog.md](./bundles/agent-toolkit/agent-toolkit.changelog.md). The shared document-and-checkmark icon identifies the combined workflow. [generate_icons.py](./bundles/agent-toolkit/generate_icons.py) draws it from basic shapes.
 
-Excalidraw SVG is the only bundled Excalidraw renderer in the 1.3.67
+Excalidraw SVG has been the only bundled Excalidraw renderer since the 1.3.67
 candidate. Mermaid remains available as a separate format. If SVG rendering
 can't run or meet the request, preserve the editable scene and report the
 limitation instead of substituting a renderer.
