@@ -5,6 +5,10 @@ Word publication baseline. The [acceptance record](./acceptance-record.md)
 separates that result from the targeted two-backend matrix and the open
 release and delivery gates. Task 05F records a separate
 [1.3.66 scoped publication workflow baseline](./acceptance-record.md#scoped-publication-workflow-acceptance-agent-toolkit-1366).
+Task 05T records a separate
+[1.3.68 scoped functional baseline](./acceptance-1.3.68.md). It passed
+the functional gates for `SVG-P2` and `SVG-P3` again and left `SVG-E1` and
+`SVG-P4` through `SVG-P6` open.
 
 | ID | Work item | Status | Evidence or exit condition |
 | --- | --- | --- | --- |

@@ -19,6 +19,7 @@ complete cross-backend release acceptance.
 | 05E-3 | Ordinary delivery audit | [Publication passed and ordinary delivery failed](./acceptance-record.md#task-05e-3-publication-passed-and-ordinary-delivery-failed). |
 | 05E-4 | Corrected Word and source delivery | [Local verification](./task05e4-local-delivery-verification.md) in Agent Toolkit 1.3.66. |
 | 05E-5A through 05F | Hosted migration, ordinary delivery, and publication-only regression | [Scoped 1.3.66 functional baseline](./acceptance-record.md#scoped-publication-workflow-acceptance-agent-toolkit-1366). The original migration stayed blocked. The corrected migration and two later cases passed their respective functional gates. Document quality and release promotion remain outside acceptance. |
+| 05R through 05T | Rights remediation, hosted migration, and delivery regression | [Scoped 1.3.68 functional baseline](./acceptance-1.3.68.md). Migration and both delivery modes passed functionally. Strict end-to-end acceptance, document quality, copyright clearance, and release remain outside acceptance. |
 | Proposed Task 06 | Pagination and page layout efficiency | [Next priority](#proposed-task-06-pagination-and-page-layout-efficiency), subject to operator approval. |
 | 4 | Rounded elbow joins | Preserve stored routes, endpoints, and tangent directions. Test short segments, consecutive turns, dashes, rotation, and bounds against Full. |
 | 5 | Additional arrowheads | Inventory native scene values. Verify open, filled, and cardinality shapes on both ends and on curves. |
@@ -84,7 +85,18 @@ both layout and content changes and still had a sparse page 5. That
 reduction does not isolate the effect of pagination. Where possible,
 compare layout changes with the content held constant.
 
+The 1.3.68 publication-only recap failed full-resolution page review,
+pagination, and diagram quality. Task 06 also covers orphaned table rows,
+continuity of multi-page code blocks, and excess whitespace. It requires
+full-resolution review with page-level evidence, without an arbitrary page
+count target.
+
 ## Follow-up priorities
+
+The [1.3.68 acceptance record](./acceptance-1.3.68.md#prioritized-backlog)
+orders the next features: Task 06 pagination, recap delivery and editorial
+reliability, typography fidelity, diagram semantics and staging, and
+per-launch evidence. Plan each as a separate task.
 
 Keep these items separate from shared delivery acceptance:
 

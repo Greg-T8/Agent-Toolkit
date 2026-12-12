@@ -20,3 +20,18 @@
 | Branch and worktree cleanup readiness | No task branch or worktree was created. Preserve the uncommitted documentation in the current checkout. |
 
 Next action: Review the documentation. Commit it only if the operator explicitly authorizes that action.
+
+## Scoped 1.3.68 acceptance and local consolidation (2026-12-12)
+
+| Field | Result |
+| --- | --- |
+| Task | 05T: record the operator's scoped functional acceptance of Agent Toolkit 1.3.68 in the [1.3.68 acceptance record](./excalidraw-svg/acceptance-1.3.68.md), then fast-forward local `main` to the remediation branch. |
+| Repository and worktree | `C:/Users/gregt/LocalCode/Agent-Toolkit`, with the record committed in `C:/Users/gregt/LocalCode/Agent-Toolkit.worktrees/redistribution-remediation` |
+| Active branch | `agents/redistribution-remediation`, then `main` in the primary checkout for the fast-forward |
+| Starting commit | Branch `a2840ebd273e6a25377dfacfd68bd6015abcedbd`, clean. Local `main` and `origin/main` at `6a6412d5f6984d657eeecd7bccd60d74c4074a58`, clean. |
+| Ending commit | The commit that adds this entry. The completion record names it. |
+| Candidate ZIP path, version, byte count, and SHA-256 | `C:/Users/gregt/LocalCode/Agent-Toolkit.releases/candidates/1.3.68/rights-36b0521-20261212T121532Z-a/agent-toolkit-1.3.68.plugin.zip` and its `-b` twin, version 1.3.68, 577,092 bytes, `5d1e0656b87559d71e3cfdb1e4241c4d1d6645473cf89a575fc2afa1d635b5ba`. Unchanged. |
+| Build provenance | Commit `36b0521335df2267b8b74282970e4e847cb549f8`, clean at build time. Not rebuilt. |
+| Verification | Documentation, Git integrity, and package identity checks only. See the completion record. |
+| Acceptance status | 1.3.68 accepted as a scoped functional development baseline. Not a release. |
+| Completion record | `C:/Users/gregt/LocalCode/Agent-Toolkit.releases/records/acceptance/05T-20261212T154636Z/task-completion.md` |

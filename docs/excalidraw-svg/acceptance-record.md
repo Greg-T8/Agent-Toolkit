@@ -6,6 +6,19 @@ passed on Chromium and CairoSVG. Complete cross-backend release acceptance
 remains open. The earlier 1.3.0 results remain the baseline for the full
 embedded-image matrix.
 
+## Scoped functional baseline, Agent Toolkit 1.3.68
+
+Task 05T records Agent Toolkit 1.3.68 as a new scoped functional
+development baseline. The package is 577,092 bytes with SHA-256
+`5d1e0656b87559d71e3cfdb1e4241c4d1d6645473cf89a575fc2afa1d635b5ba`,
+built from commit `36b0521`. Migration, ordinary recap delivery, and
+explicit publication-only delivery passed functionally. Strict end-to-end
+acceptance, document quality, native Excalidraw fidelity, copyright
+clearance, and public release aren't accepted. The
+[1.3.68 acceptance record](./acceptance-1.3.68.md) has the scope matrix,
+exclusions, and backlog. The baselines below keep their original scopes,
+and 1.3.68 doesn't inherit their untested gates.
+
 ## Scoped publication workflow acceptance, Agent Toolkit 1.3.66
 
 Task 05F records scoped functional acceptance for Agent Toolkit 1.3.66,
