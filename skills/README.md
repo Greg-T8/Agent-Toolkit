@@ -65,6 +65,18 @@ Use `C:/Users/gregt/LocalCode/Agent-Toolkit.releases` for release artifacts. It 
 
 These steps change local storage only. Keep existing download links and distribution files until a replacement is approved.
 
+### Store task records
+
+Keep evidence for tasks that don't produce a candidate, such as licensing reviews, development records, acceptance, repository maintenance, and environment restoration, under `records/` in the release root. `records/index.md` lists every run folder and maps old paths to current ones.
+
+1. Create a new run folder in the matching category: `records/licensing/`, `records/development/`, `records/acceptance/`, `records/repository-maintenance/`, or `records/environment-restoration/`. Don't add new top-level folders to the release root.
+2. Use a short, collision-safe name: the task ID, a brief slug, and a UTC timestamp, such as `05Q-remediation-20261212T120000Z`.
+3. Before creating or moving files, check the deepest full Windows path. Keep every path under 260 characters, because long-path support is off on this machine. Don't change system long-path settings to make a path fit. Confirm that the tools you'll use can open the path.
+4. Don't edit existing evidence to repair its links. If a move breaks relative links, record each old link and its current target in a resolution table, as Task 05P-C did.
+5. Add a row for the run to `records/index.md`, then check that each new link resolves.
+
+Leave these in place: accepted version folders such as `1.3.66/`, plus `candidates/`, `staging/`, `backups/`, and the five legacy run folders that the index lists as top-level exceptions. Some of them hold repositories with absolute Git paths or paths that would exceed the length limit if moved.
+
 ## Agent Toolkit bundle
 
 The **Agent Toolkit** bundle combines technical documentation, editorial style, Google Workspace design, conversation recaps, and coding guidance. Its selected skills and version are defined in [agent-toolkit.json](./bundles/agent-toolkit/agent-toolkit.json); its release history is in [agent-toolkit.changelog.md](./bundles/agent-toolkit/agent-toolkit.changelog.md). The shared document-and-checkmark icon identifies the combined workflow.

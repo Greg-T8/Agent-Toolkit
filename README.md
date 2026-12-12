@@ -39,6 +39,10 @@ flowchart LR
     class Archive output
 ```
 
+## License
+
+The first-party material in this repository is available under the [MIT License](./LICENSE). [License scope](./LICENSE-SCOPE.md) lists what the license covers and what it excludes, such as the plugin icons, hosted test evidence, and community skills. Community skills keep their own licenses.
+
 ## Use the workspace
 
 The [Visual Studio Code workspace](./Agent-Toolkit.code-workspace) opens this repository alongside other local agent configuration folders and the Deliverable Accelerator. Its relative paths reflect my Windows environment, so adjust them for another machine. The workspace file is excluded from Git.

@@ -10,11 +10,11 @@ Before editing, record the absolute repository and worktree paths, active branch
 
 ## Retain candidate and release packages
 
-Keep candidate and accepted plugin ZIPs in the existing shared `C:/Users/gregt/LocalCode/Agent-Toolkit.releases` directory, outside the repository and all development worktrees. Use a fresh run directory for each candidate. Retain a checksum file and build provenance beside each package, verify the retained ZIP, and never overwrite an accepted package. Follow the [release retention procedure](./skills/README.md#retain-release-candidates) and [bundle build guidance](./.github/skills/build-skill-bundle/SKILL.md).
+Keep candidate and accepted plugin ZIPs in the existing shared `C:/Users/gregt/LocalCode/Agent-Toolkit.releases` directory, outside the repository and all development worktrees. Use a fresh run directory for each candidate. Retain a checksum file and build provenance beside each package, verify the retained ZIP, and never overwrite an accepted package. Store other task evidence in a new run folder under that directory's `records/` categories and add it to `records/index.md`. Follow the [release retention procedure](./skills/README.md#retain-release-candidates), including its [task record convention](./skills/README.md#store-task-records), and the [bundle build guidance](./.github/skills/build-skill-bundle/SKILL.md).
 
 ## Record task completion
 
-Every development task, including documentation-only work, requires a completion record. Save it in the relevant development record or in the `build-provenance.md` beside the retained candidate. Include the same information in the final Codex response:
+Every development task, including documentation-only work, requires a completion record. Save it in the relevant development record, in the task's run folder under `records/`, or in the `build-provenance.md` beside the retained candidate. Include the same information in the final Codex response:
 
 - **Task and checkout:** Task identifier or description, absolute repository and worktree paths, and active branch. Record the full Git commit SHA and working-tree status at the start and end. List modified and untracked files.
 - **Candidate identity:** Absolute retained candidate ZIP path, package version, exact byte count, and full verified SHA-256.
