@@ -16,9 +16,19 @@ All worktrees share the primary checkout's `.git` directory. In a linked worktre
 - Before you run `git init` in a directory, run `git -C <directory> rev-parse --path-format=absolute --git-dir --git-common-dir`. Continue only if it reports that the directory is not in a Git repository, or if it resolves to the repository you intend to change. Otherwise, stop.
 - If a command changes a shared Git directory by mistake, stop. Do not restore an old configuration wholesale. Record the incident and its read-only verification in the task's completion record, and report it to the operator.
 
-## Retain candidate and release packages
+## Pull requests and `main`
 
-Keep candidate and accepted plugin ZIPs in the existing shared `C:/Users/gregt/LocalCode/Agent-Toolkit.releases` directory, outside the repository and all development worktrees. Use a fresh run directory for each candidate. Retain a checksum file and build provenance beside each package, verify the retained ZIP, and never overwrite an accepted package. Store other task evidence in a new run folder under that directory's `records/` categories and add it to `records/index.md`. Follow the [release retention procedure](./skills/README.md#retain-release-candidates), including its [task record convention](./skills/README.md#store-task-records), and the [bundle build guidance](./.github/skills/build-skill-bundle/SKILL.md).
+A GitHub ruleset on `main` requires a pull request for every push, except a **direct edit** (see `GLOSSARY.md`): a wording change to the root `README.md`, made only by the repository owner. Everything else — skills, build tooling, `GLOSSARY.md`, ADRs, agent instructions, and any script — goes through a pull request. Force-pushes to `main` and deleting `main` are blocked for everyone, with no exception.
+
+**Agents never push to `main`, under any instruction, including this one.** Push only to the current task's own branch, then open a pull request. This is enforced in Claude Code by a deny rule in the repository's own `.claude/settings.json`; Codex has no enforced equivalent, so this instruction is the only backstop there, and it is followed as written. A pull request that changes the plugin's version (`skills/bundles/agent-toolkit/agent-toolkit.json`) is merged with a merge commit, so the exact commit a release candidate was built from survives on `main`; every other pull request is squash-merged. Use the [pull request template](./.github/PULL_REQUEST_TEMPLATE.md) for the completion record described below.
+
+## Releases
+
+A **candidate** (see `GLOSSARY.md`) is published as a draft GitHub Release holding exactly three assets: the plugin ZIP, `SHA256SUMS.txt`, and `release-provenance.md`. On acceptance, the pull request that produced it merges and the draft is published as a **release**; publishing is a separate, explicit action the operator takes every time, never automatic on acceptance alone. On failure, the draft is deleted and that version number is never reused. Release notes are drafted at release time by reasoning over the merged pull requests and commits since the last tag, not accumulated continuously. See [docs/adr/0001-github-releases-and-private-records-repository.md](./docs/adr/0001-github-releases-and-private-records-repository.md) for why.
+
+## Retain task records
+
+Task evidence and research that doesn't ship as a release asset lives in the private `Agent-Toolkit-records` repository, cloned locally at `C:/Users/gregt/LocalCode/Agent-Toolkit-records`, under `records/<category>/<run>/`, with a row added to `records/index.md`. The local `Agent-Toolkit.releases` directory this section once described has been retired; see the ADR above for what replaced it and why.
 
 ## Record task completion
 

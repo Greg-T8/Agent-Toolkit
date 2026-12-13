@@ -55,3 +55,4 @@ override.tf.json
 
 # Remove community modules from parent tracking
 /skills/community/
+/docs/Excalidraw Skill Development - ChatGPT Transcript.md

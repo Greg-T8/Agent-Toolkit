@@ -18,6 +18,35 @@ Infer the repo from `git remote -v`; `gh` does this automatically when run insid
 
 File issues only into the user's own repo. Never file into `mattpocock/skills` (the repo these skills come from) unless the user owns it. In a fork, `gh` can default to the upstream parent, so before the first `gh issue create` of a session, check the target with `gh repo view --json nameWithOwner` and confirm it with the user if it is not their repo.
 
+## Project board
+
+The [Agent Toolkit Development](https://github.com/users/Greg-T8/projects/6) project (user project 6, public, linked to this repository) tracks every issue. It reads hierarchy and dependencies from the native sub-issue and blocked-by links, so record those on the issues, not in project fields.
+
+| Field        | Values                                         |
+| ------------ | ---------------------------------------------- |
+| `Status`     | `Todo`, `In progress`, `In review`, `Done`     |
+| `Priority`   | `P0`, `P1`, `P2`                               |
+| `Release`    | Target plugin version as text, such as `1.4.0` |
+
+Triage state stays in labels (see the [triage label mapping](./triage-labels.md)). `Status` tracks delivery only.
+
+| View             | Layout | Filter                          |
+| ---------------- | ------ | ------------------------------- |
+| Development Map  | Table  | None; shows the sub-issue tree  |
+| Ready for Agent  | Table  | `is:open label:ready-for-agent` |
+| Blocked Work     | Table  | `is:open is:blocked`            |
+| Implementation   | Board  | None; columns by `Status`       |
+| Release Planning | Table  | `is:open`; grouped by `Release` |
+| Backlog          | Table  | `is:open status:Todo`           |
+| Recently Closed  | Table  | `is:closed closed:>=@today-14d` |
+| Stale            | Table  | `is:open updated:<@today-30d`   |
+
+GitHub sets the built-in `Created`, `Updated`, and `Closed` timestamp fields; you can't edit them. Every view shows `Updated`. Ready for Agent and Backlog also show `Created`, so you can see how long an item has waited. Filters accept relative dates such as `@today-7d`.
+
+- **Add an item**: `gh project item-add 6 --owner Greg-T8 --url <issue-or-pr-url>`. The project's auto-add workflow adds new issues and pull requests from this repository.
+- **List items**: `gh project item-list 6 --owner Greg-T8 --format json --limit 200`.
+- **Set a field**: find the field and option IDs with `gh project field-list 6 --owner Greg-T8 --format json`, then run `gh project item-edit --project-id <project-id> --id <item-id> --field-id <field-id> --single-select-option-id <option-id>`. Use `--text` instead of `--single-select-option-id` for `Release`.
+
 ## Pull requests as a triage surface
 
 **PRs as a request surface: no.** _(Set to `yes` if this repo treats external PRs as feature requests; `/triage` reads this flag.)_
