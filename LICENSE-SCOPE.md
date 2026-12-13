@@ -17,9 +17,9 @@ These paths are covered unless an exclusion below names them.
 | Tests and test fixtures, including the crop and flip test images | `skills/tests/**`, except hosted evidence | `skills/excalidraw-svg/references/crop-flip/**` |
 | Documentation | `README.md`, `AGENTS.md`, `LICENSE-SCOPE.md`, `skills/README.md`, `docs/**`, `.github/**` | Not packaged |
 
-### Editorial Style and the Deliverable Accelerator
+### Editorial Style provenance
 
-The Editorial Style skill carries over editorial conventions and checker code from Greg Tate's Deliverable Accelerator. The conventions are in `skills/personal/writing/editorial-style/SKILL.md` and `references/`. `scripts/editorial_check.py` is ported from the Accelerator's `qeditorial.py`. Greg Tate confirms ownership of this material and authority to license it under these terms, and approves its inclusion.
+The Editorial Style skill carries over editorial conventions and checker code from an earlier project of Greg Tate's. The conventions are in `skills/personal/writing/editorial-style/SKILL.md` and `references/`. `scripts/editorial_check.py` is ported from that project's editorial checker. Greg Tate confirms ownership of this material and authority to license it under these terms, and approves its inclusion.
 
 The skill's reference files summarize and cite the Microsoft Writing Style Guide, the Google developer documentation style guide, GOV.UK and U.S. federal plain-language guidance, and *The Chicago Manual of Style*. Greg Tate's own summaries, rules, and examples are covered. Any passage quoted or closely adapted from those publications stays under its publisher's terms. Citing a publication doesn't license it.
 
