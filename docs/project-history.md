@@ -2,7 +2,7 @@
 
 This document summarizes how the Agent Toolkit reached its current state. It covers the Excalidraw renderers, hosted script delivery, publication-safe recaps, the repository and rights cleanup, and the open work. It's a synthesis of the ChatGPT development conversation in [the transcript](./Excalidraw%20Skill%20Development%20-%20ChatGPT%20Transcript.md), which runs to 127 turns between 2026-12-06 and 2026-12-12.
 
-Treat this as orientation, not evidence. Version records, acceptance records, and completion records in this repository and in `Agent-Toolkit.releases/records/` are authoritative where they differ. The transcript lists attachments and screenshots by name only, so some results are known only from ChatGPT's summaries of them.
+Treat this as orientation, not evidence. Version records, acceptance records, and completion records in this repository, in GitHub Releases, and in the private [`Agent-Toolkit-records`](https://github.com/Greg-T8/Agent-Toolkit-records) repository are authoritative where they differ. References below to the local `Agent-Toolkit.releases` directory describe where things stood at the time; that directory was retired in favor of GitHub Releases and `Agent-Toolkit-records` (see [docs/adr/0001-github-releases-and-private-records-repository.md](./adr/0001-github-releases-and-private-records-repository.md)). The transcript lists attachments and screenshots by name only, so some results are known only from ChatGPT's summaries of them.
 
 ## How work is done
 

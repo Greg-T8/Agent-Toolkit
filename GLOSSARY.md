@@ -51,6 +51,24 @@ Writing a script into the hosted sandbox, by retyping it or by recovering it fro
 **Publication-only**:
 A recap mode that delivers the Word document without editable sources.
 
+## Development process
+
+**Direct edit**:
+A change the owner pushes to `main` without a pull request. Only wording changes to the root README qualify, and agents never make one.
+_Avoid_: Simple edit, quick fix
+
+**Candidate**:
+A built plugin package awaiting acceptance, held as a draft release that only the owner can see. A candidate that fails is discarded, and its version number is never reused.
+_Avoid_: Build, when a candidate is meant
+
+**Release**:
+A candidate that passed acceptance (full or scoped) and was published for anyone to download. A release never changes; any fix ships as a new version.
+_Avoid_: Accepted package, retained version
+
+**Records repository**:
+The private repository that holds task records, research, and other evidence that stays out of the public repository.
+_Avoid_: Release root, releases directory (both retired)
+
 ## Acceptance
 
 **Hosted acceptance**:

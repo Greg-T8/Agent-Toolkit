@@ -28,12 +28,18 @@ verify byte equality.
 
 ```powershell
 # Build the authenticated local candidate without changing the retained baseline.
-$releaseRoot = 'C:/Users/gregt/LocalCode/Agent-Toolkit.releases'
-$baseline = "$releaseRoot/candidates/1.3.67/retire-excalidraw-lite-full-338648a-20261211T113257449Z-a/agent-toolkit-1.3.67.plugin.zip"
+$recordsRoot = 'C:/Users/gregt/LocalCode/Agent-Toolkit-records'
+$baseline = "$recordsRoot/candidates/1.3.67/retire-excalidraw-lite-full-338648a-20261211T113257449Z-a/agent-toolkit-1.3.67.plugin.zip"
 $runId = 'r-' + [guid]::NewGuid().ToString('N').Substring(0, 8)
 py -3.14 -B ./skills/pilots/shared-script-delivery/build_rights_candidate.py `
-    $baseline "$releaseRoot/candidates/1.3.68/$runId/agent-toolkit-1.3.68.plugin.zip"
+    $baseline "./skills/_bundles/candidates/1.3.68/$runId/agent-toolkit-1.3.68.plugin.zip"
 ```
+
+The 1.3.67 baseline ZIP is the one exception kept from the retired local release
+root: it lives in the private records repository solely because this builder
+pins it as the overlay baseline. See [docs/adr/0001-github-releases-and-private-records-repository.md](../docs/adr/0001-github-releases-and-private-records-repository.md)
+and [issue #13](https://github.com/Greg-T8/Agent-Toolkit/issues/13), which may
+remove the need for a pinned baseline ZIP entirely.
 
 To change the icons, edit the generator, run it to rewrite the three PNG
 files, and run it again with `--check` to confirm the tracked files match.
@@ -64,29 +70,30 @@ source archive as the authenticated candidate. The `_bundles/` directory is
 excluded from Git. For another bundle or output format, use
 [New-SkillArchive.ps1](./New-SkillArchive.ps1) directly.
 
-## Retain release candidates
+## Publish a release candidate
 
-Use `C:/Users/gregt/LocalCode/Agent-Toolkit.releases` for release artifacts. It sits outside the repository and its worktrees. Keep `_bundles/` for local builds that don't need to survive worktree cleanup.
+Release artifacts live as GitHub Releases on this repository, not in a local directory. Keep `_bundles/` for local builds that don't need to survive worktree cleanup; it never holds a retained candidate or release.
 
-1. Choose a fresh directory for each run: `candidates/<version>/<worktree>-<short-commit>-<run-id>/` under the release root. Use it as `-OutputDirectory` for the wrapper or the lower-level packager. For a version-specific build procedure, pass the equivalent output path. Don't build directly into the retained release directory.
-2. If the wrapper needs a previous archive for comparison, copy the applicable verified baseline into the candidate directory before the build. Don't use an unrelated build as the baseline. If no baseline is available, record the limitation before using `-AllowMissingBaseline`.
-3. Verify the archive and record the source commit, input provenance, build command, size, SHA-256, and test results. Record any hosted import verification separately.
-4. After acceptance, copy the verified, versioned ZIP to `<version>/` under the release root. Store `SHA256SUMS.txt` and `build-provenance.md` beside it. Rehash the copy and compare it with the accepted candidate. Never replace a retained version with different bytes.
-5. Before removing a worktree, check ignored and untracked files for accepted archives, build inputs, and evidence required for reproduction. Verify that required files are stored outside that worktree before removing it.
+1. Build into a fresh local run directory under `_bundles/candidates/<version>/<worktree>-<short-commit>-<run-id>/`, repeating the build with a new run ID to confirm the two outputs are byte-identical, per the [build-skill-bundle guidance](../.github/skills/build-skill-bundle/SKILL.md).
+2. Run [`New-AgentToolkitRelease.ps1`](./New-AgentToolkitRelease.ps1) against the verified build. It tags the exact source commit as `v<version>`, and creates a **draft** GitHub Release with exactly three assets: the plugin ZIP, `SHA256SUMS.txt`, and `release-provenance.md`.
+3. Hosted acceptance tests that draft's assets directly. Record the result in the pull request that introduced the change, using the [pull request template](../.github/PULL_REQUEST_TEMPLATE.md).
+4. On full or scoped acceptance, merge the pull request (with a merge commit, so the tagged commit stays on `main`) and publish the draft release. Publishing is a separate, explicit action the operator takes every time; it is never automatic on acceptance alone. On failure, delete the draft and never reuse that version number.
 
-These steps change local storage only. Keep existing download links and distribution files until a replacement is approved.
+### Draft release notes
+
+Run [`Get-AgentToolkitReleaseNotesData.ps1`](./Get-AgentToolkitReleaseNotesData.ps1) to gather, deterministically, every pull request merged and every commit landed since the previous tag. Hand that output to an agent to draft the new [`agent-toolkit.changelog.md`](./bundles/agent-toolkit/agent-toolkit.changelog.md) section and the release body, listing any open strict gates for a scoped acceptance. The gathering step never reasons about the content; drafting the notes always does.
 
 ### Store task records
 
-Keep evidence for tasks that don't produce a candidate, such as licensing reviews, development records, acceptance, repository maintenance, and environment restoration, under `records/` in the release root. `records/index.md` lists every run folder and maps old paths to current ones.
+Task evidence that isn't a release asset — licensing reviews, development records, acceptance evidence, repository maintenance, environment restoration, and research — lives in the private [`Agent-Toolkit-records`](https://github.com/Greg-T8/Agent-Toolkit-records) repository, cloned locally at `C:/Users/gregt/LocalCode/Agent-Toolkit-records`, under `records/`. `records/index.md` lists every run folder and maps old paths (including paths under the retired `Agent-Toolkit.releases` local directory) to current ones.
 
-1. Create a new run folder in the matching category: `records/licensing/`, `records/development/`, `records/acceptance/`, `records/repository-maintenance/`, or `records/environment-restoration/`. Don't add new top-level folders to the release root.
+1. Create a new run folder in the matching category: `records/licensing/`, `records/development/`, `records/acceptance/`, `records/repository-maintenance/`, `records/environment-restoration/`, or `records/research/`. Don't add new top-level folders to the records repository.
 2. Use a short, collision-safe name: the task ID, a brief slug, and a UTC timestamp, such as `05Q-remediation-20261212T120000Z`.
 3. Before creating or moving files, check the deepest full Windows path. Keep every path under 260 characters, because long-path support is off on this machine. Don't change system long-path settings to make a path fit. Confirm that the tools you'll use can open the path.
-4. Don't edit existing evidence to repair its links. If a move breaks relative links, record each old link and its current target in a resolution table, as Task 05P-C did.
+4. Don't edit existing evidence to repair its links. If a move breaks relative links, record each old link and its current target in a resolution table, as Task 05P-C did and as [`Export-ReleaseRecords.ps1`](./Export-ReleaseRecords.ps1) did when it migrated the retired local release root.
 5. Add a row for the run to `records/index.md`, then check that each new link resolves.
 
-Leave these in place: accepted version folders such as `1.3.66/`, plus `candidates/`, `staging/`, `backups/`, and the five legacy run folders that the index lists as top-level exceptions. Some of them hold repositories with absolute Git paths or paths that would exceed the length limit if moved.
+See [docs/adr/0001-github-releases-and-private-records-repository.md](../docs/adr/0001-github-releases-and-private-records-repository.md) for why this replaced the local `Agent-Toolkit.releases` directory.
 
 ## Agent Toolkit bundle
 
