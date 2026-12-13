@@ -36,3 +36,17 @@ Use `Not applicable` for fields outside the task scope, including package fields
 After acceptance, recommend consolidation into `main` before the next major feature. Mark cleanup ready only after verifying that all required changes, artifacts, and evidence are preserved and that cleanup would not lose unique commits or uncommitted work.
 
 Do not commit, merge, delete branches, remove worktrees, push, tag, publish, or install releases without explicit operator authorization. Do not start the next development task automatically.
+
+## Agent skills
+
+### Issue tracker
+
+Issues live in GitHub Issues for `Greg-T8/Agent-Toolkit` and are managed with the `gh` CLI. See the [issue tracker guide](./docs/agents/issue-tracker.md).
+
+### Triage labels
+
+Labels use the canonical names for the two category roles and five state roles. See the [triage label mapping](./docs/agents/triage-labels.md).
+
+### Domain docs
+
+Single-context layout: one `GLOSSARY.md` and `docs/adr/` at the repository root. See the [domain docs guide](./docs/agents/domain.md).

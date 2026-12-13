@@ -35,3 +35,23 @@ Next action: Review the documentation. Commit it only if the operator explicitly
 | Verification | Documentation, Git integrity, and package identity checks only. See the completion record. |
 | Acceptance status | 1.3.68 accepted as a scoped functional development baseline. Not a release. |
 | Completion record | `C:/Users/gregt/LocalCode/Agent-Toolkit.releases/records/acceptance/05T-20261212T154636Z/task-completion.md` |
+
+## Matt Pocock skills setup (2026-12-13)
+
+| Field | Result |
+| --- | --- |
+| Task | Configure the repository for the Matt Pocock engineering skills: GitHub issue tracker, triage labels, and single-context domain docs. See the [Agent skills section](../AGENTS.md#agent-skills). |
+| Repository and worktree | `C:/Users/gregt/LocalCode/Agent-Toolkit`, with changes in `C:/Users/gregt/LocalCode/Agent-Toolkit.worktrees/matt-pocock-skills-setup` |
+| Active branch | `agents/matt-pocock-skills-setup`, created from local `main` |
+| Starting commit | `0f4e8399d38c2d8de429324b40d7a626b0457094`, clean. Local `main` is 5 commits ahead of `origin/main` (`6a6412d5f6984d657eeecd7bccd60d74c4074a58`). |
+| Ending commit | The commit that adds this entry, on `agents/matt-pocock-skills-setup`. Not pushed or merged. |
+| Ending working-tree status | Clean after the commit. Changed: `AGENTS.md` and `docs/development-record.md`. Added: `docs/agents/issue-tracker.md`, `docs/agents/triage-labels.md`, and `docs/agents/domain.md`. |
+| Candidate ZIP path, version, byte count, and SHA-256 | Not applicable. No package was built or changed. |
+| Build provenance | Not applicable. |
+| Verification | Editorial checker: no enforced issues in the new files. Advisory notes remain only in upstream template text, kept verbatim, and in existing `AGENTS.md` text. Relative links resolve, and `git diff --check` passed. |
+| GitHub labels | Applied to `Greg-T8/Agent-Toolkit` and verified with `gh label list`: created `needs-triage`, `needs-info`, `ready-for-agent`, and `ready-for-human`; deleted the unused `good first issue`, `help wanted`, `question`, `invalid`, `duplicate`, and `documentation`; kept `bug`, `enhancement`, and `wontfix`. No issue or PR used the deleted labels. The commands ran as the owner account, `Greg-T8`, through a per-command token, because the active account, `q-gtate`, has read-only access. `q-gtate` remains the active `gh` account. |
+| Acceptance status | Pending operator review. |
+| Merge readiness | Committed on the task branch. Ready to merge into `main` after operator acceptance. |
+| Branch and worktree cleanup readiness | Not ready. The branch holds the only copy of the commit until it's merged. |
+
+Next action: Review the commit, then authorize a merge into `main` if it's acceptable.
