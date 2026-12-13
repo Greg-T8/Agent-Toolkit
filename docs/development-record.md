@@ -55,3 +55,23 @@ Next action: Review the documentation. Commit it only if the operator explicitly
 | Branch and worktree cleanup readiness | Not ready. The branch holds the only copy of the commit until it's merged. |
 
 Next action: Review the commit, then authorize a merge into `main` if it's acceptable.
+
+## Project history synthesis (2026-12-13)
+
+| Field | Result |
+| --- | --- |
+| Task | Summarize the 127-turn ChatGPT development transcript into the [project history](./project-history.md). |
+| Repository and worktree | `C:/Users/gregt/LocalCode/Agent-Toolkit` (primary checkout; no task worktree) |
+| Active branch | `main` |
+| Starting commit | `0e8b23dbf41ec5630076df01e4578e938ea23a93`, equal to `origin/main`. `docs/Excalidraw Skill Development - ChatGPT Transcript.md` was untracked (added by the operator). |
+| Ending commit | The commit that adds this entry, on local `main`. Not pushed. |
+| Ending working-tree status | Only the operator's transcript remains untracked. |
+| Candidate ZIP path, version, byte count, and SHA-256 | Not applicable. No package was built or changed. |
+| Build provenance | Not applicable. |
+| Verification | Five subagents each read one section of the transcript in full; the synthesis was checked against the live worktrees, branches, and 1.3.69 candidate folders. Editorial checker: no enforced issues; advisory notes remain on labeled list items. Relative links resolve. The history was not reconciled line by line against every record in `Agent-Toolkit.releases`. |
+| Earlier task follow-up | The Matt Pocock skills setup entry above was fast-forwarded into `main`, its worktree and branch were removed (an empty locked folder remains), and `main` was pushed to `origin` at `0e8b23d` on the operator's instruction. |
+| Acceptance status | Pending operator review. |
+| Merge readiness | Not applicable. Committed directly on `main`. |
+| Branch and worktree cleanup readiness | Not applicable. No task branch or worktree was created. |
+
+Next action: Decide whether to commit the transcript and whether to push `main`.
