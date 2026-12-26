@@ -47,6 +47,22 @@ GitHub sets the built-in `Created`, `Updated`, and `Closed` timestamp fields; yo
 - **List items**: `gh project item-list 6 --owner Greg-T8 --format json --limit 200`.
 - **Set a field**: find the field and option IDs with `gh project field-list 6 --owner Greg-T8 --format json`, then run `gh project item-edit --project-id <project-id> --id <item-id> --field-id <field-id> --single-select-option-id <option-id>`. Use `--text` instead of `--single-select-option-id` for `Release`.
 
+### Mark an issue in progress
+
+When you start work on an issue, assign it and set its `Status` to `In progress` before doing anything else. Assignment alone doesn't change the board. In Bash:
+
+```bash
+gh issue edit <n> --repo Greg-T8/Agent-Toolkit --add-assignee @me
+item=$(gh project item-add 6 --owner Greg-T8 --url https://github.com/Greg-T8/Agent-Toolkit/issues/<n> --format json --jq .id)
+gh project item-edit --project-id PVT_kwHOAUFYGc4BvrzH --id "$item" --field-id PVTSSF_lAHOAUFYGc4BvrzHzhtrEmo --single-select-option-id 3c9f2981
+```
+
+`item-add` returns the existing item's ID when the issue is already on the board. If an ID is rejected, look up the current ones as in **Set a field**.
+
+- **Pausing**: leave the issue `In progress` while it stays assigned.
+- **Abandoning**: remove the assignee and set `Status` back to `Todo` (option `b86f342c`).
+- **Finishing**: close the issue. The board's workflow sets `Done`.
+
 ## Pull requests as a triage surface
 
 **PRs as a request surface: no.** _(Set to `yes` if this repo treats external PRs as feature requests; `/triage` reads this flag.)_
@@ -75,5 +91,5 @@ Used by `/wayfinder`. The **map** is a single issue with **child** issues as tic
 - **Child ticket**: an issue linked to the map as a GitHub sub-issue (see **Make an issue a sub-issue of a parent**). Where sub-issues aren't enabled, add the child to a task list in the map body and put `Part of #<map>` at the top of the child body. Labels: `wayfinder:<type>` (`research`/`prototype`/`grilling`/`task`). Once claimed, the ticket is assigned to the driving dev.
 - **Blocking**: see **Blocking** under Conventions.
 - **Frontier query**: list the map's open sub-issues with no assignee and no open blocker, in map order; the first wins. `gh api --paginate repos/{owner}/{repo}/issues/<map>/sub_issues --jq '.[] | select(.state == "open" and (.assignees | length) == 0 and .issue_dependencies_summary.blocked_by == 0) | "#\(.number) \(.title)"'`. Without sub-issues, read the children from the map's task list instead, and drop any with an assignee or an open issue in its `Blocked by` line.
-- **Claim**: `gh issue edit <n> --add-assignee @me`, the session's first write.
+- **Claim**: assign the ticket and set its board status, as in **Mark an issue in progress**. These are the session's first writes.
 - **Resolve**: `gh issue comment <n> --body "<answer>"`, then `gh issue close <n>`, then append a context pointer (gist + link) to the map's Decisions-so-far.
