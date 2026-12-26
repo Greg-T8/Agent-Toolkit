@@ -53,6 +53,8 @@ Do not commit, merge, delete branches, remove worktrees, push, tag, publish, or 
 
 Issues live in GitHub Issues for `Greg-T8/Agent-Toolkit` and are managed with the `gh` CLI. See the [issue tracker guide](./docs/agents/issue-tracker.md).
 
+When you start work on an issue, with or without a skill, first assign it and set its project board status to `In progress`, as described in [Mark an issue in progress](./docs/agents/issue-tracker.md#mark-an-issue-in-progress). Do not do this for issues you only read or mention. Subagents leave this to the thread that started them.
+
 ### Triage labels
 
 Labels use the canonical names for the two category roles and five state roles. See the [triage label mapping](./docs/agents/triage-labels.md).
