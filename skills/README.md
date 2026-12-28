@@ -28,7 +28,7 @@ verify byte equality.
 
 ```powershell
 # Build the authenticated local candidate without changing the retained baseline.
-$recordsRoot = 'C:/Users/gregt/LocalCode/Agent-Toolkit-records'
+$recordsRoot = 'C:/Users/gregt/LocalCode/Projects/Agent-Toolkit-records'
 $baseline = "$recordsRoot/candidates/1.3.67/retire-excalidraw-lite-full-338648a-20261211T113257449Z-a/agent-toolkit-1.3.67.plugin.zip"
 $runId = 'r-' + [guid]::NewGuid().ToString('N').Substring(0, 8)
 py -3.14 -B ./skills/pilots/shared-script-delivery/build_rights_candidate.py `
@@ -85,7 +85,7 @@ Run [`Get-AgentToolkitReleaseNotesData.ps1`](./Get-AgentToolkitReleaseNotesData.
 
 ### Store task records
 
-Task evidence that isn't a release asset — licensing reviews, development records, acceptance evidence, repository maintenance, environment restoration, and research — lives in the private [`Agent-Toolkit-records`](https://github.com/Greg-T8/Agent-Toolkit-records) repository, cloned locally at `C:/Users/gregt/LocalCode/Agent-Toolkit-records`, under `records/`. `records/index.md` lists every run folder and maps old paths (including paths under the retired `Agent-Toolkit.releases` local directory) to current ones.
+Task evidence that isn't a release asset — licensing reviews, development records, acceptance evidence, repository maintenance, environment restoration, and research — lives in the private [`Agent-Toolkit-records`](https://github.com/Greg-T8/Agent-Toolkit-records) repository, cloned locally at `C:/Users/gregt/LocalCode/Projects/Agent-Toolkit-records`, under `records/`. `records/index.md` lists every run folder and maps old paths (including paths under the retired `Agent-Toolkit.releases` local directory) to current ones.
 
 1. Create a new run folder in the matching category: `records/licensing/`, `records/development/`, `records/acceptance/`, `records/repository-maintenance/`, `records/environment-restoration/`, or `records/research/`. Don't add new top-level folders to the records repository.
 2. Use a short, collision-safe name: the task ID, a brief slug, and a UTC timestamp, such as `05Q-remediation-20261212T120000Z`.

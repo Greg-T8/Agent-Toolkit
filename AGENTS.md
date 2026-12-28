@@ -28,7 +28,7 @@ A **candidate** (see `GLOSSARY.md`) is published as a draft GitHub Release holdi
 
 ## Retain task records
 
-Task evidence and research that doesn't ship as a release asset lives in the private `Agent-Toolkit-records` repository, cloned locally at `C:/Users/gregt/LocalCode/Agent-Toolkit-records`, under `records/<category>/<run>/`, with a row added to `records/index.md`. The local `Agent-Toolkit.releases` directory this section once described has been retired; see the ADR above for what replaced it and why.
+Task evidence and research that doesn't ship as a release asset lives in the private `Agent-Toolkit-records` repository, cloned locally at `C:/Users/gregt/LocalCode/Projects/Agent-Toolkit-records`, under `records/<category>/<run>/`, with a row added to `records/index.md`. The local `Agent-Toolkit.releases` directory this section once described has been retired; see the ADR above for what replaced it and why.
 
 ## Record task completion
 
